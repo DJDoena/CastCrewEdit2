@@ -12,6 +12,23 @@ public class MovieCrewOldStyleTests : TestBase
     [TestMethod]
     public void MyTestMethod()
     {
+        var useBrowserWindow = Program.DefaultValues.UseBrowserWindowForDownload;
+
+        try
+        {
+            // The page is a checked-in snapshot, it must not be replaced by a download from the browser
+            Program.DefaultValues.UseBrowserWindowForDownload = false;
+
+            OldStyle();
+        }
+        finally
+        {
+            Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+        }
+    }
+
+    private static void OldStyle()
+    {
         const string FernandaPerezLink = "nm0673489";
 
         const string ABiggerSplashOldStyleLink = $"{ABiggerSplashLink}OS";

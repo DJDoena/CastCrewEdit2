@@ -12,7 +12,7 @@
     <Actor Role="Intschu-tschuna" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Milivoje" MiddleName="" LastName="Popovic-Mavid" BirthYear="0" CreditedAs="Mavid Popovic" />
     <Actor Role="Belle" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Dunja" MiddleName="" LastName="Rajter" BirthYear="0" CreditedAs="" />
     <Actor Role="Bullock" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Niksa" MiddleName="" LastName="Stefanini" BirthYear="0" CreditedAs="" />
-    <Actor Role="Bancroft" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Branko" MiddleName="" LastName="Spoljar" BirthYear="0" CreditedAs="" />
+    <Actor Role="Bancroft" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Branko" MiddleName="" LastName="&#x160;poljar" BirthYear="0" CreditedAs="Branko Spoljar" />
     <Actor Role="Will Parker" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Husein" MiddleName="" LastName="Cokic" BirthYear="0" CreditedAs="" />
     <Actor Role="Dick Stone" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Demeter" MiddleName="" LastName="Bitenc" BirthYear="0" CreditedAs="" />
     <Actor Role="Tangua" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Tomoslav" MiddleName="" LastName="Erak" BirthYear="0" CreditedAs="" />
@@ -24,9 +24,9 @@
     <Actor Role="Barman Hicks" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Antun" MiddleName="" LastName="Nalis" BirthYear="0" CreditedAs="" />
     <Actor Role="Lemmy" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Vladimir" MiddleName="" LastName="Bosnjak" BirthYear="0" CreditedAs="" />
     <Actor Role="Vollmond" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Ana" MiddleName="" LastName="Kranjcec" BirthYear="0" CreditedAs="" />
-    <Actor Role="Apache" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Sime" MiddleName="" LastName="Jagarinac" BirthYear="0" CreditedAs="" />
-    <Actor Role="Treck Man" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Ivo" MiddleName="" LastName="Kristof" BirthYear="0" CreditedAs="" />
-    <Actor Role="" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Gojko" MiddleName="" LastName="Mitic" BirthYear="0" CreditedAs="" />
+    <Actor Role="Apache" Voice="false" Uncredited="false" Puppeteer="false" FirstName="&#x160;ime" MiddleName="" LastName="Jagarinac" BirthYear="0" CreditedAs="Sime Jagarinac" />
+    <Actor Role="Treck Man" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Ivo" MiddleName="" LastName="Kri&#x161;tof" BirthYear="0" CreditedAs="Ivo Kristof" />
+    <Actor Role="" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Gojko" MiddleName="" LastName="Miti&#x107;" BirthYear="0" CreditedAs="Gojko Mitic" />
     <Actor Role="Narrator" Voice="true" Uncredited="true" Puppeteer="false" FirstName="Curt" MiddleName="" LastName="Ackermann" BirthYear="0" CreditedAs="" />
     <Actor Role="Frederick Santer" Voice="true" Uncredited="true" Puppeteer="false" FirstName="Rainer" MiddleName="" LastName="Brandt" BirthYear="0" CreditedAs="" />
     <Actor Role="Saloon Cast" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Karl" MiddleName="" LastName="Dall" BirthYear="0" CreditedAs="" />

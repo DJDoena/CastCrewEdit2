@@ -78,7 +78,7 @@
     <Actor Role="Dancer" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Lacy" MiddleName="Darryl" LastName="Phillips" BirthYear="0" CreditedAs="" />
     <Actor Role="Dartman" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Steven" MiddleName="Chester" LastName="Prince" BirthYear="0" CreditedAs="" />
     <Actor Role="Navy Pilot" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Jim" MiddleName="" LastName="Rhine" BirthYear="0" CreditedAs="" />
-    <Actor Role="" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Rebecca" MiddleName="" LastName="Ryiz" BirthYear="0" CreditedAs="" />
+    <Actor Role="Undetermined Role" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Rebecca" MiddleName="" LastName="Ryiz" BirthYear="0" CreditedAs="" />
     <Actor Role="Dancing Cadet" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Vincent" MiddleName="" LastName="Tumeo" BirthYear="0" CreditedAs="" />
     <Actor Role="Aircraft Carrier Crew Member" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Richard" MiddleName="" LastName="Yett" BirthYear="0" CreditedAs="" />
   </Actors>

@@ -36,7 +36,7 @@ public class TVShowTests : TestBase
             EpisodeNumber = "1",
         };
         Crew(episodeInfo);
-        Assert.AreEqual(21, episodeInfo.CrewMatches.Count, "episodeInfo.CrewMatches.Count");
+        Assert.AreEqual(25, episodeInfo.CrewMatches.Count, "episodeInfo.CrewMatches.Count");
         Assert.AreEqual(32, episodeInfo.CrewList.Count, "episodeInfo.CrewList.Count");
     }
 
@@ -65,8 +65,8 @@ public class TVShowTests : TestBase
             EpisodeNumber = "1",
         };
         Crew(episodeInfo);
-        Assert.AreEqual(69, episodeInfo.CrewMatches.Count, "episodeInfo.CrewMatches.Count");
-        Assert.AreEqual(153, episodeInfo.CrewList.Count, "episodeInfo.CrewList.Count");
+        Assert.AreEqual(215, episodeInfo.CrewMatches.Count, "episodeInfo.CrewMatches.Count");
+        Assert.AreEqual(330, episodeInfo.CrewList.Count, "episodeInfo.CrewList.Count");
     }
 
     private static void Crew(EpisodeInfo episodeInfo)

@@ -37,9 +37,9 @@ public class MovieTests : TestBase
     public void CrewWinnetou()
     {
         Crew(WinnetouLink, out var crewMatches, out var crewList, out var progressBarMaxValue, out var existing, out var current);
-        Assert.AreEqual(14, crewMatches.Count, "crewMatches.Count");
-        Assert.AreEqual(19, progressBarMaxValue, "progressBarMaxValue");
-        Assert.AreEqual(18, crewList.Count, "crewList.Count");
+        Assert.AreEqual(20, crewMatches.Count, "crewMatches.Count");
+        Assert.AreEqual(22, progressBarMaxValue, "progressBarMaxValue");
+        Assert.AreEqual(19, crewList.Count, "crewList.Count");
         Assert.AreEqual(existing.Length, current.Length, "current.Length");
     }
 
@@ -73,21 +73,21 @@ public class MovieTests : TestBase
     public void CrewLoveIsTheDrug()
     {
         Crew(LoveIsTheDrugLink, out var crewMatches, out var crewList, out var progressBarMaxValue, out var existing, out var current);
-        Assert.AreEqual(39, crewMatches.Count, "crewMatches.Count");
-        Assert.AreEqual(82, progressBarMaxValue, "progressBarMaxValue");
-        Assert.AreEqual(82, crewList.Count, "crewList.Count");
-        Assert.AreEqual("Steven", crewList[44].FirstName, "crewList[44].FirstName");
-        Assert.AreEqual("Avila", crewList[44].LastName, "crewList[44].LastName");
-        Assert.AreEqual("Sound Designer", crewList[44].CreditSubtype, "crewList[44].CreditSubtype");
-        Assert.AreEqual("Steven", crewList[45].FirstName, "crewList[45].FirstName");
-        Assert.AreEqual("Avila", crewList[45].LastName, "crewList[45].LastName");
-        Assert.AreEqual("Custom", crewList[45].CreditSubtype, "crewList[45].CreditSubtype");
-        Assert.AreEqual("Trip", crewList[47].FirstName, "crewList[47].FirstName");
-        Assert.AreEqual("Brock", crewList[47].LastName, "crewList[47].LastName");
-        Assert.AreEqual("Sound Re-Recording Mixer", crewList[47].CreditSubtype, "crewList[47].CreditSubtype");
-        Assert.AreEqual("Trip", crewList[48].FirstName, "crewList[48].FirstName");
-        Assert.AreEqual("Brock", crewList[48].LastName, "crewList[48].LastName");
-        Assert.AreEqual("Supervising Sound Editor", crewList[48].CreditSubtype, "crewList[48].CreditSubtype");
+        Assert.AreEqual(55, crewMatches.Count, "crewMatches.Count");
+        Assert.AreEqual(106, progressBarMaxValue, "progressBarMaxValue");
+        Assert.AreEqual(110, crewList.Count, "crewList.Count");
+        Assert.AreEqual("Steven", crewList[50].FirstName, "crewList[50].FirstName");
+        Assert.AreEqual("Avila", crewList[50].LastName, "crewList[50].LastName");
+        Assert.AreEqual("Sound Designer", crewList[50].CreditSubtype, "crewList[50].CreditSubtype");
+        Assert.AreEqual("Steven", crewList[51].FirstName, "crewList[51].FirstName");
+        Assert.AreEqual("Avila", crewList[51].LastName, "crewList[51].LastName");
+        Assert.AreEqual("Custom", crewList[51].CreditSubtype, "crewList[51].CreditSubtype");
+        Assert.AreEqual("Trip", crewList[53].FirstName, "crewList[53].FirstName");
+        Assert.AreEqual("Brock", crewList[53].LastName, "crewList[53].LastName");
+        Assert.AreEqual("Sound Re-Recording Mixer", crewList[53].CreditSubtype, "crewList[53].CreditSubtype");
+        Assert.AreEqual("Trip", crewList[54].FirstName, "crewList[54].FirstName");
+        Assert.AreEqual("Brock", crewList[54].LastName, "crewList[54].LastName");
+        Assert.AreEqual("Supervising Sound Editor", crewList[54].CreditSubtype, "crewList[54].CreditSubtype");
         Assert.AreEqual(existing.Length, current.Length, "current.Length");
     }
 
@@ -104,9 +104,9 @@ public class MovieTests : TestBase
     public void CrewHotShots()
     {
         Crew(HotShotsLink, out var crewMatches, out var crewList, out var progressBarMaxValue, out var existing, out var current);
-        Assert.AreEqual(46, crewMatches.Count, "castMatches.Count");
-        Assert.AreEqual(123, progressBarMaxValue, "progressBarMaxValue");
-        Assert.AreEqual(116, crewList.Count, "crewList.Count");
+        Assert.AreEqual(101, crewMatches.Count, "crewMatches.Count");
+        Assert.AreEqual(229, progressBarMaxValue, "progressBarMaxValue");
+        Assert.AreEqual(205, crewList.Count, "crewList.Count");
         Assert.AreEqual(existing.Length, current.Length, "current.Length");
     }
 
@@ -134,7 +134,7 @@ public class MovieTests : TestBase
         ParseCrew(KickAssLink, out var crewMatches, out var crewList, out var defaultValues);
 
         var artCrewMatches = crewMatches
-            .Where(m => m.Key.CreditType == "Art Direction by")
+            .Where(m => m.Key.CreditType == "Art Directors")
             .ToList();
 
         ProcessCrewLine(KickAssLink, artCrewMatches, crewList, out var progressBarMaxValue, out var existing, out var current, defaultValues);
@@ -142,7 +142,7 @@ public class MovieTests : TestBase
         const string SarahBicknellLink = "nm0999406";
 
         var sarahMatch = crewMatches
-            .FirstOrDefault(m => m.Key.CreditType == "Art Direction by").Value?
+            .FirstOrDefault(m => m.Key.CreditType == "Art Directors").Value?
             .FirstOrDefault(m => m.Link == SarahBicknellLink);
 
         Assert.IsNotNull(sarahMatch);
@@ -170,14 +170,14 @@ public class MovieTests : TestBase
             .FirstOrDefault(m => m.Link == AmberChaseLink);
 
         Assert.IsNotNull(amberMatch);
-        Assert.AreEqual("assistant makeup artist", amberMatch.Credit);
+        Assert.AreEqual("(assistant makeup artist)", amberMatch.Credit);
 
         var amberCrew = crewList.FirstOrDefault(c => c.PersonLink == AmberChaseLink);
 
         Assert.IsNotNull(amberCrew);
         Assert.AreEqual("Assistant Makeup Artist", amberCrew.CustomRole);
         Assert.AreEqual("", amberCrew.CreditedAs);
-        Assert.AreEqual("assistant makeup artist", amberCrew.OriginalCredit);
+        Assert.AreEqual("(assistant makeup artist)", amberCrew.OriginalCredit);
         Assert.AreEqual("Art", amberCrew.CreditType);
         Assert.AreEqual("Custom", amberCrew.CreditSubtype);
     }
@@ -186,7 +186,7 @@ public class MovieTests : TestBase
     public void CrewStarTrek1()
     {
         Crew(StarTrek1Link, out var crewMatches, out var crewList, out var progressBarMaxValue, out var existing, out var current);
-        Assert.AreEqual(43, crewMatches.Count);
+        Assert.AreEqual(86, crewMatches.Count);
 
         var directors = crewMatches.FirstOrDefault(kvp => kvp.Key.CreditType == "Directed by");
 
