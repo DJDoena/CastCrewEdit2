@@ -5,12 +5,30 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using System.Web;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 
 internal sealed class JsonCrewParser
 {
     private const string CrewNewStyle = "{\"id\":\"amzn1.imdb.concept.name_credit_category";
+
+    // IMDb only embeds the first entries of each section as JSON, the browser renders all of them
+    private static readonly Regex _renderedBlockRegex = new(
+        "(?'Section'<h3 class=\"ipc-title__text\"><span id=\"amzn1\\.imdb\\.concept\\.name_credit_category\\.[^\"]+\">(?'SectionName'[^<]+)</span>)"
+        + "|(?'Item'<li [^>]*data-testid=\"name-credits-list-item\"[^>]*>.*?</li>)"
+        , RegexOptions.Compiled | RegexOptions.Singleline);
+
+    private static readonly Regex _renderedItemRegex = new(
+        "href=\"/name/(?'Link'nm[0-9]+)/\\?ref_=ttfc_fcr_(?'Reference'[0-9]+_[0-9]+)\"[^>]*>(?'Name'[^<]+)</a>"
+        , RegexOptions.Compiled | RegexOptions.Singleline);
+
+    private static readonly Regex _renderedAttributeRegex = new("<span>(?'Text'[^<]*)</span>", RegexOptions.Compiled);
+
+    private const string CrewMetadataMarker = "name-credits--crew-metadata";
+
+    private readonly HashSet<string> _knownReferences = [];
 
     private readonly List<CreditTypeTuple> _transformationData;
 
@@ -60,6 +78,68 @@ internal sealed class JsonCrewParser
                 }
             } while (indexOf != -1);
         }
+
+        var renderedMatches = jsonCrewParser.ParseRenderedHtml(webSite);
+
+        if (renderedMatches?.Any() == true)
+        {
+            crewMatches ??= [];
+
+            crewMatches.AddRange(renderedMatches);
+        }
+    }
+
+    private List<KeyValuePair<CreditTypeMatch, List<CrewMatch>>> ParseRenderedHtml(string webSite)
+    {
+        // Without any JSON entries there is nothing to tell which rendered entries are already known
+        if (_knownReferences.Count == 0 || !_transformationData.Any())
+        {
+            return null;
+        }
+
+        _matches = [];
+
+        string sectionName = null;
+
+        foreach (Match block in _renderedBlockRegex.Matches(webSite))
+        {
+            if (block.Groups["Section"].Success)
+            {
+                sectionName = HttpUtility.HtmlDecode(block.Groups["SectionName"].Value).Trim();
+
+                continue;
+            }
+
+            var item = block.Groups["Item"].Value;
+
+            var metadataIndex = item.IndexOf(CrewMetadataMarker, StringComparison.Ordinal);
+
+            // cast entries have no crew metadata
+            if (metadataIndex < 0 || string.IsNullOrEmpty(sectionName) || sectionName.Equals("cast", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var itemMatch = _renderedItemRegex.Match(item);
+
+            if (!itemMatch.Success || _knownReferences.Contains(itemMatch.Groups["Reference"].Value))
+            {
+                continue;
+            }
+
+            var name = HttpUtility.HtmlDecode(itemMatch.Groups["Name"].Value).Trim();
+
+            var attributes = new List<string>();
+
+            foreach (Match attributeMatch in _renderedAttributeRegex.Matches(item.Substring(metadataIndex)))
+            {
+                TryAddAttributeText(name, attributes, HttpUtility.HtmlDecode(attributeMatch.Groups["Text"].Value));
+            }
+
+            this.TryAddCredit(null, sectionName, null, itemMatch.Groups["Link"].Value, name, attributes);
+        }
+
+        return [.. _matches];
     }
 
     private List<KeyValuePair<CreditTypeMatch, List<CrewMatch>>> ParseSegment(string segment)
@@ -101,6 +181,8 @@ internal sealed class JsonCrewParser
 
         foreach (var crewNode in crewNodes.Where(n => n is not null))
         {
+            this.RememberReference(crewNode);
+
             var isCastNode = crewNode["isCast"];
 
             if (isCastNode?.ValueAsString?.ToLower() == "true")
@@ -137,6 +219,19 @@ internal sealed class JsonCrewParser
         this.TryAddCredit(null, groupCreditType, null, link, name, creditSubTypeNode);
     }
 
+    private void RememberReference(JsonNode crewNode)
+    {
+        var parts = (crewNode["refTagSuffix"] ?? Enumerable.Empty<JsonNode>())
+            .Where(n => n is not null)
+            .Select(n => n["n"]?.ValueAsString)
+            .ToList();
+
+        if (parts.Count == 2 && parts.All(p => !string.IsNullOrEmpty(p)))
+        {
+            _knownReferences.Add($"{parts[0]}_{parts[1]}");
+        }
+    }
+
     private void TryAddCredit(string jobText
         , string groupCreditType
         , string personCreditType
@@ -146,6 +241,16 @@ internal sealed class JsonCrewParser
     {
         ProcessAttributes(name, attributeNodes, out var attributes);
 
+        this.TryAddCredit(jobText, groupCreditType, personCreditType, link, name, attributes);
+    }
+
+    private void TryAddCredit(string jobText
+        , string groupCreditType
+        , string personCreditType
+        , string link
+        , string name
+        , List<string> attributes)
+    {
         var actualCredit = this.GetActualCredit(jobText, personCreditType, groupCreditType, attributes);
 
         if (!this.GetImdbCreditType(jobText, personCreditType, groupCreditType, attributes, out var imdbCreditType))
