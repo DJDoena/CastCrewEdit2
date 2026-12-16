@@ -83,6 +83,68 @@ public class DownloadTests : TestBase
         }
     }
 
+    [STATestMethod]
+    public void CastWithBrowserHillarySukhonos()
+        => CastWithBrowserCore("Hillary Sukhonos", "Dancer - New Year's Eve Show", "as Hillary Sukhono");
+
+    [STATestMethod]
+    public void CastWithBrowserCedricMartin()
+        => CastWithBrowserCore("Cédric Martin", "TV Crew", "uncredited");
+
+    private static void CastWithBrowserCore(string personName, params string[] expectedRoleParts)
+    {
+        var useBrowserWindow = Program.DefaultValues.UseBrowserWindowForDownload;
+
+        try
+        {
+            Program.DefaultValues.UseBrowserWindowForDownload = true;
+
+            IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
+
+            var castMatches = ParseCast();
+
+            Assert.IsNotEmpty(castMatches, "No cast could be parsed");
+
+            var matches = castMatches
+                .Where(m => HttpUtility.HtmlDecode(m.Name).Trim() == personName)
+                .ToList();
+
+            Assert.IsNotEmpty(matches, $"'{personName}' not found in cast ({castMatches.Count} cast members parsed)");
+
+            Assert.IsTrue(
+                matches.Any(m => expectedRoleParts.All(part => HttpUtility.HtmlDecode(m.Role).Contains(part))),
+                $"'{personName}' found, but role does not contain {string.Join(" and ", expectedRoleParts.Select(p => $"'{p}'"))}. Found roles: {string.Join(" | ", matches.Select(m => m.Role))}");
+        }
+        finally
+        {
+            Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+
+            IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
+        }
+    }
+
+    private static List<CastMatch> ParseCast()
+    {
+        var castMatches = new List<CastMatch>();
+        var castList = new List<CastInfo>();
+        var crewMatches = new List<KeyValuePair<CreditTypeMatch, List<CrewMatch>>>();
+        var crewList = new List<CrewInfo>();
+        var soundtrackMatches = new Dictionary<string, List<SoundtrackMatch>>();
+
+        CastCrewEdit2BaseForm.ParseCastAndCrew(TitleLink
+            , true
+            , false
+            , false
+            , false
+            , ref castMatches
+            , ref castList
+            , ref crewMatches
+            , ref crewList
+            , ref soundtrackMatches);
+
+        return castMatches;
+    }
+
     private static List<KeyValuePair<CreditTypeMatch, List<CrewMatch>>> ParseCrew()
     {
         var castMatches = new List<CastMatch>();
