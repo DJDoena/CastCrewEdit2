@@ -40,9 +40,17 @@ public class DownloadTests : TestBase
             // Downloads the page via a plain web request and registers it as the response for the parser
             CreateMockWebResponse(IMDbParser.TitleUrl, TitleLink, "fullcredits");
 
-            var crewMatches = ParseCrew();
+            // IMDb currently answers plain web requests with an empty response; then the user must be told to use the browser window
+            try
+            {
+                var crewMatches = ParseCrew();
 
-            AssertPersonFound(crewMatches, EmmanuelleEstour);
+                AssertPersonFound(crewMatches, EmmanuelleEstour);
+            }
+            catch (BrowserWindowRequiredException ex)
+            {
+                StringAssert.Contains(ex.Message, "Use Browser Window for Download");
+            }
         }
         finally
         {

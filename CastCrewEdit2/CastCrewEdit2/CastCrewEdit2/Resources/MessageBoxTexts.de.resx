@@ -205,6 +205,9 @@ Bitte drücke den "{0}"-Button erneut, bis das Programm dir sagt, dass das Parse
 
 {1}</value>
   </data>
+  <data name="EmptyResponseUseBrowserWindow" xml:space="preserve">
+    <value>IMDb hat für "{0}" keine Daten geliefert. IMDb blockiert automatische Downloads, die keinen Browser verwenden. Bitte aktivieren Sie die Einstellung "Browser-Fenster für Download benutzen" in den Einstellungen und versuchen Sie es erneut.</value>
+  </data>
   <data name="FileCantBeRead" xml:space="preserve">
     <value>"{0}" kann nicht gelesen werden.</value>
   </data>

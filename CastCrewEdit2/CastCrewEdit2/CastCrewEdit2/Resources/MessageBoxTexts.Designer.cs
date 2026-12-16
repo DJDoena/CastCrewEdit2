@@ -287,6 +287,15 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to IMDb did not return any data for &quot;{0}&quot;. IMDb blocks automated downloads that do not use a browser. Please enable the setting &quot;Use Browser Window for Download&quot; in the settings and try again..
+        /// </summary>
+        internal static string EmptyResponseUseBrowserWindow {
+            get {
+                return ResourceManager.GetString("EmptyResponseUseBrowserWindow", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to &quot;{0}&quot; can&apos;t be read..
         /// </summary>
         internal static string FileCantBeRead {

@@ -1,4 +1,5 @@
 ﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -76,6 +77,11 @@ internal static class WebSiteReader
                 if (string.IsNullOrEmpty(webSite))
                 {
                     webSite = ReadFromWebResponse(targetUrl);
+
+                    if (string.IsNullOrWhiteSpace(webSite) && !Program.UseBrowserWindow)
+                    {
+                        throw new BrowserWindowRequiredException(string.Format(MessageBoxTexts.EmptyResponseUseBrowserWindow, targetUrl));
+                    }
                 }
 
                 WriteCacheFile(webSite, cacheFile);
