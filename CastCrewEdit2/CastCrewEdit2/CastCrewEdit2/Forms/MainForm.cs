@@ -569,7 +569,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         var seasonDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "Season Number",
+            Name = SecondaryColumnNames.SeasonNumber,
             HeaderText = DataGridViewTexts.SeasonNumber,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,
@@ -877,7 +877,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
                 for (var rowIndex = 0; rowIndex < TVShowSeasonsDataGridView.SelectedRows.Count; rowIndex++)
                 {
-                    seasons.Add(int.Parse(TVShowSeasonsDataGridView.SelectedRows[rowIndex].Cells["Season Number"].Value.ToString()));
+                    seasons.Add(int.Parse(TVShowSeasonsDataGridView.SelectedRows[rowIndex].Cells[SecondaryColumnNames.SeasonNumber].Value.ToString()));
                 }
 
                 seasons.Sort();
@@ -1186,7 +1186,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
                         row.DefaultCellStyle.BackColor = Color.White;
 
-                        row.Cells["Season Number"].Value = season;
+                        row.Cells[SecondaryColumnNames.SeasonNumber].Value = season;
                     }
 
                     return true;
@@ -1246,7 +1246,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
                                 row.DefaultCellStyle.BackColor = Color.White;
 
-                                row.Cells["Season Number"].Value = seasonMatch.Groups["SeasonNumber"].Value.ToString();
+                                row.Cells[SecondaryColumnNames.SeasonNumber].Value = seasonMatch.Groups["SeasonNumber"].Value.ToString();
 
                                 hasSeasons = true;
                             }

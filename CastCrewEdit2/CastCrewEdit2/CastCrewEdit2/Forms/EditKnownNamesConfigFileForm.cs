@@ -116,7 +116,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
         {
             var row = KnownNamesDataGridView.Rows[rowIndex];
 
-            var cell = row.Cells["FullName"];
+            var cell = row.Cells[SecondaryColumnNames.FullName];
 
             if (cell.Value == null || string.IsNullOrEmpty(cell.Value.ToString()))
             {
@@ -143,7 +143,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
             result.Append(value);
             result.Append(";");
 
-            cell = row.Cells["FirstName"];
+            cell = row.Cells[SecondaryColumnNames.FirstName];
 
             if (cell.Value == null || string.IsNullOrEmpty(cell.Value.ToString()))
             {
@@ -159,7 +159,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
             result.Append(value);
             result.Append(";");
 
-            cell = row.Cells["MiddleName"];
+            cell = row.Cells[SecondaryColumnNames.MiddleName];
 
             if (cell.Value != null)
             {
@@ -173,7 +173,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
             result.Append(value);
             result.Append(";");
 
-            cell = row.Cells["LastName"];
+            cell = row.Cells[SecondaryColumnNames.LastName];
 
             if (cell.Value != null)
             {
@@ -238,12 +238,12 @@ internal partial class EditKnownNamesConfigFileForm : Form
 
                 if (split.Length == 4)
                 {
-                    var row = GridRows.CreateDetached(KnownNamesDataGridView);
+                    var row = KnownNamesDataGridView.CreateDetachedRow();
 
-                    GridRows.SetValue(KnownNamesDataGridView, row, "FullName", split[0]);
-                    GridRows.SetValue(KnownNamesDataGridView, row, "FirstName", split[1]);
-                    GridRows.SetValue(KnownNamesDataGridView, row, "MiddleName", split[2]);
-                    GridRows.SetValue(KnownNamesDataGridView, row, "LastName", split[3]);
+                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.FullName, split[0]);
+                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.FirstName, split[1]);
+                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.MiddleName, split[2]);
+                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.LastName, split[3]);
 
                     rows.Add(row);
                 }
@@ -262,7 +262,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
     {
         var fullNameColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "FullName",
+            Name = SecondaryColumnNames.FullName,
             HeaderText = DataGridViewTexts.FullName,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,
@@ -271,7 +271,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
 
         var firstNameColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "FirstName",
+            Name = SecondaryColumnNames.FirstName,
             HeaderText = DataGridViewTexts.FirstName,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,
@@ -280,7 +280,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
 
         var middleNameColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "MiddleName",
+            Name = SecondaryColumnNames.MiddleName,
             HeaderText = DataGridViewTexts.MiddleName,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,
@@ -289,7 +289,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
 
         var lastNameColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "LastName",
+            Name = SecondaryColumnNames.LastName,
             HeaderText = DataGridViewTexts.LastName,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,

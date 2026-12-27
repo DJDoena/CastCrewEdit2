@@ -110,8 +110,8 @@ Phase 6 results (183 tests green, no snapshot changes):
   rewrite was not done. Both are UI changes without a decoupling benefit now that the model is the single source of truth.
 
 Phase 7 results (186 tests green; full suite 211/215, the 4 failures are the live-IMDb tests that already failed before Part 0):
-- `CacheForm` and `EditKnownNamesConfigFileForm` build unattached rows with the new `Forms\Grid\GridRows`
-  (`CreateDetached` = row template clone + `CreateCells`, `SetValue` by column index because unattached rows can't
+- `CacheForm` and `EditKnownNamesConfigFileForm` build unattached rows with the new `Forms\Grid\GridRows` extension methods
+  (`grid.CreateDetachedRow()` = row template clone + `CreateCells`, `row.SetValue(grid, …)` by column index because unattached rows can't
   resolve column names) and add them with one `Rows.AddRange`. In the known-names editor (`AllowUserToAddRows = true`)
   `AddRange` inserts above the "new row" placeholder like `Rows.Add()`, so the save loop (`Rows.Count - 1`) is unchanged
   (verified on .NET Framework and pinned by `GridRowsTests`). Neither grid handles `CellValueChanged`/`RowsAdded`.

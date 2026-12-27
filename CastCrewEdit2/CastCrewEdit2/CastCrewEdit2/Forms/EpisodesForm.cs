@@ -1,4 +1,5 @@
 ﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
@@ -45,10 +46,10 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
             var row = DataGridView.Rows[DataGridView.Rows.Add()];
 
             row.DefaultCellStyle.BackColor = Color.White;
-            row.Cells["Season Number"].Value = episode.SeasonNumber;
-            row.Cells["Episode Number"].Value = episode.EpisodeNumber;
-            row.Cells["Episode Name"].Value = episode.EpisodeName;
-            row.Cells["Link"].Value = episode.Link;
+            row.Cells[SecondaryColumnNames.SeasonNumber].Value = episode.SeasonNumber;
+            row.Cells[SecondaryColumnNames.EpisodeNumber].Value = episode.EpisodeNumber;
+            row.Cells[SecondaryColumnNames.EpisodeName].Value = episode.EpisodeName;
+            row.Cells[ColumnNames.Link].Value = episode.Link;
             row.Tag = episode;
         }
 
@@ -97,7 +98,7 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
     {
         var seasonNumberDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "Season Number",
+            Name = SecondaryColumnNames.SeasonNumber,
             HeaderText = DataGridViewTexts.SeasonNumber,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,
@@ -105,7 +106,7 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
 
         var episodeNumberDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "Episode Number",
+            Name = SecondaryColumnNames.EpisodeNumber,
             HeaderText = DataGridViewTexts.EpisodeNumber,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,
@@ -113,7 +114,7 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
 
         var episodeDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn()
         {
-            Name = "Episode Name",
+            Name = SecondaryColumnNames.EpisodeName,
             HeaderText = DataGridViewTexts.EpisodeName,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,

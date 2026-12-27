@@ -218,15 +218,15 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                 {
                     row.DefaultCellStyle.BackColor = Color.LightCyan;
                 }
-                SetCellValue(dataGridView, row, "FirstName", person.FirstName);
-                SetCellValue(dataGridView, row, "MiddleName", person.MiddleName);
-                SetCellValue(dataGridView, row, "LastName", person.LastName);
-                SetCellValue(dataGridView, row, "BirthYear", person.BirthYear);
-                SetCellValue(dataGridView, row, "FakeBirthYear", person.FakeBirthYear);
-                SetCellValue(dataGridView, row, "IMDbLink", person.PersonLink);
+                SetCellValue(dataGridView, row, ColumnNames.FirstName, person.FirstName);
+                SetCellValue(dataGridView, row, ColumnNames.MiddleName, person.MiddleName);
+                SetCellValue(dataGridView, row, ColumnNames.LastName, person.LastName);
+                SetCellValue(dataGridView, row, ColumnNames.BirthYear, person.BirthYear);
+                SetCellValue(dataGridView, row, ColumnNames.FakeBirthYear, person.FakeBirthYear);
+                SetCellValue(dataGridView, row, ColumnNames.IMDbLink, person.PersonLink);
                 if (isEverythingGrid)
                 {
-                    SetCellValue(dataGridView, row, "RemoveEntry", "Remove");
+                    SetCellValue(dataGridView, row, ColumnNames.RemoveEntry, "Remove");
                 }
                 rows.Add(row);
             }
@@ -298,7 +298,7 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
             CreateColumns(EverythingIdenticalgDataGridView);
             removeColumn = new DataGridViewButtonColumn();
             removeColumn.HeaderText = "Remove Entry from Cache";
-            removeColumn.Name = "RemoveEntry";
+            removeColumn.Name = ColumnNames.RemoveEntry;
             removeColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
             EverythingIdenticalgDataGridView.Columns.Add(removeColumn);
         }
@@ -319,27 +319,27 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
             fakeBirthYear = new DataGridViewTextBoxColumn();
             imdbLink = new DataGridViewLinkColumn();
             firstName.HeaderText = "First Name";
-            firstName.Name = "FirstName";
+            firstName.Name = ColumnNames.FirstName;
             firstName.ReadOnly = true;
             firstName.SortMode = DataGridViewColumnSortMode.NotSortable;
             middleName.HeaderText = "Middle Name";
-            middleName.Name = "MiddleName";
+            middleName.Name = ColumnNames.MiddleName;
             middleName.ReadOnly = true;
             middleName.SortMode = DataGridViewColumnSortMode.NotSortable;
             lastName.HeaderText = "Last Name";
-            lastName.Name = "LastName";
+            lastName.Name = ColumnNames.LastName;
             lastName.ReadOnly = true;
             lastName.SortMode = DataGridViewColumnSortMode.NotSortable;
             birthYear.HeaderText = "Birth Year";
-            birthYear.Name = "BirthYear";
+            birthYear.Name = ColumnNames.BirthYear;
             birthYear.ReadOnly = true;
             birthYear.SortMode = DataGridViewColumnSortMode.NotSortable;
             fakeBirthYear.HeaderText = "Fake Birth Year";
-            fakeBirthYear.Name = "FakeBirthYear";
+            fakeBirthYear.Name = ColumnNames.FakeBirthYear;
             fakeBirthYear.ReadOnly = true;
             fakeBirthYear.SortMode = DataGridViewColumnSortMode.NotSortable;
             imdbLink.HeaderText = "IMDb Link";
-            imdbLink.Name = "IMDbLink";
+            imdbLink.Name = ColumnNames.IMDbLink;
             imdbLink.ReadOnly = true;
             imdbLink.SortMode = DataGridViewColumnSortMode.NotSortable;
             dataGridView.Columns.AddRange(new DataGridViewColumn[] { firstName, middleName, lastName, birthYear, fakeBirthYear, imdbLink });
@@ -360,16 +360,16 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
             DataGridView dataGridView;
 
             dataGridView = (DataGridView)sender;
-            if ((e.ColumnIndex >= 0) && (dataGridView.Columns[e.ColumnIndex].Name == "IMDbLink") && (e.RowIndex != -1))
+            if ((e.ColumnIndex >= 0) && (dataGridView.Columns[e.ColumnIndex].Name == ColumnNames.IMDbLink) && (e.RowIndex != -1))
             {
-                Process.Start("http://www.imdb.com/name/" + dataGridView.Rows[e.RowIndex].Cells["IMDbLink"].Value.ToString());
+                Process.Start("http://www.imdb.com/name/" + dataGridView.Rows[e.RowIndex].Cells[ColumnNames.IMDbLink].Value.ToString());
             }
-            else if ((e.ColumnIndex >= 0) && (dataGridView.Columns[e.ColumnIndex].Name == "RemoveEntry") && (e.RowIndex != -1))
+            else if ((e.ColumnIndex >= 0) && (dataGridView.Columns[e.ColumnIndex].Name == ColumnNames.RemoveEntry) && (e.RowIndex != -1))
             {
                 List<PersonInfo> personInfos;
                 string imdbLink;
 
-                imdbLink = dataGridView.Rows[e.RowIndex].Cells["IMDbLink"].Value.ToString();
+                imdbLink = dataGridView.Rows[e.RowIndex].Cells[ColumnNames.IMDbLink].Value.ToString();
                 personInfos = new List<PersonInfo>(m_Cache.PersonInfoList);
                 for (var i = 0; i < personInfos.Count; i++)
                 {

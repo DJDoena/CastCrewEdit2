@@ -10,8 +10,6 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 
 internal partial class CacheForm : Form
 {
-    private const string LinkColumnName = "Link";
-
     private readonly List<PersonInfo> _persons;
 
     public CacheForm(List<PersonInfo> persons, string cacheName)
@@ -32,42 +30,42 @@ internal partial class CacheForm : Form
         var lastNameColumn = new DataGridViewTextBoxColumn()
         {
             HeaderText = "Last Name",
-            Name = "LastName",
+            Name = SecondaryColumnNames.LastName,
             ReadOnly = true,
         };
 
         var firstNameColumn = new DataGridViewTextBoxColumn()
         {
             HeaderText = "First Name",
-            Name = "FirstName",
+            Name = SecondaryColumnNames.FirstName,
             ReadOnly = true,
         };
 
         var middleNameColumn = new DataGridViewTextBoxColumn()
         {
             HeaderText = "Middle Name",
-            Name = "MiddleName",
+            Name = SecondaryColumnNames.MiddleName,
             ReadOnly = true,
         };
 
         var birthYearColumn = new DataGridViewTextBoxColumn()
         {
             HeaderText = "Birth Year",
-            Name = "BirthYear",
+            Name = SecondaryColumnNames.BirthYear,
             ReadOnly = true,
         };
 
         var fakeBirthYearColumn = new DataGridViewTextBoxColumn()
         {
             HeaderText = "Fake Birth Year",
-            Name = "FakeBirthYear",
+            Name = SecondaryColumnNames.FakeBirthYear,
             ReadOnly = true,
         };
 
         var linkColumn = new DataGridViewLinkColumn()
         {
             HeaderText = "Link",
-            Name = LinkColumnName,
+            Name = ColumnNames.Link,
             ReadOnly = true,
             Resizable = DataGridViewTriState.True,
             SortMode = DataGridViewColumnSortMode.Automatic,
@@ -76,7 +74,7 @@ internal partial class CacheForm : Form
         var personTypeColumn = new DataGridViewTextBoxColumn()
         {
             HeaderText = "Type",
-            Name = "Type",
+            Name = SecondaryColumnNames.PersonType,
             ReadOnly = true,
         };
 
@@ -86,24 +84,24 @@ internal partial class CacheForm : Form
 
         foreach (var person in _persons)
         {
-            var row = GridRows.CreateDetached(DataGridView);
+            var row = DataGridView.CreateDetachedRow();
 
-            GridRows.SetValue(DataGridView, row, LinkColumnName, person.PersonLink);
-            GridRows.SetValue(DataGridView, row, "LastName", person.LastName);
-            GridRows.SetValue(DataGridView, row, "MiddleName", person.MiddleName);
-            GridRows.SetValue(DataGridView, row, "FirstName", person.FirstName);
+            row.SetValue(DataGridView, ColumnNames.Link, person.PersonLink);
+            row.SetValue(DataGridView, SecondaryColumnNames.LastName, person.LastName);
+            row.SetValue(DataGridView, SecondaryColumnNames.MiddleName, person.MiddleName);
+            row.SetValue(DataGridView, SecondaryColumnNames.FirstName, person.FirstName);
 
             if (person.BirthYearWasRetrieved)
             {
-                GridRows.SetValue(DataGridView, row, "BirthYear", person.BirthYear);
+                row.SetValue(DataGridView, SecondaryColumnNames.BirthYear, person.BirthYear);
             }
             else
             {
-                GridRows.SetValue(DataGridView, row, "BirthYear", DataGridViewTexts.NotRetrievedYet);
+                row.SetValue(DataGridView, SecondaryColumnNames.BirthYear, DataGridViewTexts.NotRetrievedYet);
             }
 
-            GridRows.SetValue(DataGridView, row, "FakeBirthYear", person.FakeBirthYear);
-            GridRows.SetValue(DataGridView, row, "Type", person.Type);
+            row.SetValue(DataGridView, SecondaryColumnNames.FakeBirthYear, person.FakeBirthYear);
+            row.SetValue(DataGridView, SecondaryColumnNames.PersonType, person.Type);
 
             rows.Add(row);
         }
@@ -123,9 +121,9 @@ internal partial class CacheForm : Form
             return;
         }
 
-        if (DataGridView.Columns[e.ColumnIndex].Name == LinkColumnName)
+        if (DataGridView.Columns[e.ColumnIndex].Name == ColumnNames.Link)
         {
-            Process.Start(PersonLinkParser.PersonUrl + DataGridView.Rows[e.RowIndex].Cells[LinkColumnName].Value.ToString());
+            Process.Start(PersonLinkParser.PersonUrl + DataGridView.Rows[e.RowIndex].Cells[ColumnNames.Link].Value.ToString());
         }
     }
 

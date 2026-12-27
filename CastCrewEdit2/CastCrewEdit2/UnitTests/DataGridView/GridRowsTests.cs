@@ -28,13 +28,13 @@ public sealed class GridRowsTests
     }
 
     [TestMethod]
-    public void CreateDetached_ClonesRowTemplate_AndCreatesOneCellPerColumn()
+    public void CreateDetachedRow_ClonesRowTemplate_AndCreatesOneCellPerColumn()
     {
         using var grid = CreateGrid(allowUserToAddRows: false);
 
         grid.RowTemplate.DefaultCellStyle.BackColor = Color.Khaki;
 
-        var row = GridRows.CreateDetached(grid);
+        var row = grid.CreateDetachedRow();
 
         Assert.IsNull(row.DataGridView);
         Assert.AreEqual(grid.Columns.Count, row.Cells.Count);
@@ -48,9 +48,9 @@ public sealed class GridRowsTests
     {
         using var grid = CreateGrid(allowUserToAddRows: false);
 
-        var row = GridRows.CreateDetached(grid);
+        var row = grid.CreateDetachedRow();
 
-        GridRows.SetValue(grid, row, "LastName", "Doe");
+        row.SetValue(grid, "LastName", "Doe");
 
         Assert.AreEqual("Doe", row.Cells[grid.Columns["LastName"].Index].Value);
         Assert.IsNull(row.Cells[grid.Columns["FullName"].Index].Value);
@@ -69,10 +69,10 @@ public sealed class GridRowsTests
 
     private static DataGridViewRow CreateRow(DataGridView grid, string fullName, string lastName)
     {
-        var row = GridRows.CreateDetached(grid);
+        var row = grid.CreateDetachedRow();
 
-        GridRows.SetValue(grid, row, "FullName", fullName);
-        GridRows.SetValue(grid, row, "LastName", lastName);
+        row.SetValue(grid, "FullName", fullName);
+        row.SetValue(grid, "LastName", lastName);
 
         return row;
     }
