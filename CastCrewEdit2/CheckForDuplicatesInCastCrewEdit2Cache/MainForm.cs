@@ -120,6 +120,8 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
             bool oddRow1;
             bool oddRow2;
             List<List<PersonInfo>> list;
+            var allHaveBirthYearRows = new List<DataGridViewRow>();
+            var someHaveBirthYearRows = new List<DataGridViewRow>();
 
             oddRow1 = true;
             oddRow2 = true;
@@ -147,16 +149,18 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                     }
                     if (allHaveBirthYear)
                     {
-                        FillRows(personList, oddRow1, DifferentBirthYearsAllDataGridView, false);
+                        CreateRows(personList, oddRow1, DifferentBirthYearsAllDataGridView, false, allHaveBirthYearRows);
                         oddRow1 = oddRow1 == false;
                     }
                     else if (noneHaveBirthYear == false)
                     {
-                        FillRows(personList, oddRow2, DifferentBirthYearsDataGridView, false);
+                        CreateRows(personList, oddRow2, DifferentBirthYearsDataGridView, false, someHaveBirthYearRows);
                         oddRow2 = oddRow2 == false;
                     }
                 }
             }
+            DifferentBirthYearsAllDataGridView.Rows.AddRange(allHaveBirthYearRows.ToArray());
+            DifferentBirthYearsDataGridView.Rows.AddRange(someHaveBirthYearRows.ToArray());
         }
 
         private static int SortList(List<PersonInfo> left, List<PersonInfo> right)
@@ -199,35 +203,46 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
             return (left.CompareTo(right));
         }
 
-        private static void FillRows(List<PersonInfo> personList, bool oddRow, DataGridView dataGridView, bool isEverythingGrid)
+        /// <summary>
+        /// Creates unattached rows for <paramref name="dataGridView"/> and appends them to <paramref name="rows"/> (added with Rows.AddRange afterwards).
+        /// </summary>
+        private static void CreateRows(List<PersonInfo> personList, bool oddRow, DataGridView dataGridView, bool isEverythingGrid, List<DataGridViewRow> rows)
         {
             foreach (var person in personList)
             {
                 DataGridViewRow row;
 
-                row = dataGridView.Rows[dataGridView.Rows.Add()];
+                row = (DataGridViewRow)dataGridView.RowTemplate.Clone();
+                row.CreateCells(dataGridView);
                 if (oddRow == false)
                 {
                     row.DefaultCellStyle.BackColor = Color.LightCyan;
                 }
-                row.Cells["FirstName"].Value = person.FirstName;
-                row.Cells["MiddleName"].Value = person.MiddleName;
-                row.Cells["LastName"].Value = person.LastName;
-                row.Cells["BirthYear"].Value = person.BirthYear;
-                row.Cells["FakeBirthYear"].Value = person.FakeBirthYear;
-                row.Cells["IMDbLink"].Value = person.PersonLink;
+                SetCellValue(dataGridView, row, "FirstName", person.FirstName);
+                SetCellValue(dataGridView, row, "MiddleName", person.MiddleName);
+                SetCellValue(dataGridView, row, "LastName", person.LastName);
+                SetCellValue(dataGridView, row, "BirthYear", person.BirthYear);
+                SetCellValue(dataGridView, row, "FakeBirthYear", person.FakeBirthYear);
+                SetCellValue(dataGridView, row, "IMDbLink", person.PersonLink);
                 if (isEverythingGrid)
                 {
-                    row.Cells["RemoveEntry"].Value = "Remove";
+                    SetCellValue(dataGridView, row, "RemoveEntry", "Remove");
                 }
+                rows.Add(row);
             }
         }
+
+        // Unattached rows can't resolve column names themselves, so the grid's column index is used.
+        private static void SetCellValue(DataGridView dataGridView, DataGridViewRow row, string columnName, object value)
+            => row.Cells[dataGridView.Columns[columnName].Index].Value = value;
 
         private void CheckParsingDifferences(Dictionary<string, List<PersonInfo>> cacheHash)
         {
             bool oddRow1;
             bool oddRow2;
             List<List<PersonInfo>> list;
+            var parsingDifferenceRows = new List<DataGridViewRow>();
+            var identicalRows = new List<DataGridViewRow>();
 
             oddRow1 = true;
             oddRow2 = true;
@@ -258,16 +273,18 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                     }
                     if (parsingDifference)
                     {
-                        FillRows(personList, oddRow1, DifferentInParsingDataGridView, false);
+                        CreateRows(personList, oddRow1, DifferentInParsingDataGridView, false, parsingDifferenceRows);
                         oddRow1 = oddRow1 == false;
                     }
                     else
                     {
-                        FillRows(personList, oddRow2, EverythingIdenticalgDataGridView, true);
+                        CreateRows(personList, oddRow2, EverythingIdenticalgDataGridView, true, identicalRows);
                         oddRow2 = oddRow2 == false;
                     }
                 }
             }
+            DifferentInParsingDataGridView.Rows.AddRange(parsingDifferenceRows.ToArray());
+            EverythingIdenticalgDataGridView.Rows.AddRange(identicalRows.ToArray());
         }
 
         private void OnMainFormLoad(object sender, EventArgs e)
@@ -343,11 +360,11 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
             DataGridView dataGridView;
 
             dataGridView = (DataGridView)sender;
-            if ((e.ColumnIndex == 5) && (e.RowIndex != -1))
+            if ((e.ColumnIndex >= 0) && (dataGridView.Columns[e.ColumnIndex].Name == "IMDbLink") && (e.RowIndex != -1))
             {
                 Process.Start("http://www.imdb.com/name/" + dataGridView.Rows[e.RowIndex].Cells["IMDbLink"].Value.ToString());
             }
-            else if ((e.ColumnIndex == 6) && (e.RowIndex != -1))
+            else if ((e.ColumnIndex >= 0) && (dataGridView.Columns[e.ColumnIndex].Name == "RemoveEntry") && (e.RowIndex != -1))
             {
                 List<PersonInfo> personInfos;
                 string imdbLink;

@@ -1,4 +1,5 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Collections.Generic;
@@ -81,27 +82,33 @@ internal partial class CacheForm : Form
 
         DataGridView.Columns.AddRange(firstNameColumn, middleNameColumn, lastNameColumn, birthYearColumn, fakeBirthYearColumn, linkColumn, personTypeColumn);
 
+        var rows = new List<DataGridViewRow>(_persons.Count);
+
         foreach (var person in _persons)
         {
-            var row = DataGridView.Rows[DataGridView.Rows.Add()];
+            var row = GridRows.CreateDetached(DataGridView);
 
-            row.Cells[LinkColumnName].Value = person.PersonLink;
-            row.Cells["LastName"].Value = person.LastName;
-            row.Cells["MiddleName"].Value = person.MiddleName;
-            row.Cells["FirstName"].Value = person.FirstName;
+            GridRows.SetValue(DataGridView, row, LinkColumnName, person.PersonLink);
+            GridRows.SetValue(DataGridView, row, "LastName", person.LastName);
+            GridRows.SetValue(DataGridView, row, "MiddleName", person.MiddleName);
+            GridRows.SetValue(DataGridView, row, "FirstName", person.FirstName);
 
             if (person.BirthYearWasRetrieved)
             {
-                row.Cells["BirthYear"].Value = person.BirthYear;
+                GridRows.SetValue(DataGridView, row, "BirthYear", person.BirthYear);
             }
             else
             {
-                row.Cells["BirthYear"].Value = DataGridViewTexts.NotRetrievedYet;
+                GridRows.SetValue(DataGridView, row, "BirthYear", DataGridViewTexts.NotRetrievedYet);
             }
 
-            row.Cells["FakeBirthYear"].Value = person.FakeBirthYear;
-            row.Cells["Type"].Value = person.Type;
+            GridRows.SetValue(DataGridView, row, "FakeBirthYear", person.FakeBirthYear);
+            GridRows.SetValue(DataGridView, row, "Type", person.Type);
+
+            rows.Add(row);
         }
+
+        DataGridView.Rows.AddRange(rows.ToArray());
 
         DataGridView.CellContentClick += this.OnDataGridViewCellContentClick;
 

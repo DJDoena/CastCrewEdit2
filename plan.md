@@ -14,9 +14,9 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 
 | Part | State |
 |------|-------|
-| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (183 after Phase 5) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
-| Part A | Done (A1.1, A1.2, A1.3, A2 for the main app). All T8 tests are enabled and green. Optional A2 for the secondary tools is not done. |
-| Part B | Phases 1–6 done (see below). Phase 7 not started. |
+| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (186 after Phase 7) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
+| Part A | Done (A1.1, A1.2, A1.3, A2 for the main app; A2 for the secondary tools in Phase 7). All T8 tests are enabled and green. |
+| Part B | Phases 1–7 done (see below). Pending: manual UI smoke test (B3). |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -108,6 +108,22 @@ Phase 6 results (183 tests green, no snapshot changes):
   UI feature change, not a decoupling step; the handlers already sync those cells if this is enabled later.
 - Skipped optional items: Move/Remove still rebuild the grid (`Rows.Clear()` + refill); the `BindingList`/`CellFormatting`
   rewrite was not done. Both are UI changes without a decoupling benefit now that the model is the single source of truth.
+
+Phase 7 results (186 tests green; full suite 211/215, the 4 failures are the live-IMDb tests that already failed before Part 0):
+- `CacheForm` and `EditKnownNamesConfigFileForm` build unattached rows with the new `Forms\Grid\GridRows`
+  (`CreateDetached` = row template clone + `CreateCells`, `SetValue` by column index because unattached rows can't
+  resolve column names) and add them with one `Rows.AddRange`. In the known-names editor (`AllowUserToAddRows = true`)
+  `AddRange` inserts above the "new row" placeholder like `Rows.Add()`, so the save loop (`Rows.Count - 1`) is unchanged
+  (verified on .NET Framework and pinned by `GridRowsTests`). Neither grid handles `CellValueChanged`/`RowsAdded`.
+- `CheckForDuplicatesInCastCrewEdit2Cache`: each check collects the rows per grid and calls `AddRange` once per grid
+  (same row order and colors). `CompareProfilerXMLAndCastCrewEdit2Cache` already used `AddRange`.
+- Optional A2 for the tools: hard-coded column indices replaced by column names / designer column fields in
+  `CheckForDuplicatesInCastCrewEdit2Cache` (click handler), `CompareProfilerXMLAndCastCrewEdit2Cache` (row fill and
+  click handler) and `EditIMDbToDVDProfilerCrewRoleTransformation` (credit type cell handler). The indices mapped to the
+  same columns, so behavior is unchanged.
+- Not changed: `EditIMDbToDVDProfilerCrewRoleTransformation` still adds rows one by one because its `CellValueChanged`
+  and `DefaultValuesNeeded` handlers depend on the per-row events; `EpisodesForm` and the TV seasons grid in `MainForm`
+  only show a handful of rows. `VirtualMode` was not needed.
 
 Findings while characterizing (current behavior is pinned by tests and was **not** changed):
 - Title, divider and group-divider-start rows are **entirely read-only** in the UI. `FillCastRows`/`FillCrewRows` set
@@ -306,7 +322,7 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
 - Optional: change Move/Remove to swap/remove single rows instead of `Rows.Clear()` + full refill.
 - Optional follow-up: replace manual filling with `BindingList<CastInfo>` + `BindingSource` and do styling in `CellFormatting`; evaluate after Phase 6 since `CastInfo` property types (e.g. `Voice` as string) may need adapter properties.
 
-#### Phase 7 – Secondary tools (optional)
+#### Phase 7 – Secondary tools (optional) ✅
 - `CacheForm`, `EditKnownNamesConfigFileForm`, `CheckForDuplicatesInCastCrewEdit2Cache`: build rows in a list and use `Rows.AddRange` (or `VirtualMode` for very large caches) instead of per-row `Rows.Add`.
 
 ### B3. Verification per phase

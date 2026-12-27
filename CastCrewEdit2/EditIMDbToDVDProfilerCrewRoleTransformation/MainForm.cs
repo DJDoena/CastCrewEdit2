@@ -130,7 +130,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                     creditType.CreditSubtypeList = new CastCrewEdit2.CreditSubtype[0];
                     CreditTypes.Add(creditType);
                 }
-                if (e.ColumnIndex == 0)
+                if ((e.ColumnIndex >= 0) && (CreditTypeDataGridView.Columns[e.ColumnIndex].Name == ColumnNames.IMDbCreditType))
                 {
                     if (CreditTypeDataGridView.Rows[e.RowIndex].Cells[ColumnNames.IMDbCreditType].Value != null)
                     {
@@ -147,7 +147,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                         CellChangeOnNewCreditTypeRow = false;
                     }
                 }
-                if ((e.ColumnIndex == 1) && (NewCreditTypeRow == false))
+                if ((e.ColumnIndex >= 0) && (CreditTypeDataGridView.Columns[e.ColumnIndex].Name == ColumnNames.DVDProfilerCreditType) && (NewCreditTypeRow == false))
                 {
                     CreditTypes[e.RowIndex].DVDProfilerCreditType = CreditTypeDataGridView.Rows[e.RowIndex]
                         .Cells[ColumnNames.DVDProfilerCreditType].Value.ToString();

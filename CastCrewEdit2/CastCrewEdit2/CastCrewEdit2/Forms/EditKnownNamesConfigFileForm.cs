@@ -1,4 +1,5 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
+﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -224,6 +225,8 @@ internal partial class EditKnownNamesConfigFileForm : Form
 
     private void LoadData()
     {
+        var rows = new List<DataGridViewRow>();
+
         using var sr = new StringReader(_fileContent);
         while (true)
         {
@@ -235,12 +238,14 @@ internal partial class EditKnownNamesConfigFileForm : Form
 
                 if (split.Length == 4)
                 {
-                    var row = KnownNamesDataGridView.Rows[KnownNamesDataGridView.Rows.Add()];
+                    var row = GridRows.CreateDetached(KnownNamesDataGridView);
 
-                    row.Cells["FullName"].Value = split[0];
-                    row.Cells["FirstName"].Value = split[1];
-                    row.Cells["MiddleName"].Value = split[2];
-                    row.Cells["LastName"].Value = split[3];
+                    GridRows.SetValue(KnownNamesDataGridView, row, "FullName", split[0]);
+                    GridRows.SetValue(KnownNamesDataGridView, row, "FirstName", split[1]);
+                    GridRows.SetValue(KnownNamesDataGridView, row, "MiddleName", split[2]);
+                    GridRows.SetValue(KnownNamesDataGridView, row, "LastName", split[3]);
+
+                    rows.Add(row);
                 }
             }
             else
@@ -248,6 +253,9 @@ internal partial class EditKnownNamesConfigFileForm : Form
                 break;
             }
         }
+
+        // Inserted above the "new row" placeholder, like Rows.Add().
+        KnownNamesDataGridView.Rows.AddRange(rows.ToArray());
     }
 
     private void CreateDataGrid()

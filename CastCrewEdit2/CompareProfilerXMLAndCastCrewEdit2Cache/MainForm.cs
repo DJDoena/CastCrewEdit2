@@ -175,12 +175,12 @@ namespace DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache
                             row.Cells.Add(cell);
                             cell = new DataGridViewTextBoxCell();
                             row.Cells.Add(cell);
-                            row.Cells[0].Value = keyValue.Value.FirstName;
-                            row.Cells[1].Value = keyValue.Value.MiddleName;
-                            row.Cells[2].Value = keyValue.Value.LastName;
+                            row.Cells[CacheFirstName.Index].Value = keyValue.Value.FirstName;
+                            row.Cells[CacheMiddleName.Index].Value = keyValue.Value.MiddleName;
+                            row.Cells[CacheLastName.Index].Value = keyValue.Value.LastName;
                             if (keyValue.Value.BirthYear != 0)
                             {
-                                row.Cells[3].Value = keyValue.Value.BirthYear;
+                                row.Cells[CacheBirthYear.Index].Value = keyValue.Value.BirthYear;
                             }
                             row.Tag = keyValue.Key;
                             rowList.Add(row);
@@ -213,18 +213,18 @@ namespace DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache
                                 cell = new DataGridViewLinkCell();
                                 row.Cells.Add(cell);
                                 //row = CollectionDataGridView.Rows[CollectionDataGridView.Rows.Add()];
-                                row.Cells[0].Value = person.FirstName;
-                                row.Cells[1].Value = person.MiddleName;
-                                row.Cells[2].Value = person.LastName;
+                                row.Cells[CollectionFirstName.Index].Value = person.FirstName;
+                                row.Cells[CollectionMiddleName.Index].Value = person.MiddleName;
+                                row.Cells[CollectionLastName.Index].Value = person.LastName;
                                 if (string.IsNullOrEmpty(person.BirthYear) == false)
                                 {
-                                    row.Cells[3].Value = person.BirthYear;
+                                    row.Cells[CollectionBirthYear.Index].Value = person.BirthYear;
                                 }
                                 else
                                 {
-                                    row.Cells[3].Value = person.FakeBirthYear;
+                                    row.Cells[CollectionBirthYear.Index].Value = person.FakeBirthYear;
                                 }
-                                row.Cells[4].Value = person.PersonLink;
+                                row.Cells[CollectionIMDbLink.Index].Value = person.PersonLink;
                                 row.Tag = keyValue.Key;
                                 rowList.Add(row);
                             }
@@ -311,9 +311,9 @@ namespace DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache
 
         private void OnCollectionDataGridViewCellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if ((e.ColumnIndex == 4) && (e.RowIndex != -1))
+            if ((e.ColumnIndex == CollectionIMDbLink.Index) && (e.RowIndex != -1))
             {
-                Process.Start("http://www.imdb.com/name/" + CollectionDataGridView.Rows[e.RowIndex].Cells[4].Value.ToString());
+                Process.Start("http://www.imdb.com/name/" + CollectionDataGridView.Rows[e.RowIndex].Cells[CollectionIMDbLink.Index].Value.ToString());
             }
         }
     }
