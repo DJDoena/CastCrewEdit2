@@ -13,7 +13,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 /// </summary>
 /// <remarks>
 /// Lookups run in parallel batches of <see cref="IMDbParser.MaxTasks"/> (one per <see cref="PersonInfo.PersonLink"/>),
-/// or sequentially when <see cref="Program.UseBrowserWindow"/> is set.
+/// or sequentially when <see cref="DefaultValues.UseBrowserWindowForDownload"/> is set.
+/// All settings come from the <see cref="DefaultValues"/> passed in; the service does not read <see cref="Program.DefaultValues"/>.
 /// All callbacks are invoked on the calling thread.
 /// </remarks>
 internal static class BirthYearService
@@ -102,7 +103,7 @@ internal static class BirthYearService
             ? IMDbParser.MaxTasks
             : maxCount - keyIndex;
 
-        if (!Program.UseBrowserWindow)
+        if (!defaultValues.UseBrowserWindowForDownload)
         {
             var rowIndices = new List<int>(maxTasks);
 
@@ -205,23 +206,23 @@ internal static class BirthYearService
 
         if (BirthYearParser.ForcedFakeBirthYears.ContainsKey(person.PersonLink))
         {
-            UseForcedFakeBirthYear(person, other, log, castMember, addMessage);
+            UseForcedFakeBirthYear(person, other, defaultValues, log, castMember, addMessage);
 
             return other.FakeBirthYear;
         }
         else if (defaultValues.TakeBirthYearFromLocalCache)
         {
-            UseBirthYearFromLocalCache(person, other, log, castMember, addMessage);
+            UseBirthYearFromLocalCache(person, other, defaultValues, log, castMember, addMessage);
         }
         else
         {
-            DownloadBirthYear(person, other, log, castMember, addMessage);
+            DownloadBirthYear(person, other, defaultValues, log, castMember, addMessage);
         }
 
         return person.BirthYear;
     }
 
-    private static void UseForcedFakeBirthYear(PersonInfo person, PersonInfo other, Log log, CastInfo castMember, Action<MessageEntry> addMessage)
+    private static void UseForcedFakeBirthYear(PersonInfo person, PersonInfo other, DefaultValues defaultValues, Log log, CastInfo castMember, Action<MessageEntry> addMessage)
     {
         string previousBirthYear = null;
 
@@ -244,12 +245,13 @@ internal static class BirthYearService
 
         if (!string.IsNullOrEmpty(previousBirthYear) && previousBirthYear != other.FakeBirthYear)
         {
-            ShowBirthYearMessageBox(log, person, previousBirthYear, castMember, addMessage);
+            ShowBirthYearMessageBox(log, person, previousBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
         }
     }
 
     private static void UseBirthYearFromLocalCache(PersonInfo person
         , PersonInfo other
+        , DefaultValues defaultValues
         , Log log
         , CastInfo castMember
         , Action<MessageEntry> addMessage)
@@ -258,9 +260,9 @@ internal static class BirthYearService
         {
             if (string.IsNullOrEmpty(other.BirthYear))
             {
-                if ((Program.DefaultValues.RetrieveBirthYearWhenLocalCacheEmpty))
+                if (defaultValues.RetrieveBirthYearWhenLocalCacheEmpty)
                 {
-                    RetrieveBirthYear(person, other, log, castMember, addMessage);
+                    RetrieveBirthYear(person, other, defaultValues.UseFakeBirthYears, log, castMember, addMessage);
                 }
                 else
                 {
@@ -275,7 +277,7 @@ internal static class BirthYearService
 
                 if (!string.IsNullOrEmpty(other.FakeBirthYear))
                 {
-                    ShowBirthYearMessageBox(log, other, person.FakeBirthYear, castMember, addMessage);
+                    ShowBirthYearMessageBox(log, other, person.FakeBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
 
                     person.FakeBirthYear = null;
                     other.FakeBirthYear = null;
@@ -284,35 +286,37 @@ internal static class BirthYearService
         }
         else
         {
-            RetrieveBirthYear(person, other, log, castMember, addMessage);
+            RetrieveBirthYear(person, other, defaultValues.UseFakeBirthYears, log, castMember, addMessage);
         }
     }
 
     private static void DownloadBirthYear(PersonInfo person
         , PersonInfo other
+        , DefaultValues defaultValues
         , Log log
         , CastInfo castMember
         , Action<MessageEntry> addMessage)
     {
         var previousBirthYear = other.BirthYear;
 
-        RetrieveBirthYear(person, other, log, castMember, addMessage);
+        RetrieveBirthYear(person, other, defaultValues.UseFakeBirthYears, log, castMember, addMessage);
 
         if (!string.IsNullOrEmpty(person.BirthYear) && !string.IsNullOrEmpty(previousBirthYear))
         {
             if (person.BirthYear != previousBirthYear)
             {
-                ShowBirthYearMessageBox(log, person, previousBirthYear, castMember, addMessage);
+                ShowBirthYearMessageBox(log, person, previousBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
             }
         }
         else if (string.IsNullOrEmpty(person.BirthYear) && !string.IsNullOrEmpty(previousBirthYear))
         {
-            ShowBirthYearMessageBox(log, person, previousBirthYear, castMember, addMessage);
+            ShowBirthYearMessageBox(log, person, previousBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
         }
     }
 
     private static void RetrieveBirthYear(PersonInfo person
         , PersonInfo other
+        , bool useFakeBirthYears
         , Log log
         , CastInfo castMember
         , Action<MessageEntry> addMessage)
@@ -325,21 +329,19 @@ internal static class BirthYearService
 
         if (!string.IsNullOrEmpty(other.BirthYear) && !string.IsNullOrEmpty(other.FakeBirthYear))
         {
-            ShowBirthYearMessageBox(log, other, person.FakeBirthYear, castMember, addMessage);
+            ShowBirthYearMessageBox(log, other, person.FakeBirthYear, useFakeBirthYears, castMember, addMessage);
 
             person.FakeBirthYear = null;
             other.FakeBirthYear = null;
         }
     }
 
-    private static void ShowBirthYearMessageBox(Log log, PersonInfo person, string previousBirthYear, CastInfo castMember, Action<MessageEntry> addMessage)
+    private static void ShowBirthYearMessageBox(Log log, PersonInfo person, string previousBirthYear, bool useFakeBirthYears, CastInfo castMember, Action<MessageEntry> addMessage)
     {
         var old = new PersonInfo(person)
         {
             BirthYear = previousBirthYear,
         };
-
-        var useFakeBirthYears = Program.DefaultValues.UseFakeBirthYears;
 
         var text = castMember != null
             ? string.Format(MessageBoxTexts.BirthYearCastHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), person.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), old.PersonLink)

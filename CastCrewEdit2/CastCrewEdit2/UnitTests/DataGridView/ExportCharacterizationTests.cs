@@ -214,7 +214,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCastGrid(castList);
 
-        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
 
         Assert.AreEqual("tt0000002", ci.ImdbLink);
         Assert.AreEqual("Test Show", ci.Title);
@@ -230,7 +230,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
 
         Assert.IsNull(ci.ImdbLink);
         Assert.AreEqual(0, ci.CastList.Length);
@@ -352,7 +352,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
 
         Assert.AreEqual("tt0000002", ci.ImdbLink);
         Assert.AreEqual("tt0000011", ((ExtendedCrewDivider)ci.CrewList[0]).ImdbLink);
@@ -374,7 +374,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
 
         var sorted = ExtendedCrewSorter.GetSortedCrew(ci);
 

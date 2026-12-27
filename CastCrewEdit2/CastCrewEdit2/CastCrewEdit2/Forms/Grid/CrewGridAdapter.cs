@@ -199,9 +199,9 @@ internal static class CrewGridAdapter
 
     #region Export
 
-    public static string CopyToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded)
+    public static string CopyToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage, bool embedded)
     {
-        var ci = CastCrewExportBuilder.BuildCrew(GetRows(dataGridView), title, log, useFakeBirthYears, addMessage, embedded);
+        var ci = CastCrewExportBuilder.BuildCrew(GetRows(dataGridView), title, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, embedded);
 
         try
         {
@@ -219,9 +219,9 @@ internal static class CrewGridAdapter
         }
     }
 
-    public static void CopyExtendedToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
+    public static void CopyExtendedToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
     {
-        var ci = BuildExtendedInformation(dataGridView, title, log, useFakeBirthYears, addMessage);
+        var ci = BuildExtendedInformation(dataGridView, title, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage);
 
         try
         {
@@ -233,8 +233,8 @@ internal static class CrewGridAdapter
         }
     }
 
-    internal static ExtendedCrewInformation BuildExtendedInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
-        => CastCrewExportBuilder.BuildExtendedCrew(GetRows(dataGridView), title, log, useFakeBirthYears, addMessage);
+    internal static ExtendedCrewInformation BuildExtendedInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
+        => CastCrewExportBuilder.BuildExtendedCrew(GetRows(dataGridView), title, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage);
 
     internal static void CopyExtendedInformationToClipboard(ExtendedCrewInformation crewInformation)
     {

@@ -14,16 +14,16 @@ internal static class CastCrewExportBuilder
 {
     #region Cast
 
-    internal static CastInformation BuildCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded)
+    internal static CastInformation BuildCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage, bool embedded)
     {
         var ci = new CastInformation();
 
-        FillCast(ci, rows, fallbackTitle, log, useFakeBirthYears, addMessage, embedded, _ => new CastMember(), _ => new Divider());
+        FillCast(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, embedded, _ => new CastMember(), _ => new Divider());
 
         return ci;
     }
 
-    internal static ExtendedCastInformation BuildExtendedCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
+    internal static ExtendedCastInformation BuildExtendedCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
     {
         var ci = new ExtendedCastInformation();
 
@@ -32,7 +32,7 @@ internal static class CastCrewExportBuilder
             ci.ImdbLink = rows[0].PersonLink;
         }
 
-        FillCast(ci, rows, fallbackTitle, log, useFakeBirthYears, addMessage, false
+        FillCast(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, false
             , row => new ExtendedCastMember() { ImdbLink = row.PersonLink, }
             , row => new ExtendedCastDivider() { ImdbLink = row.PersonLink, });
 
@@ -44,6 +44,7 @@ internal static class CastCrewExportBuilder
         , string fallbackTitle
         , Log log
         , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
         , Action<MessageEntry> addMessage
         , bool embedded
         , Func<CastInfo, CastMember> createCastMember
@@ -102,7 +103,7 @@ internal static class CastCrewExportBuilder
 
                 if (!embedded)
                 {
-                    DuplicateChecker.Cast.Check(log, row, useFakeBirthYears, castMember, addMessage);
+                    DuplicateChecker.Cast.Check(log, row, useFakeBirthYears, disableDuplicatesMessageBox, castMember, addMessage);
                 }
             }
         }
@@ -112,16 +113,16 @@ internal static class CastCrewExportBuilder
 
     #region Crew
 
-    internal static CrewInformation BuildCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded)
+    internal static CrewInformation BuildCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage, bool embedded)
     {
         var ci = new CrewInformation();
 
-        FillCrew(ci, rows, fallbackTitle, log, useFakeBirthYears, addMessage, embedded, _ => new CrewMember(), _ => new CrewDivider());
+        FillCrew(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, embedded, _ => new CrewMember(), _ => new CrewDivider());
 
         return ci;
     }
 
-    internal static ExtendedCrewInformation BuildExtendedCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
+    internal static ExtendedCrewInformation BuildExtendedCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
     {
         var ci = new ExtendedCrewInformation();
 
@@ -130,7 +131,7 @@ internal static class CastCrewExportBuilder
             ci.ImdbLink = rows[0].PersonLink;
         }
 
-        FillCrew(ci, rows, fallbackTitle, log, useFakeBirthYears, addMessage, false
+        FillCrew(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, false
             , row => new ExtendedCrewMember() { ImdbLink = row.PersonLink, }
             , row => new ExtendedCrewDivider() { ImdbLink = row.PersonLink, });
 
@@ -142,6 +143,7 @@ internal static class CastCrewExportBuilder
         , string fallbackTitle
         , Log log
         , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
         , Action<MessageEntry> addMessage
         , bool embedded
         , Func<CrewInfo, CrewMember> createCrewMember
@@ -235,7 +237,7 @@ internal static class CastCrewExportBuilder
 
                 if (!embedded)
                 {
-                    DuplicateChecker.Crew.Check(log, row, useFakeBirthYears, crewMember, addMessage);
+                    DuplicateChecker.Crew.Check(log, row, useFakeBirthYears, disableDuplicatesMessageBox, crewMember, addMessage);
                 }
             }
         }

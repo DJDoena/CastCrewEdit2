@@ -12,14 +12,14 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 /// </summary>
 /// <remarks>
 /// Rows are processed in batches of <see cref="IMDbParser.MaxTasks"/>, in parallel or sequentially when
-/// <see cref="Program.UseBrowserWindow"/> is set. Each <see cref="PersonInfo.PersonLink"/> is processed only once.
+/// <see cref="DefaultValues.UseBrowserWindowForDownload"/> is set. Each <see cref="PersonInfo.PersonLink"/> is processed only once.
 /// </remarks>
 internal static class HeadshotService
 {
-    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => GetHeadshots(rows, person => HeadshotGetter.Get(useFakeBirthYears, isCast, addMessage, person), setProgress);
+    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows, DefaultValues defaultValues, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
+        => GetHeadshots(rows, defaultValues.UseBrowserWindowForDownload, person => HeadshotGetter.Get(defaultValues.UseFakeBirthYears, defaultValues.OverwriteExistingImages, isCast, addMessage, person), setProgress);
 
-    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows, Action<PersonInfo> getHeadshot, SetProgress setProgress)
+    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows, bool useBrowserWindow, Action<PersonInfo> getHeadshot, SetProgress setProgress)
     {
         var maxCount = rows.Count;
 
@@ -31,7 +31,7 @@ internal static class HeadshotService
 
             try
             {
-                progress = TryGetHeadshotsInTask(rows, getHeadshot, maxCount, processedItems, ref rowIndex);
+                progress = TryGetHeadshotsInTask(rows, useBrowserWindow, getHeadshot, maxCount, processedItems, ref rowIndex);
             }
             catch (AggregateException aggrEx)
             {
@@ -48,6 +48,7 @@ internal static class HeadshotService
     }
 
     private static int TryGetHeadshotsInTask(IReadOnlyList<PersonInfo> rows
+        , bool useBrowserWindow
         , Action<PersonInfo> getHeadshot
         , int maxCount
         , HashSet<string> processedItems
@@ -57,7 +58,7 @@ internal static class HeadshotService
             ? IMDbParser.MaxTasks
             : maxCount - rowIndex;
 
-        if (!Program.UseBrowserWindow)
+        if (!useBrowserWindow)
         {
             var tasks = new List<Task>(maxTasks);
 

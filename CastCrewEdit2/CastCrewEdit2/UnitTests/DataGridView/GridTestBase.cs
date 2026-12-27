@@ -239,11 +239,11 @@ public abstract class GridTestBase
     /// <summary>
     /// Exports the grid like <see cref="CastGridAdapter.CopyToClipboard"/> does (row models in grid order → builder), without the clipboard.
     /// </summary>
-    protected CastInformation ExportCast(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false)
-        => CastCrewExportBuilder.BuildCast(CastGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
+    protected CastInformation ExportCast(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false, bool disableDuplicatesMessageBox = false)
+        => CastCrewExportBuilder.BuildCast(CastGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, disableDuplicatesMessageBox, this.AddMessage, embedded);
 
-    protected CrewInformation ExportCrew(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false)
-        => CastCrewExportBuilder.BuildCrew(CrewGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
+    protected CrewInformation ExportCrew(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false, bool disableDuplicatesMessageBox = false)
+        => CastCrewExportBuilder.BuildCrew(CrewGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, disableDuplicatesMessageBox, this.AddMessage, embedded);
 
     private protected static DataGridViewDisableButtonCell ButtonCell(DataGridViewRow row, string columnName)
         => (DataGridViewDisableButtonCell)row.Cells[columnName];

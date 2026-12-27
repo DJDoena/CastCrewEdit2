@@ -91,7 +91,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         HasAgreed = true;
 
-        var xml = CastGridAdapter.CopyToClipboard(castDataGridView, title, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, false);
+        var xml = CastGridAdapter.CopyToClipboard(castDataGridView, title, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, false);
 
         _log.Show(logWebBrowser);
 
@@ -117,7 +117,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         HasAgreed = true;
 
-        var xml = CrewGridAdapter.CopyToClipboard(crewDataGridView, title, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, false);
+        var xml = CrewGridAdapter.CopyToClipboard(crewDataGridView, title, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, false);
 
         _log.Show(logWebBrowser);
 
@@ -554,12 +554,12 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
             if (Program.DefaultValues.GetCastHeadShots)
             {
-                PersonGridAdapter.GetHeadshots(castDataGridView, Program.DefaultValues.UseFakeBirthYears, true, AddMessage, this.SetProgress);
+                PersonGridAdapter.GetHeadshots(castDataGridView, Program.DefaultValues, true, AddMessage, this.SetProgress);
             }
 
             if (Program.DefaultValues.GetCrewHeadShots)
             {
-                PersonGridAdapter.GetHeadshots(crewDataGridView, Program.DefaultValues.UseFakeBirthYears, false, AddMessage, this.SetProgress);
+                PersonGridAdapter.GetHeadshots(crewDataGridView, Program.DefaultValues, false, AddMessage, this.SetProgress);
             }
 
             if (Program.DefaultValues.AutoCopyHeadShots)

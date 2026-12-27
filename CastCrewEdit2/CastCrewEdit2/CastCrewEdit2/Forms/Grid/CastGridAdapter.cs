@@ -197,9 +197,9 @@ internal static class CastGridAdapter
 
     #region Export
 
-    public static string CopyToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded)
+    public static string CopyToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage, bool embedded)
     {
-        var ci = CastCrewExportBuilder.BuildCast(GetRows(dataGridView), title, log, useFakeBirthYears, addMessage, embedded);
+        var ci = CastCrewExportBuilder.BuildCast(GetRows(dataGridView), title, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, embedded);
 
         try
         {
@@ -217,9 +217,9 @@ internal static class CastGridAdapter
         }
     }
 
-    public static void CopyExtendedToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
+    public static void CopyExtendedToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
     {
-        var ci = BuildExtendedInformation(dataGridView, title, log, useFakeBirthYears, addMessage);
+        var ci = BuildExtendedInformation(dataGridView, title, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage);
 
         try
         {
@@ -231,8 +231,8 @@ internal static class CastGridAdapter
         }
     }
 
-    internal static ExtendedCastInformation BuildExtendedInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
-        => CastCrewExportBuilder.BuildExtendedCast(GetRows(dataGridView), title, log, useFakeBirthYears, addMessage);
+    internal static ExtendedCastInformation BuildExtendedInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
+        => CastCrewExportBuilder.BuildExtendedCast(GetRows(dataGridView), title, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage);
 
     internal static void CopyExtendedInformationToClipboard(ExtendedCastInformation castInformation)
     {

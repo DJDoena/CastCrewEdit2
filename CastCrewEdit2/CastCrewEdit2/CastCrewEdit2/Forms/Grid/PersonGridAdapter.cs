@@ -28,8 +28,8 @@ internal static class PersonGridAdapter
                 , (rowIndex, firstRowIndex) => CopyBirthYearCell(rows[firstRowIndex], rows[rowIndex]));
         });
 
-    public static void GetHeadshots(DataGridView dataGridView, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => GridFillMode.Run(dataGridView, () => HeadshotService.GetHeadshots(GetRowModels<PersonInfo>(dataGridView), useFakeBirthYears, isCast, addMessage, setProgress));
+    public static void GetHeadshots(DataGridView dataGridView, DefaultValues defaultValues, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
+        => GridFillMode.Run(dataGridView, () => HeadshotService.GetHeadshots(GetRowModels<PersonInfo>(dataGridView), defaultValues, isCast, addMessage, setProgress));
 
     private static void SetBirthYearCell(DataGridViewRow row, string birthYear, bool isCast)
     {

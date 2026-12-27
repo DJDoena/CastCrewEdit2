@@ -417,8 +417,8 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
-        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
+        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
     }
 
     private void EndLongActionWithGrids()
@@ -516,8 +516,8 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
-        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
+        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
     }
 
     private DefaultValues GetDefaultValues()
@@ -688,7 +688,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
             }
         }
 
-        CastGridAdapter.CopyExtendedToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
+        CastGridAdapter.CopyExtendedToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage);
 
         _log.Show(LogWebBrowser);
 
@@ -712,7 +712,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         HasAgreed = true;
 
-        CrewGridAdapter.CopyExtendedToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
+        CrewGridAdapter.CopyExtendedToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage);
 
         _log.Show(LogWebBrowser);
 

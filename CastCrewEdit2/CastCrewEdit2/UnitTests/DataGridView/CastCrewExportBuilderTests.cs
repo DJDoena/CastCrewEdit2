@@ -20,7 +20,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
     [TestMethod]
     public void BuildCast_FromModels_MatchesGridSnapshot()
     {
-        var ci = CastCrewExportBuilder.BuildCast(MovieCast(), FallbackTitle, this.Log, false, this.AddMessage, true);
+        var ci = CastCrewExportBuilder.BuildCast(MovieCast(), FallbackTitle, this.Log, false, false, this.AddMessage, true);
 
         Snapshot.Verify(Serialize(ci), nameof(ExportCharacterizationTests.Cast_MovieWithTitle));
     }
@@ -28,7 +28,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
     [TestMethod]
     public void BuildCast_TvFromModels_MatchesGridSnapshot()
     {
-        var ci = CastCrewExportBuilder.BuildCast(TvCast(), FallbackTitle, this.Log, false, this.AddMessage, true);
+        var ci = CastCrewExportBuilder.BuildCast(TvCast(), FallbackTitle, this.Log, false, false, this.AddMessage, true);
 
         Snapshot.Verify(Serialize(ci), nameof(ExportCharacterizationTests.Cast_TvWithEpisodeDividers));
     }
@@ -36,7 +36,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
     [TestMethod]
     public void BuildCrew_FromModels_MatchesGridSnapshot()
     {
-        var ci = CastCrewExportBuilder.BuildCrew(MovieCrew(), FallbackTitle, this.Log, false, this.AddMessage, true);
+        var ci = CastCrewExportBuilder.BuildCrew(MovieCrew(), FallbackTitle, this.Log, false, false, this.AddMessage, true);
 
         Snapshot.Verify(Serialize(ci), nameof(ExportCharacterizationTests.Crew_MovieWithAllCreditTypes));
     }
@@ -48,7 +48,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
 
         SeedUniqueCastPersons(castList);
 
-        var ci = CastCrewExportBuilder.BuildExtendedCast(castList, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CastCrewExportBuilder.BuildExtendedCast(castList, FallbackTitle, this.Log, false, false, this.AddMessage);
 
         Assert.AreEqual(0, this.Messages.Count);
 
@@ -62,7 +62,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
 
         SeedUniqueCrewPersons(crewList);
 
-        var ci = CastCrewExportBuilder.BuildExtendedCrew(crewList, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CastCrewExportBuilder.BuildExtendedCrew(crewList, FallbackTitle, this.Log, false, false, this.AddMessage);
 
         Snapshot.Verify(Serialize(ci), nameof(ExportCharacterizationTests.Crew_Extended_HasImdbLinksOnRootAndEntries));
     }
@@ -70,7 +70,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
     [TestMethod]
     public void BuildCast_EmptyList_KeepsDefaultTitle()
     {
-        var ci = CastCrewExportBuilder.BuildCast(new List<CastInfo>(), FallbackTitle, this.Log, false, this.AddMessage, true);
+        var ci = CastCrewExportBuilder.BuildCast(new List<CastInfo>(), FallbackTitle, this.Log, false, false, this.AddMessage, true);
 
         Assert.AreEqual(new CastInformation().Title, ci.Title);
         Assert.AreEqual(0, ci.CastList.Length);
@@ -79,7 +79,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
     [TestMethod]
     public void BuildExtendedCrew_EmptyList_HasNoImdbLink()
     {
-        var ci = CastCrewExportBuilder.BuildExtendedCrew(new List<CrewInfo>(), FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CastCrewExportBuilder.BuildExtendedCrew(new List<CrewInfo>(), FallbackTitle, this.Log, false, false, this.AddMessage);
 
         Assert.IsNull(ci.ImdbLink);
         Assert.AreEqual(0, ci.CrewList.Length);
@@ -91,7 +91,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
         var actor = Actor("John", "Doe", "nm0000101", "Hero");
         actor.FakeBirthYear = "1234";
 
-        var ci = CastCrewExportBuilder.BuildCast([actor], FallbackTitle, this.Log, false, this.AddMessage, true);
+        var ci = CastCrewExportBuilder.BuildCast([actor], FallbackTitle, this.Log, false, false, this.AddMessage, true);
 
         Assert.AreEqual(1234, ((CastMember)ci.CastList[0]).BirthYear);
     }
@@ -99,7 +99,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
     [TestMethod]
     public void BuildCrew_GroupDividerCaption_IsTrimmed()
     {
-        var ci = CastCrewExportBuilder.BuildCrew([GroupStart("  Theme Song  ", CreditTypes.Music), GroupStart(null, CreditTypes.Music)], FallbackTitle, this.Log, false, this.AddMessage, true);
+        var ci = CastCrewExportBuilder.BuildCrew([GroupStart("  Theme Song  ", CreditTypes.Music), GroupStart(null, CreditTypes.Music)], FallbackTitle, this.Log, false, false, this.AddMessage, true);
 
         CollectionAssert.AreEqual(new[] { "Theme Song", string.Empty }, ci.CrewList.Cast<CrewDivider>().Select(d => d.Caption).ToArray());
     }
@@ -111,7 +111,7 @@ public sealed class CastCrewExportBuilderTests : GridTestBase
 
         var before = castList.Select(c => (c.Role, c.Voice, c.Uncredited, c.CreditedAs, c.BirthYear, c.FakeBirthYear)).ToList();
 
-        _ = CastCrewExportBuilder.BuildCast(castList, FallbackTitle, this.Log, false, this.AddMessage, true);
+        _ = CastCrewExportBuilder.BuildCast(castList, FallbackTitle, this.Log, false, false, this.AddMessage, true);
 
         CollectionAssert.AreEqual(before, castList.Select(c => (c.Role, c.Voice, c.Uncredited, c.CreditedAs, c.BirthYear, c.FakeBirthYear)).ToList());
     }

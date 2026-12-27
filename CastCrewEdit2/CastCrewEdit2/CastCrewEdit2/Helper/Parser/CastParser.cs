@@ -115,7 +115,7 @@ internal static class CastParser
                 ? IMDbParser.MaxTasks
                 : (maxCount - castIndex);
 
-            if (!Program.UseBrowserWindow)
+            if (!defaultValues.UseBrowserWindowForDownload)
             {
                 var tasks = new List<Task<List<CastInfo>>>(maxTasks);
 

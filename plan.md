@@ -18,7 +18,7 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 | Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (186 after Phase 7) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app; A2 for the secondary tools in Phase 7). All T8 tests are enabled and green. |
 | Part B | Phases 1–7 done (see below). Pending: manual UI smoke test (B3). |
-| Part C | Done (C1–C6; C7 evaluated, not changed). 242 offline tests green; full suite 264/268, the 4 failures are the known live-IMDb data differences. Pending: manual UI smoke test of the crew role editor. |
+| Part C | C1–C7 done; C8 (item 6) in progress; C9 evaluated, not changed. 249 offline tests green; full suite: only the known live-IMDb data differences fail. Pending: manual UI smoke test of the crew role editor. |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -445,7 +445,25 @@ C6 results (242 tests green, 8 new `FileServiceTests` on temp folders):
   Moved verbatim, including the existing quirks: subfolders of `Data` are not created in the target, and only the three known `Images` subfolders are.
 - `CastCrewEdit2ParseBaseForm` and `SettingsForm` no longer use `System.IO`.
 
-### C7. Evaluated, not changed
-- `Program.DefaultValues` in services (item 7): already passed as parameters at the public service entry points where tests needed it; the remaining reads are leaf helpers. Revisit with async.
-- Library `Settings` (`FormWindowState`, `Rectangle`) and `ColorProgressBar` (item 6): XML-serialized settings shared with the tools; changing the types changes the persisted format.
+### C7. Settings passed into the services (coupling item 7) ✅
+- Services and helpers take their settings as parameters instead of reading `Program.DefaultValues` / `Program.UseBrowserWindow`.
+  The forms pass `Program.DefaultValues` (or their clone of it), so the values are the same as before.
+
+C7 results (249 tests green, 7 new `ServiceSettingsTests`; each passes values that differ from the global settings):
+- `BirthYearService` uses the `DefaultValues` it already received for `UseBrowserWindowForDownload`, `RetrieveBirthYearWhenLocalCacheEmpty`
+  and `UseFakeBirthYears` (birth year changed warning).
+- `HeadshotService.GetHeadshots(rows, defaultValues, …)` (and `PersonGridAdapter.GetHeadshots`) take `DefaultValues` like `GetBirthYears`;
+  the test overload takes `useBrowserWindow`. `HeadshotGetter.Get` gets `overwriteExistingImages`.
+- `DuplicateChecker.Check` gets `disableDuplicatesMessageBox` (threaded through `CastCrewExportBuilder` and the grid adapters' copy methods)
+  and uses its `useFakeBirthYears` parameter for the name lists. All callers passed `Program.DefaultValues.UseFakeBirthYears` there before.
+- `CastParser`, `CrewParser` and `SoundtrackParser` use the `defaultValues` they already received for the browser window mode.
+  Kept as is: `SoundtrackParser` runs tasks when the browser window *is* used (the opposite of cast/crew).
+- Remaining global reads: `WebSiteReader` (`UseBrowserWindow`, the global download mode, no settings object in scope)
+  and `NameParser` (`ParseFirstNameInitialsIntoFirstAndMiddleName`, a leaf called from many parsers).
+
+### C8. Library window settings and `ColorProgressBar` (coupling item 6)
+- Library `Settings` (`FormWindowState`, `Rectangle`) and `ColorProgressBar`: replace the WinForms types with library types that
+  serialize to the same XML, and move the control into the app.
+
+### C9. Evaluated, not changed
 - Logic in the secondary tool forms (item 12): only the crew role editor had defects (C1); the others are small viewers.

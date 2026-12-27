@@ -161,12 +161,13 @@ public sealed class DuplicateDetectionTests : GridTestBase
     [TestMethod]
     public void TwoEntries_SameBirthYear_DisabledMessageBox_OnlyLogs()
     {
-        Program.DefaultValues.DisableDuplicatesMessageBox = true;
-
         SeedCast(CachedPerson("nm0000101", "1950"), CachedPerson("nm0000105", "1950"));
 
-        _ = this.ExportSingleActor("nm0000101", string.Empty, useFakeBirthYears: false);
+        var grid = this.CreateFilledCastGrid([Actor("John", "Doe", "nm0000101", "Hero", birthYear: string.Empty)]);
 
+        _ = this.ExportCast(grid, embedded: false, disableDuplicatesMessageBox: true);
+
+        Assert.IsFalse(Program.DefaultValues.DisableDuplicatesMessageBox);
         Assert.AreEqual(0, this.Messages.Count);
         Assert.IsTrue(this.Log.Length > 0);
         Assert.AreEqual(1, ConfirmedCastDuplicates.Count);

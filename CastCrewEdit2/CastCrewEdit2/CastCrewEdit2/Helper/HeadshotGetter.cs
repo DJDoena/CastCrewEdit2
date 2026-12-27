@@ -19,6 +19,7 @@ internal static class HeadshotGetter
     }
 
     internal static void Get(bool useFakeBirthYears
+        , bool overwriteExistingImages
         , bool isCast
         , Action<MessageEntry> addMessage
         , PersonInfo person)
@@ -48,7 +49,7 @@ internal static class HeadshotGetter
                 }
             }
 
-            FileInfo source = CanGetPhoto(person.PersonLink, out source)
+            FileInfo source = CanGetPhoto(overwriteExistingImages, person.PersonLink, out source)
                 ? HeadshotParser.GetHeadshot(person)
                 : source;
 
@@ -90,9 +91,9 @@ internal static class HeadshotGetter
         }
     }
 
-    private static bool CanGetPhoto(string personLink, out FileInfo existingFile)
+    private static bool CanGetPhoto(bool overwriteExistingImages, string personLink, out FileInfo existingFile)
     {
-        if (Program.DefaultValues.OverwriteExistingImages)
+        if (overwriteExistingImages)
         {
             existingFile = null;
 

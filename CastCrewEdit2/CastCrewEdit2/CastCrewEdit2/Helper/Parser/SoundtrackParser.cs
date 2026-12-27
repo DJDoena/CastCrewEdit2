@@ -129,7 +129,7 @@ internal static class SoundtrackParser
                     ? IMDbParser.MaxTasks
                     : (maxCount - songIndex);
 
-                if (Program.UseBrowserWindow)
+                if (defaultValues.UseBrowserWindowForDownload)
                 {
                     var tasks = new List<Task<CrewResult>>(maxTasks);
 

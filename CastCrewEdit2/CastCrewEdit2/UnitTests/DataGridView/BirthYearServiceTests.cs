@@ -135,13 +135,11 @@ public sealed class BirthYearServiceTests : GridTestBase
     [DataRow(false)]
     public void GetHeadshots_EachLinkOnce_ProgressPerRow(bool useBrowserWindow)
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
-
         var rows = new List<PersonInfo>() { CastTitle(), Max(), Erika(), Max(isAdditionalRow: true), Max() };
 
         var processed = new List<string>();
 
-        HeadshotService.GetHeadshots(rows, person => { lock (processed) { processed.Add(person.PersonLink); } }, () => _progress++);
+        HeadshotService.GetHeadshots(rows, useBrowserWindow, person => { lock (processed) { processed.Add(person.PersonLink); } }, () => _progress++);
 
         CollectionAssert.AreEquivalent(new[] { MovieLink, MaxLink, ErikaLink }, processed);
         Assert.AreEqual(rows.Count, _progress);
@@ -152,8 +150,6 @@ public sealed class BirthYearServiceTests : GridTestBase
     [DataRow(false)]
     public void GetHeadshots_Exception_IsUnwrapped(bool useBrowserWindow)
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
-
-        Assert.ThrowsExactly<KeyNotFoundException>(() => HeadshotService.GetHeadshots(new List<PersonInfo>() { Max() }, _ => throw new KeyNotFoundException(), () => _progress++));
+        Assert.ThrowsExactly<KeyNotFoundException>(() => HeadshotService.GetHeadshots(new List<PersonInfo>() { Max() }, useBrowserWindow, _ => throw new KeyNotFoundException(), () => _progress++));
     }
 }

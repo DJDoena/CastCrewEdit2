@@ -54,7 +54,7 @@ internal sealed class DuplicateChecker
             Type = type,
         };
 
-    internal void Check(Log log, PersonInfo person, bool useFakeBirthYears, IPerson clipboardPerson, Action<MessageEntry> addMessage)
+    internal void Check(Log log, PersonInfo person, bool useFakeBirthYears, bool disableDuplicatesMessageBox, IPerson clipboardPerson, Action<MessageEntry> addMessage)
     {
         var rowPerson = CreateLookupPerson(person, this.Type);
 
@@ -115,20 +115,20 @@ internal sealed class DuplicateChecker
 
                 if (newFakeBirthYears.Count > 1)
                 {
-                    ShowMultipleNamesMessageBox(log, newFakeBirthYears, MessageBoxTexts.NewFakeBirthYears, addMessage, false);
+                    ShowMultipleNamesMessageBox(log, newFakeBirthYears, MessageBoxTexts.NewFakeBirthYears, useFakeBirthYears, addMessage, false);
                 }
 
                 foreach (var kvp in birthYears)
                 {
                     if (kvp.Value.Count > 1)
                     {
-                        this.ShowDuplicatesMessageBox(log, piwby, kvp.Value, MessageBoxTexts.PossibleSameYearDuplicates, addMessage, Program.DefaultValues.DisableDuplicatesMessageBox);
+                        this.ShowDuplicatesMessageBox(log, piwby, kvp.Value, MessageBoxTexts.PossibleSameYearDuplicates, useFakeBirthYears, addMessage, disableDuplicatesMessageBox);
                     }
                 }
 
                 if (hasBlankEntries && birthYears.Count > 1)
                 {
-                    this.ShowDuplicatesMessageBox(log, piwby, list, MessageBoxTexts.PossibleDuplicates, addMessage, false);
+                    this.ShowDuplicatesMessageBox(log, piwby, list, MessageBoxTexts.PossibleDuplicates, useFakeBirthYears, addMessage, false);
                 }
             }
             else if (useFakeBirthYears)
@@ -178,9 +178,9 @@ internal sealed class DuplicateChecker
         return fakeBirthYear;
     }
 
-    private void ShowDuplicatesMessageBox(Log log, PersonInfoWithoutBirthYear piwby, List<PersonInfo> list, string messageId, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
+    private void ShowDuplicatesMessageBox(Log log, PersonInfoWithoutBirthYear piwby, List<PersonInfo> list, string messageId, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
     {
-        ShowMultipleNamesMessageBox(log, list, messageId, addMessage, ignoreMesssageBox);
+        ShowMultipleNamesMessageBox(log, list, messageId, useFakeBirthYears, addMessage, ignoreMesssageBox);
 
         if (!this.ConfirmedPossibleDuplicates.ContainsKey(piwby))
         {
@@ -188,23 +188,21 @@ internal sealed class DuplicateChecker
         }
     }
 
-    private static void ShowMultipleNamesMessageBox(Log log, List<PersonInfo> list, string messageId, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
+    private static void ShowMultipleNamesMessageBox(Log log, List<PersonInfo> list, string messageId, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
     {
         var nameList = new StringBuilder();
 
         var nameListLog = new StringBuilder();
 
-        var useFakeBirthNames = Program.DefaultValues.UseFakeBirthYears;
-
         foreach (var item in list)
         {
             nameList.Append(item.PersonLink);
             nameList.Append(": ");
-            nameList.AppendLine(item.FormatActorNameWithBirthYearWithMarkers(useFakeBirthNames, true));
+            nameList.AppendLine(item.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears, true));
 
             nameListLog.Append(PersonInfoHelper.CreatePersonLinkHtml(item));
             nameListLog.Append(": ");
-            nameListLog.AppendLine(item.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthNames, true, list));
+            nameListLog.AppendLine(item.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, true, list));
         }
 
         var messageText = string.Format(messageId, nameList.ToString());
