@@ -9,6 +9,7 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 1. **Part 0 – Characterization tests** (must be green against the *current* code before any production change).
 2. **Part A – Quick fixes** (each fix turns a pending known-bug test green).
 3. **Part B – Decoupling** (every phase keeps all Part 0 tests green; intentional behavior changes update the affected test in the same commit).
+4. **Part C – Crew role editor grid fixes and remaining UI ↔ logic coupling** (same rules: tests first, one commit per step).
 
 ### Status
 
@@ -17,6 +18,7 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 | Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (186 after Phase 7) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app; A2 for the secondary tools in Phase 7). All T8 tests are enabled and green. |
 | Part B | Phases 1–7 done (see below). Pending: manual UI smoke test (B3). |
+| Part C | In progress (see Part C at the end). |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -340,3 +342,61 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
 | Persisted cache `Type` strings change | Constants must match current resource values exactly; verify with existing cache files |
 | Threading changes (async services) introduce races on `Log`/message queue/caches | Keep per-`PersonLink` grouping; add locking where shared; keep the sequential `UseBrowserWindow` path |
 | Public API break in `CastCrewEdit2Library` used by other tools | `[Obsolete]` facades during migration; remove after all tools are migrated |
+
+---
+
+## Part C – Crew role editor grid fixes and remaining UI ↔ logic coupling
+
+Same rules as Parts 0–B: write or extend tests first, keep all `DataGridView` tests and snapshots green, one commit per step.
+
+### C0. Findings in `EditIMDbToDVDProfilerCrewRoleTransformation\MainForm.cs` (verified by driving the real form)
+
+| # | Finding | Effect |
+|---|---------|--------|
+| F1 | `SelectionChanged` reads `CreditTypes[row.Index]` before the new row has a model entry (`DefaultValuesNeeded`/`CellValueChanged` add it later). | `ArgumentOutOfRangeException` when the new row is selected first, e.g. with an empty data file. New credit types can't be added in that case. |
+| F2 | The model is mapped to the grid by row index, but the IMDb column can be sorted (`SortMode = Automatic`). | After sorting, selecting a row shows the subtypes of another credit type, and edits are written to the wrong entry. |
+| F3 | Entering the new row with the keyboard and leaving it without typing adds an empty model entry (`DefaultValuesNeeded` → `CellValueChanged` on the placeholder row). | Phantom entry without a grid row. Save drops it (no subtypes), but it shifts the index mapping until then. |
+| F4 | A changed category dropdown is only committed when the cell is left. | The role dropdown in the subtype grid still lists the roles of the old category until the user leaves the cell. Leaving the row commits before `SelectionChanged`, so the right model entry is updated. |
+| F5 | `WriteCreditSubtypeData` reads the subtype cells without committing a pending edit. | A subtype change that is still in edit mode is lost when the selection changes from code; a mouse click on the other grid commits first (focus change), so this is hardening. |
+| F6 | `OnMainFormFormClosing` uses `RowsRemoved +=` instead of `-=`; the designer-wired credit type `RowsRemoved` handler is never removed; `RowsRemoved` ignores `e.RowCount`. | Handler leak / double subscription; multi-row removal would desync (grid has `MultiSelect = false`, so not reachable today). |
+| F7 | `WriteCreditSubtypeData` calls `.Value.ToString()` on the role combo without a null check. | `NullReferenceException` if the role cell is empty. |
+
+Verified as **working**: deleting a middle or the last row (model `RemoveAt`, subtype grid reloads), adding subtypes through the
+subtype new row, deleting subtypes with Del, changing a role dropdown and leaving it, changing the category and leaving the row.
+
+### C1. Crew role editor: model in `row.Tag` (fixes F1–F7)
+- Tests first: `UnitTests\CrewRoleEditor\CrewRoleEditorFormTests.cs` drives the real form (project reference to the tool,
+  `InternalsVisibleTo`). Characterization tests for the working flows above; regression tests for F1–F5 (ignored until the fix).
+- Each credit type row keeps its `CreditType` in `row.Tag`; the subtype grid writes back to the shown `CreditType` instead of `PreviousRow`.
+- The new-row placeholder never gets a model; it's created when the row is committed. `SelectionChanged` clears the subtype grid for rows without a model.
+- Deletion uses `UserDeletingRow` (row instance instead of index). Save order stays insertion order.
+- Category combo commits on `CurrentCellDirtyStateChanged`; `WriteCreditSubtypeData` ends a pending subtype edit first and treats an empty role as `Custom`.
+- All handlers are wired in code and unsubscribed in `FormClosing`.
+
+### C2. TV show season/episode parsing out of `MainForm` (coupling items 8, 9)
+- Tests first: parser tests on the existing fixtures (`tt13875494.episodes*.html.txt` new style, `tt0758745.episodes_season=1.html.txt` old style).
+- New `Helper\Parser\TVShowParser`: `ParseSeasons(webSite)` (title + season numbers, new style with old-style fallback) and
+  `ParseEpisodes(webSite, season)` (new style with old-style fallback). `MainForm` only fills the seasons grid and reads the selection.
+
+### C3. `MessageEntry` without WinForms types (coupling item 4)
+- `MessageEntry` gets a `MessageSeverity` (Information/Warning/Error) instead of `MessageBoxButtons`/`MessageBoxIcon`.
+  The form maps severity to `MessageBoxIcon` when it shows the queue. Services, `PersonInfoHelper` and the tests no longer need `System.Windows.Forms`.
+
+### C4. Parsers and sender without `MessageBox` (coupling items 2, 3)
+- `IMDbParser.Initialize`/`InitIMDbToDVDProfilerCrewRoleTransformation`/`InitList` and `NameParser` report problems through an
+  `Action<MessageEntry>` instead of taking an `IWin32Window`; `Program`/`CastCrewEdit2BaseForm` show them.
+- `CastCrewCopyPasteSender.Send` reports the failure through a callback; the forms show it.
+- Tests: missing list file and unreadable transformation file report the same text/severity as before.
+
+### C5. Browser fallback and log viewer (coupling items 1, 5)
+- `WebSiteReader` gets a `BrowserFallback` hook (`Func<string, string>`), set by `Program` to the `BrowserForm` implementation; the reader no longer references forms.
+- `Log.Show(WebBrowser)` becomes `Log.WriteToFile()` (returns the path); forms navigate their browser.
+
+### C6. Headshot files and data folder move (coupling items 10, 11)
+- File work from `CastCrewEdit2ParseBaseForm.GetHeadshots` (create/clean image folders, copy to the credit photos folder) moves to a service; the form keeps the dialogs and the retry.
+- Data folder move from `SettingsForm` moves to a service with tests on a temp folder.
+
+### C7. Evaluated, not changed
+- `Program.DefaultValues` in services (item 7): already passed as parameters at the public service entry points where tests needed it; the remaining reads are leaf helpers. Revisit with async.
+- Library `Settings` (`FormWindowState`, `Rectangle`) and `ColorProgressBar` (item 6): XML-serialized settings shared with the tools; changing the types changes the persisted format.
+- Logic in the secondary tool forms (item 12): only the crew role editor had defects (C1); the others are small viewers.

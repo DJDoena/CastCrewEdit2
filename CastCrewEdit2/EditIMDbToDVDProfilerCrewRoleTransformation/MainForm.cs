@@ -33,6 +33,21 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
             Icon = Properties.Resource.djdsoft;
         }
 
+        internal IReadOnlyList<CastCrewEdit2.CreditType> CreditTypeModels => CreditTypes;
+
+        internal CastCrewEdit2.CreditType[] GetCreditTypesToSave()
+        {
+            var result = new List<CastCrewEdit2.CreditType>(CreditTypes.Count);
+            foreach (var creditType in CreditTypes)
+            {
+                if ((creditType.CreditSubtypeList != null) && (creditType.CreditSubtypeList.Length > 0))
+                {
+                    result.Add(creditType);
+                }
+            }
+            return result.ToArray();
+        }
+
         private void OnMainFormLoad(object sender, EventArgs e)
         {
             IsInit = true;
@@ -388,15 +403,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                 }
                 else if (result == DialogResult.Yes)
                 {
-                    for (var i = CreditTypes.Count - 1; i >= 0; i--)
-                    {
-                        if ((CreditTypes[i].CreditSubtypeList == null)
-                            || (CreditTypes[i].CreditSubtypeList.Length == 0))
-                        {
-                            CreditTypes.RemoveAt(i);
-                        }
-                    }
-                    Program.TransformationData.CreditTypeList = CreditTypes.ToArray();
+                    Program.TransformationData.CreditTypeList = GetCreditTypesToSave();
                     DialogResult = DialogResult.Yes;
                 }
                 else

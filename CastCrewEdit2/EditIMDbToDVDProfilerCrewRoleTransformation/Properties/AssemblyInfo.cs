@@ -1,4 +1,7 @@
 ﻿using System.Reflection;
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("CastCrewEdit2.UnitTests")]
 
 [assembly: AssemblyTitle("EditIMDbToDVDProfilerCrewRoleTransformation")]
 [assembly: AssemblyDescription("")]
