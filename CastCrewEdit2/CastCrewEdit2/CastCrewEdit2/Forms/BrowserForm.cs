@@ -38,6 +38,32 @@ internal partial class BrowserForm : Form
     internal static bool IsRuntimeMissing(Exception exception)
         => exception is WebView2RuntimeNotFoundException or FileNotFoundException;
 
+    /// <summary>Opens a browser window on <paramref name="url"/>, waits for the navigation to complete and returns the page HTML.</summary>
+    internal static string ReadHtml(string url)
+    {
+        using var browserForm = new BrowserForm(url);
+
+        var navigationCompleted = false;
+
+        browserForm.NavigationCompleted += (s, e) =>
+        {
+            navigationCompleted = true;
+        };
+
+        browserForm.Show();
+
+        while (!navigationCompleted)
+        {
+            Application.DoEvents();
+        }
+
+        var html = browserForm.Html;
+
+        browserForm.Close();
+
+        return html;
+    }
+
     internal static void ShowRuntimeMissingMessage(IWin32Window owner)
     {
         MessageBox.Show(owner,

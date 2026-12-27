@@ -423,9 +423,15 @@ C4 results (228 tests green, 8 new `ParserMessageTests`):
 - New `CastCrewCopyPasteSender.CreateFailureMessage(Exception)`: an innermost `SocketException` with `ConnectionRefused` → "unreachable" text,
   anything else → innermost message. The forms still show it without an owner window (`entry.Show(null)`), as before.
 
-### C5. Browser fallback and log viewer (coupling items 1, 5)
+### C5. Browser fallback and log viewer (coupling items 1, 5) ✅
 - `WebSiteReader` gets a `BrowserFallback` hook (`Func<string, string>`), set by `Program` to the `BrowserForm` implementation; the reader no longer references forms.
 - `Log.Show(WebBrowser)` becomes `Log.WriteToFile()` (returns the path); forms navigate their browser.
+
+C5 results (234 tests green, 6 new `BrowserFallbackAndLogTests`; the 5 live `DownloadTests` incl. the 4 browser ones pass through the hook):
+- The window loop moved unchanged to `BrowserForm.ReadHtml(url)`; `Program.Main` sets `WebSiteReader.BrowserFallback = BrowserForm.ReadHtml`
+  right after `IMDbParser.Initialize` (the test assembly runs `Program.Main` too). `WebSiteReader` keeps the catch-all: a throwing
+  or empty fallback falls back to the plain web response, as before. `WebSiteReader` and `Log` no longer reference `System.Windows.Forms`.
+- `Forms\LogExtensions.Show(log, webBrowser)` navigates to `log.WriteToFile()`, so the 14 `_log.Show(...)` call sites are unchanged.
 
 ### C6. Headshot files and data folder move (coupling items 10, 11)
 - File work from `CastCrewEdit2ParseBaseForm.GetHeadshots` (create/clean image folders, copy to the credit photos folder) moves to a service; the form keeps the dialogs and the retry.

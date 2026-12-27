@@ -3,7 +3,6 @@
 using System;
 using System.IO;
 using System.Text;
-using System.Windows.Forms;
 
 public sealed class Log
 {
@@ -47,7 +46,8 @@ public sealed class Log
         }
     }
 
-    public void Show(WebBrowser webBrowser)
+    /// <summary>Writes the log as HTML to a temp file and returns its path.</summary>
+    public string WriteToFile()
     {
         var file = Path.Combine(Path.GetTempPath(), "cce2log.html");
 
@@ -56,6 +56,6 @@ public sealed class Log
             sw.Write(this.ToString());
         }
 
-        webBrowser.Navigate(file);
+        return file;
     }
 }

@@ -1,5 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
+﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,7 +6,6 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 
@@ -20,6 +18,12 @@ internal static class WebSiteReader
     internal static DateTime LastRequestTimestamp { get; private set; }
 
     internal static Encoding Encoding { get; }
+
+    /// <summary>
+    /// Reads a page through a browser window when <see cref="Program.UseBrowserWindow"/> is set.
+    /// Set by <see cref="Program"/>; returns <c>null</c> or empty when the browser delivered nothing.
+    /// </summary>
+    internal static Func<string, string> BrowserFallback { get; set; }
 
 #if UnitTest
 
@@ -248,27 +252,7 @@ internal static class WebSiteReader
     {
         try
         {
-            using var browserForm = new BrowserForm(targetUrl);
-
-            var navigationCompleted = false;
-
-            browserForm.NavigationCompleted += (s, e) =>
-            {
-                navigationCompleted = true;
-            };
-
-            browserForm.Show();
-
-            while (!navigationCompleted)
-            {
-                Application.DoEvents();
-            }
-
-            var html = browserForm.Html;
-
-            browserForm.Close();
-
-            return html;
+            return BrowserFallback?.Invoke(targetUrl);
         }
         catch
         {

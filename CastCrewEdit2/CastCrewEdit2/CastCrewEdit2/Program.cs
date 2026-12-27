@@ -237,6 +237,8 @@ public static class Program
 
             IMDbParser.Initialize(entry => entry.Show(_windowHandle));
 
+            WebSiteReader.BrowserFallback = BrowserForm.ReadHtml;
+
 #if !UnitTest
 
             Application.EnableVisualStyles();
