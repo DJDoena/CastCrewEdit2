@@ -386,10 +386,19 @@ C1 results (203 `DataGridView` tests green, the 7 F1–F5 regression tests are n
 - Re-ran the reflection harness against the Debug build: empty data, sort + select, Down/Up over the new row, delete,
   and the category combo scenarios all keep model and grid in sync.
 
-### C2. TV show season/episode parsing out of `MainForm` (coupling items 8, 9)
+### C2. TV show season/episode parsing out of `MainForm` (coupling items 8, 9) ✅
 - Tests first: parser tests on the existing fixtures (`tt13875494.episodes*.html.txt` new style, `tt0758745.episodes_season=1.html.txt` old style).
 - New `Helper\Parser\TVShowParser`: `ParseSeasons(webSite)` (title + season numbers, new style with old-style fallback) and
   `ParseEpisodes(webSite, season)` (new style with old-style fallback). `MainForm` only fills the seasons grid and reads the selection.
+
+C2 results (214 tests green: 203 `DataGridView`, 8 new `TVShowParserTests`, 3 `TVShowTests`):
+- All three fixtures turned out to be new style; the old-style paths are covered by small inline HTML samples.
+- Expected values were recorded by running the old `MainForm` methods (reflection on the built exe) before the move, so the
+  tests pin the old output, including quirks that were **not** changed: "… - Episode list - IMDb" becomes "… - Episode";
+  old style keeps duplicate seasons and skips `<option value=…>` with a single space; new-style episodes take the season from
+  the page, old-style episodes the requested season.
+- The regexes, the `EpisodeParts` flags and the four scan methods moved unchanged (the new-style season `HashSet` became an
+  ordered `List` with the same first-seen order). `MainForm.ScanForSeasons` sets `_tvShowTitle` and fills the grid.
 
 ### C3. `MessageEntry` without WinForms types (coupling item 4)
 - `MessageEntry` gets a `MessageSeverity` (Information/Warning/Error) instead of `MessageBoxButtons`/`MessageBoxIcon`.
