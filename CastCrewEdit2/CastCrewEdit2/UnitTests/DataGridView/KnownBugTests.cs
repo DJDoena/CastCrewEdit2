@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
 
@@ -57,7 +58,7 @@ public sealed class KnownBugTests : GridTestBase
 
         var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => DataGridViewHelper.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
 
-        Assert.IsTrue(ex.StackTrace.Contains(nameof(BirthYearGetter) + "." + nameof(BirthYearGetter.GetBirthYear)), ex.StackTrace);
+        Assert.IsTrue(ex.StackTrace.Contains(nameof(BirthYearService) + "." + nameof(BirthYearService.GetBirthYear)), ex.StackTrace);
     }
 
     [TestMethod]

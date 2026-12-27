@@ -14,9 +14,9 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 
 | Part | State |
 |------|-------|
-| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (160 after Phase 3) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
+| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (170 after Phase 4) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app). All T8 tests are enabled and green. Optional A2 for the secondary tools is not done. |
-| Part B | Phases 1–3 done (see below). Phases 4–7 not started. |
+| Part B | Phases 1–4 done (see below). Phases 5–7 not started. |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -50,6 +50,28 @@ Phase 2 + 3 results (160 tests green; one intentional snapshot change, see below
 - Known edge case: if a forced fake birth year is removed from the config and "Get birth years" is run again on the same
   rows without finding a real year, the row model keeps the old fake year and the export uses it (before, the cell showed
   and exported nothing). Running the parse again resets the models.
+
+Phase 4 results (170 tests green, no snapshot changes):
+- New `Helper\Services\BirthYearService` works on the row models in display order. It groups by `PersonLink`
+  (`GroupByPersonLink`, replaces `BirthYearGetter.GetGroupedBirthYears(DataGridView)`), looks up the first row of each
+  group, copies the result to the duplicate rows and reports both through callbacks:
+  `onBirthYearDetermined(rowIndex, birthYear)` and `onDuplicateAdapted(rowIndex, firstRowIndex)`.
+  The per-person logic moved unchanged from `BirthYearGetter` (which now only parses IMDb pages).
+- New `Helper\Services\HeadshotService` (same batching, each `PersonLink` once; testable with an injected lookup).
+- `DataGridViewHelper.GetBirthYears/GetHeadshots` are thin wrappers: collect `row.Tag` → service → write the birth year
+  cell and its style (white unless additional row; duplicates copy value and color of the first row) inside the
+  per-grid suppression scope.
+- `BeginInvoke`/`EndInvoke`/`InvokeRequired` are gone: the service runs a batch, waits for it and then invokes the
+  callbacks on the calling thread. This matches the old effective timing (the queued cell writes ran in `EndInvoke`
+  after `Task.WaitAll`).
+- Error path difference: if one lookup of a parallel batch throws, the cell updates of the other lookups of that batch
+  are no longer applied (before, they were queued and ran later, outside the suppression scope). The models are
+  updated in both cases.
+- Thread safety: `Log` and the form's message queue already lock; nothing to add.
+- **Deferred:** `async`/`await` with `IProgress<T>` and `CancellationToken`. The forms still call the wrappers
+  synchronously on the UI thread. Making them asynchronous needs a re-entrancy review of the forms (disable all
+  buttons and menus that touch the grids or the caches while running) and is a UI change, not a decoupling step.
+  The services are ready for it: only the wrappers would have to move the service call into `Task.Run`.
 
 Findings while characterizing (current behavior is pinned by tests and was **not** changed):
 - Title, divider and group-divider-start rows are **entirely read-only** in the UI. `FillCastRows`/`FillCrewRows` set
@@ -223,7 +245,7 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
 - Remove the `DataGridViewRow` constructors from `CastCrewEdit2Library\PersonInfo.cs` (verify no other tool uses them – currently only `DataGridViewHelper`).
 - Keep the static confirmed-duplicates dictionaries inside the service (instance held by `Program` or the form).
 
-#### Phase 4 – Extract birth-year and headshot services
+#### Phase 4 – Extract birth-year and headshot services ✅
 - `BirthYearService.GetBirthYearsAsync(IReadOnlyList<PersonInfo> persons, Dictionary<string, PersonInfo> cache, DefaultValues, Log, bool isCast, Action<MessageEntry> addMessage, IProgress<PersonInfo> personUpdated, CancellationToken)`:
   - Groups by `PersonLink` on the model (replaces `GetGroupedBirthYears(DataGridView)`).
   - Applies results to the model and propagates to duplicate entries (replaces `AdaptDuplicateBirthYearRows`).

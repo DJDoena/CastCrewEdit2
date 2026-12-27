@@ -1,6 +1,7 @@
 ﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Export;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.DVDProfiler.DVDProfilerXML;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
@@ -9,11 +10,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
 
@@ -50,232 +48,50 @@ internal static class DataGridViewHelper
             && Volatile.Read(ref depth.Value) > 0;
 
     public static void GetBirthYears(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => RunInDataFillMode(dataGridView, () => GetBirthYearsCore(dataGridView, persons, defaultValues, log, isCast, addMessage, setProgress));
-
-    private static void GetBirthYearsCore(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-    {
-        var groupedBirthYears = BirthYearGetter.GetGroupedBirthYears(dataGridView);
-
-        var maxCount = groupedBirthYears.Count;
-
-        var keys = groupedBirthYears.Keys.ToList();
-
-        for (var keyIndex = 0; keyIndex < maxCount;)
+        => RunInDataFillMode(dataGridView, () =>
         {
-            var progress = 0;
+            var rows = dataGridView.Rows;
 
-            try
-            {
-                progress = TryGetBirthYearsInTasks(dataGridView, groupedBirthYears, keys, persons, defaultValues, log, isCast, addMessage, maxCount, ref keyIndex);
-            }
-            catch (AggregateException aggrEx)
-            {
-                ExceptionDispatchInfo.Capture(aggrEx.InnerExceptions.First()).Throw();
+            BirthYearService.GetBirthYears(GetRowModels(dataGridView), persons, defaultValues, log, isCast, addMessage, setProgress
+                , (rowIndex, birthYear) => SetBirthYearCell(rows[rowIndex], birthYear, isCast)
+                , (rowIndex, firstRowIndex) => CopyBirthYearCell(rows[firstRowIndex], rows[rowIndex]));
+        });
 
-                throw;
-            }
-
-            for (var current = 0; current < progress; current++)
-            {
-                setProgress();
-            }
-        }
-
-        AdaptDuplicateBirthYearRows(groupedBirthYears, setProgress);
-    }
-
-    private static void AdaptDuplicateBirthYearRows(Dictionary<string, List<DataGridViewRow>> groupedBirthYears, SetProgress setProgress)
+    private static void SetBirthYearCell(DataGridViewRow row, string birthYear, bool isCast)
     {
-        foreach (var rowList in groupedBirthYears.Values)
+        var cell = row.Cells[ColumnNames.BirthYear];
+
+        cell.Value = birthYear;
+
+        if (!isCast || !((CastInfo)row.Tag).IsAdditionalRow)
         {
-            if (rowList.Count > 1)
-            {
-                AdaptDuplicateBirthYearRows(rowList, setProgress);
-            }
+            cell.Style.BackColor = Color.White;
         }
     }
 
-    private static void AdaptDuplicateBirthYearRows(List<DataGridViewRow> rowList, SetProgress setProgress)
+    private static void CopyBirthYearCell(DataGridViewRow firstRow, DataGridViewRow row)
     {
-        var firstRow = rowList[0];
+        var firstCell = firstRow.Cells[ColumnNames.BirthYear];
 
-        for (var rowIndex = 1; rowIndex < rowList.Count; rowIndex++)
+        var cell = row.Cells[ColumnNames.BirthYear];
+
+        cell.Value = firstCell.Value;
+
+        if (row.Tag is not CastInfo castMember || !castMember.IsAdditionalRow)
         {
-            var row = rowList[rowIndex];
-
-            AdaptDuplicateBirthYearRow(firstRow, row);
-
-            setProgress();
+            cell.Style.BackColor = firstCell.Style.BackColor;
         }
     }
 
-    private static void AdaptDuplicateBirthYearRow(DataGridViewRow firstRow, DataGridViewRow row)
-    {
-        var firstPerson = (PersonInfo)firstRow.Tag;
-
-        if (!string.IsNullOrEmpty(firstPerson.PersonLink))
-        {
-            var person = (PersonInfo)row.Tag;
-
-            person.BirthYear = firstPerson.BirthYear;
-            person.FakeBirthYear = firstPerson.FakeBirthYear;
-            person.BirthYearWasRetrieved = firstPerson.BirthYearWasRetrieved;
-
-            row.Cells[ColumnNames.BirthYear].Value = firstRow.Cells[ColumnNames.BirthYear].Value;
-
-            var ci = person as CastInfo;
-
-            if (ci == null || !ci.IsAdditionalRow)
-            {
-                row.Cells[ColumnNames.BirthYear].Style.BackColor = firstRow.Cells[ColumnNames.BirthYear].Style.BackColor;
-            }
-        }
-    }
-
-    private static int TryGetBirthYearsInTasks(DataGridView dataGridView
-        , Dictionary<string, List<DataGridViewRow>> groupedBirthYears
-        , List<string> keys
-        , Dictionary<string, PersonInfo> persons
-        , DefaultValues defaultValues
-        , Log log
-        , bool isCast
-        , Action<MessageEntry> addMessage
-        , int maxCount
-        , ref int keyIndex)
-    {
-        var maxTasks = (keyIndex + IMDbParser.MaxTasks - 1) < maxCount
-            ? IMDbParser.MaxTasks
-            : maxCount - keyIndex;
-
-        if (!Program.UseBrowserWindow)
-        {
-            var tasks = new List<Task<List<IAsyncResult>>>(maxTasks);
-
-            for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, keyIndex++)
-            {
-                var key = keys[keyIndex];
-
-                var row = groupedBirthYears[key].First();
-
-                var task = Task.Run(() => BirthYearGetter.GetBirthYear(persons, defaultValues, log, isCast, addMessage, row));
-
-                tasks.Add(task);
-            }
-
-            Task.WaitAll([.. tasks]);
-
-            foreach (var task in tasks)
-            {
-                foreach (var invokeResult in task.Result)
-                {
-                    dataGridView.EndInvoke(invokeResult);
-                }
-            }
-        }
-        else
-        {
-            for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, keyIndex++)
-            {
-                var key = keys[keyIndex];
-
-                var row = groupedBirthYears[key].First();
-
-                var invokeResults = BirthYearGetter.GetBirthYear(persons, defaultValues, log, isCast, addMessage, row);
-
-                foreach (var invokeResult in invokeResults)
-                {
-                    dataGridView.EndInvoke(invokeResult);
-                }
-            }
-        }
-
-        return maxTasks;
-    }
+    private static List<PersonInfo> GetRowModels(DataGridView dataGridView)
+        => dataGridView.Rows.Cast<DataGridViewRow>().Select(row => (PersonInfo)row.Tag).ToList();
 
     #endregion
 
     #region GetHeadshots
 
     public static void GetHeadshots(DataGridView dataGridView, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => RunInDataFillMode(dataGridView, () => GetHeadshotsCore(dataGridView, useFakeBirthYears, isCast, addMessage, setProgress));
-
-    private static void GetHeadshotsCore(DataGridView dataGridView, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-    {
-        var maxCount = dataGridView.Rows.Count;
-
-        var processedItems = new HashSet<string>();
-
-        for (var rowIndex = 0; rowIndex < maxCount;)
-        {
-            var progress = 0;
-
-            try
-            {
-                progress = TryGetHeadshotsInTask(dataGridView, useFakeBirthYears, isCast, addMessage, maxCount, processedItems, ref rowIndex);
-            }
-            catch (AggregateException aggrEx)
-            {
-                ExceptionDispatchInfo.Capture(aggrEx.InnerExceptions.First()).Throw();
-
-                throw;
-            }
-
-            for (var current = 0; current < progress; current++)
-            {
-                setProgress();
-            }
-        }
-    }
-
-    private static int TryGetHeadshotsInTask(DataGridView dataGridView
-        , bool useFakeBirthYears
-        , bool isCast
-        , Action<MessageEntry> addMessage
-        , int maxCount
-        , HashSet<string> processedItems
-        , ref int rowIndex)
-    {
-        var maxTasks = (rowIndex + IMDbParser.MaxTasks - 1) < maxCount
-            ? IMDbParser.MaxTasks
-            : maxCount - rowIndex;
-
-        if (!Program.UseBrowserWindow)
-        {
-            var tasks = new List<Task>(maxTasks);
-
-            for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, rowIndex++)
-            {
-                var row = dataGridView.Rows[rowIndex];
-
-                var person = (PersonInfo)row.Tag;
-
-                if (processedItems.Add(person.PersonLink))
-                {
-                    var task = Task.Run(() => HeadshotGetter.Get(useFakeBirthYears, isCast, addMessage, person));
-
-                    tasks.Add(task);
-                }
-            }
-
-            Task.WaitAll([.. tasks]);
-        }
-        else
-        {
-            for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, rowIndex++)
-            {
-                var row = dataGridView.Rows[rowIndex];
-
-                var person = (PersonInfo)row.Tag;
-
-                if (processedItems.Add(person.PersonLink))
-                {
-                    HeadshotGetter.Get(useFakeBirthYears, isCast, addMessage, person);
-                }
-            }
-        }
-
-        return maxTasks;
-    }
+        => RunInDataFillMode(dataGridView, () => HeadshotService.GetHeadshots(GetRowModels(dataGridView), useFakeBirthYears, isCast, addMessage, setProgress));
 
     #endregion
 
