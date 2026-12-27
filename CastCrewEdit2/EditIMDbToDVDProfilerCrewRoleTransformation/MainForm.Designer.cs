@@ -65,7 +65,6 @@
             this.CreditTypeDataGridView.Name = "CreditTypeDataGridView";
             this.CreditTypeDataGridView.Size = new System.Drawing.Size(568, 417);
             this.CreditTypeDataGridView.TabIndex = 0;
-            this.CreditTypeDataGridView.RowsRemoved += new System.Windows.Forms.DataGridViewRowsRemovedEventHandler(this.OnCreditTypeDataGridViewRowsRemoved);
             // 
             // CreditSubtypeDataGridView
             // 

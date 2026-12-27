@@ -19,12 +19,11 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
         }
 
         private readonly bool SkipVersionCheck;
-        private int PreviousRow = -1;
-        private List<DoenaSoft.DVDProfiler.CastCrewEdit2.CreditType> CreditTypes;
+        private List<CastCrewEdit2.CreditType> CreditTypes;
+        private CastCrewEdit2.CreditType ShownCreditType;
         private bool IsInit = false;
+        private bool IgnoreCellChange = false;
         private bool NeedToSave = false;
-        private bool NewCreditTypeRow = false;
-        private bool CellChangeOnNewCreditTypeRow = false;
 
         public MainForm(bool skipVersionCheck)
         {
@@ -75,24 +74,27 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
             CreditTypeDataGridView.DefaultValuesNeeded += OnCreditTypeDataGridViewDefaultValuesNeeded;
             CreditSubtypeDataGridView.DefaultValuesNeeded += OnCreditSubtypeDataGridViewDefaultValuesNeeded;
             CreditTypeDataGridView.CellValueChanged += OnCreditTypeDataGridViewCellValueChanged;
+            CreditTypeDataGridView.CurrentCellDirtyStateChanged += OnCreditTypeDataGridViewCurrentCellDirtyStateChanged;
+            CreditTypeDataGridView.UserDeletingRow += OnCreditTypeDataGridViewUserDeletingRow;
             CreditTypeDataGridView.CellBeginEdit += OnDataGridViewCellBeginEdit;
-            CreditSubtypeDataGridView.CellBeginEdit += OnDataGridViewCellBeginEdit;
+            CreditSubtypeDataGridView.CellBeginEdit += OnCreditSubtypeDataGridViewCellBeginEdit;
             CreditSubtypeDataGridView.RowsRemoved += OnCreditSubtypeDataGridViewRowsRemoved;
+            CreditTypes = new List<CastCrewEdit2.CreditType>();
             if (Program.TransformationData.CreditTypeList != null)
             {
-                CreditTypes = new List<CastCrewEdit2.CreditType>(Program.TransformationData.CreditTypeList);
-                foreach (var creditType in CreditTypes)
+                foreach (var creditType in Program.TransformationData.CreditTypeList)
                 {
                     DataGridViewRow row;
 
-                    row = CreditTypeDataGridView.Rows[CreditTypeDataGridView.Rows.Add()];
-                    row.Cells[ColumnNames.IMDbCreditType].Value = creditType.IMDbCreditType;
-                    row.Cells[ColumnNames.DVDProfilerCreditType].Value = creditType.DVDProfilerCreditType;
+                    // Tag must be set before the row is added, adding the first row raises SelectionChanged.
+                    row = new DataGridViewRow();
+                    row.CreateCells(CreditTypeDataGridView);
+                    row.Cells[CreditTypeDataGridView.Columns[ColumnNames.IMDbCreditType].Index].Value = creditType.IMDbCreditType;
+                    row.Cells[CreditTypeDataGridView.Columns[ColumnNames.DVDProfilerCreditType].Index].Value = creditType.DVDProfilerCreditType;
+                    row.Tag = creditType;
+                    CreditTypes.Add(creditType);
+                    CreditTypeDataGridView.Rows.Add(row);
                 }
-            }
-            else
-            {
-                CreditTypes = new List<CastCrewEdit2.CreditType>();
             }
             ResumeLayout();
             if (SkipVersionCheck == false)
@@ -113,90 +115,132 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
             NeedToSave = true;
         }
 
+        private void OnCreditSubtypeDataGridViewCellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
+        {
+            if (ShownCreditType == null)
+            {
+                // The user may still be typing the name of a new credit type.
+                CreditTypeDataGridView.EndEdit();
+            }
+            if (ShownCreditType == null)
+            {
+                e.Cancel = true;
+                return;
+            }
+            NeedToSave = true;
+        }
+
+        private void OnCreditTypeDataGridViewCurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if ((CreditTypeDataGridView.IsCurrentCellDirty)
+                && (CreditTypeDataGridView.CurrentCell.OwningColumn.Name == ColumnNames.DVDProfilerCreditType))
+            {
+                CreditTypeDataGridView.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
         private void OnCreditTypeDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
-            if ((IsInit == false) && (CellChangeOnNewCreditTypeRow == false))
+            DataGridViewRow creditTypeRow;
+            CastCrewEdit2.CreditType creditType;
+
+            if ((IsInit) || (IgnoreCellChange) || (e.RowIndex < 0))
             {
-                CastCrewEdit2.CreditType creditType;
-                DataGridViewRow creditTypeRow;
-
-                creditTypeRow = CreditTypeDataGridView.Rows[e.RowIndex];
-                if ((CreditTypes.Count) - 1 < e.RowIndex)
-                {
-                    creditType = new CastCrewEdit2.CreditType();
-                    if (creditTypeRow.Cells[ColumnNames.IMDbCreditType].Value != null)
-                    {
-                        creditType.IMDbCreditType = creditTypeRow.Cells[ColumnNames.IMDbCreditType].Value.ToString();
-                    }
-                    else
-                    {
-                        creditType.IMDbCreditType = string.Empty;
-                    }
-                    if (creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value == null)
-                    {
-                        if (NewCreditTypeRow)
-                        {
-                            CellChangeOnNewCreditTypeRow = true;
-                        }
-                        creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value = CastCrewEdit2.CreditTypes.Direction;
-                        CellChangeOnNewCreditTypeRow = false;
-                    }
-                    creditType.DVDProfilerCreditType = creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value.ToString();
-                    creditType.CreditSubtypeList = new CastCrewEdit2.CreditSubtype[0];
-                    CreditTypes.Add(creditType);
-                }
-                if ((e.ColumnIndex >= 0) && (CreditTypeDataGridView.Columns[e.ColumnIndex].Name == ColumnNames.IMDbCreditType))
-                {
-                    if (CreditTypeDataGridView.Rows[e.RowIndex].Cells[ColumnNames.IMDbCreditType].Value != null)
-                    {
-                        CreditTypes[e.RowIndex].IMDbCreditType = CreditTypeDataGridView.Rows[e.RowIndex]
-                            .Cells[ColumnNames.IMDbCreditType].Value.ToString();
-                    }
-                    else
-                    {
-                        if (NewCreditTypeRow)
-                        {
-                            CellChangeOnNewCreditTypeRow = true;
-                        }
-                        CreditTypes[e.RowIndex].IMDbCreditType = string.Empty;
-                        CellChangeOnNewCreditTypeRow = false;
-                    }
-                }
-                if ((e.ColumnIndex >= 0) && (CreditTypeDataGridView.Columns[e.ColumnIndex].Name == ColumnNames.DVDProfilerCreditType) && (NewCreditTypeRow == false))
-                {
-                    CreditTypes[e.RowIndex].DVDProfilerCreditType = CreditTypeDataGridView.Rows[e.RowIndex]
-                        .Cells[ColumnNames.DVDProfilerCreditType].Value.ToString();
-                    for (var i = 0; i < CreditSubtypeDataGridView.Rows.Count - 1; i++)
-                    {
-                        DataGridViewRow creditSubtypeRow;
-
-                        creditSubtypeRow = CreditSubtypeDataGridView.Rows[i];
-                        creditSubtypeRow.Cells[ColumnNames.DVDProfilerCreditSubtype].Value = null;
-                    }
-                    SetDropDownValues(CreditTypes[e.RowIndex]);
-                    for (var i = 0; i < CreditSubtypeDataGridView.Rows.Count - 1; i++)
-                    {
-                        DataGridViewRow creditSubtypeRow;
-
-                        creditSubtypeRow = CreditSubtypeDataGridView.Rows[i];
-                        creditSubtypeRow.Cells[ColumnNames.DVDProfilerCreditSubtype].Value = CastCrewEdit2.CreditSubtypes.Custom;
-                    }
-                }
+                return;
             }
+            creditTypeRow = CreditTypeDataGridView.Rows[e.RowIndex];
+            if (creditTypeRow.IsNewRow)
+            {
+                return;
+            }
+            creditType = creditTypeRow.Tag as CastCrewEdit2.CreditType;
+            if (creditType == null)
+            {
+                CreateCreditType(creditTypeRow);
+                return;
+            }
+            if (CreditTypeDataGridView.Columns[e.ColumnIndex].Name == ColumnNames.IMDbCreditType)
+            {
+                creditType.IMDbCreditType = creditTypeRow.Cells[ColumnNames.IMDbCreditType].Value?.ToString() ?? string.Empty;
+            }
+            else if (CreditTypeDataGridView.Columns[e.ColumnIndex].Name == ColumnNames.DVDProfilerCreditType)
+            {
+                ChangeDVDProfilerCreditType(creditType, creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value.ToString());
+            }
+        }
+
+        private void CreateCreditType(DataGridViewRow creditTypeRow)
+        {
+            CastCrewEdit2.CreditType creditType;
+            object dvdProfilerCreditType;
+
+            creditType = new CastCrewEdit2.CreditType();
+            creditType.IMDbCreditType = creditTypeRow.Cells[ColumnNames.IMDbCreditType].Value?.ToString() ?? string.Empty;
+            dvdProfilerCreditType = creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value;
+            if (dvdProfilerCreditType == null)
+            {
+                dvdProfilerCreditType = CastCrewEdit2.CreditTypes.Direction;
+                IgnoreCellChange = true;
+                creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value = dvdProfilerCreditType;
+                IgnoreCellChange = false;
+            }
+            creditType.DVDProfilerCreditType = dvdProfilerCreditType.ToString();
+            creditType.CreditSubtypeList = new CastCrewEdit2.CreditSubtype[0];
+            creditTypeRow.Tag = creditType;
+            CreditTypes.Add(creditType);
+            NeedToSave = true;
+            if (CreditTypeDataGridView.CurrentCell?.RowIndex == creditTypeRow.Index)
+            {
+                ShownCreditType = creditType;
+                SetDropDownValues(creditType);
+            }
+        }
+
+        private void ChangeDVDProfilerCreditType(CastCrewEdit2.CreditType creditType, string dvdProfilerCreditType)
+        {
+            creditType.DVDProfilerCreditType = dvdProfilerCreditType;
+            if (creditType != ShownCreditType)
+            {
+                foreach (var creditSubtype in creditType.CreditSubtypeList ?? new CastCrewEdit2.CreditSubtype[0])
+                {
+                    creditSubtype.DVDProfilerCreditSubtype = CastCrewEdit2.CreditSubtypes.Custom;
+                }
+                return;
+            }
+            for (var i = 0; i < CreditSubtypeDataGridView.Rows.Count - 1; i++)
+            {
+                CreditSubtypeDataGridView.Rows[i].Cells[ColumnNames.DVDProfilerCreditSubtype].Value = null;
+            }
+            SetDropDownValues(creditType);
+            for (var i = 0; i < CreditSubtypeDataGridView.Rows.Count - 1; i++)
+            {
+                CreditSubtypeDataGridView.Rows[i].Cells[ColumnNames.DVDProfilerCreditSubtype].Value = CastCrewEdit2.CreditSubtypes.Custom;
+            }
+        }
+
+        private void OnCreditTypeDataGridViewUserDeletingRow(object sender, DataGridViewRowCancelEventArgs e)
+        {
+            if (e.Row.Tag is CastCrewEdit2.CreditType creditType)
+            {
+                if (creditType == ShownCreditType)
+                {
+                    ShownCreditType = null;
+                }
+                CreditTypes.Remove(creditType);
+            }
+            NeedToSave = true;
         }
 
         private void OnCreditTypeDataGridViewDefaultValuesNeeded(object sender, DataGridViewRowEventArgs e)
         {
-            NewCreditTypeRow = true;
             e.Row.Cells[ColumnNames.IMDbCreditType].Value = string.Empty;
             e.Row.Cells[ColumnNames.DVDProfilerCreditType].Value = CastCrewEdit2.CreditTypes.Direction;
-            NewCreditTypeRow = false;
         }
 
         private void OnCreditSubtypeDataGridViewDefaultValuesNeeded(object sender, DataGridViewRowEventArgs e)
         {
             e.Row.Cells[ColumnNames.IMDbCreditSubtype].Value = string.Empty;
-            if (PreviousRow != -1)
+            if (ShownCreditType != null)
             {
                 e.Row.Cells[ColumnNames.DVDProfilerCreditSubtype].Value = CastCrewEdit2.CreditSubtypes.Custom;
             }
@@ -222,10 +266,15 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                 CastCrewEdit2.CreditType creditType;
                 bool needToSave;
 
-                creditType = CreditTypes[creditTypeRow.Index];
+                creditType = creditTypeRow.Tag as CastCrewEdit2.CreditType;
                 needToSave = NeedToSave;
                 CreditSubtypeDataGridView.Rows.Clear();
                 NeedToSave = needToSave;
+                ShownCreditType = creditType;
+                if (creditType == null)
+                {
+                    return;
+                }
                 SetDropDownValues(creditType);
                 foreach (var creditSubtype in creditType.CreditSubtypeList)
                 {
@@ -258,7 +307,6 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                         creditSubtypeRow.Cells[ColumnNames.StartsWith].Value = false;
                     }
                 }
-                PreviousRow = creditTypeRow.Index;
             }
         }
 
@@ -283,58 +331,41 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
 
         private void WriteCreditSubtypeData()
         {
-            if ((PreviousRow != -1) && (PreviousRow < CreditTypes.Count))
+            List<CastCrewEdit2.CreditSubtype> creditSubtypes;
+
+            if (ShownCreditType == null)
             {
-                CastCrewEdit2.CreditType creditType;
-
-                creditType = CreditTypes[PreviousRow];
-                creditType.CreditSubtypeList
-                    = new CastCrewEdit2.CreditSubtype[CreditSubtypeDataGridView.RowCount - 1];
-                for (var i = 0; i < CreditSubtypeDataGridView.Rows.Count - 1; i++)
-                {
-                    DataGridViewRow creditSubtypeRow;
-
-                    creditSubtypeRow = CreditSubtypeDataGridView.Rows[i];
-                    creditType.CreditSubtypeList[i] = new CastCrewEdit2.CreditSubtype();
-                    creditType.CreditSubtypeList[i].IMDbCreditSubtype = new IMDbCreditSubtype();
-                    if (creditSubtypeRow.Cells[ColumnNames.IMDbCreditSubtype].Value != null)
-                    {
-                        creditType.CreditSubtypeList[i].IMDbCreditSubtype.Value
-                            = creditSubtypeRow.Cells[ColumnNames.IMDbCreditSubtype].Value.ToString();
-                    }
-                    else
-                    {
-                        creditType.CreditSubtypeList[i].IMDbCreditSubtype.Value = string.Empty;
-                    }
-                    creditType.CreditSubtypeList[i].DVDProfilerCreditSubtype
-                        = creditSubtypeRow.Cells[ColumnNames.DVDProfilerCreditSubtype].Value.ToString();
-                    if (creditSubtypeRow.Cells[ColumnNames.DVDProfilerCustomRole].Value != null)
-                    {
-                        creditType.CreditSubtypeList[i].DVDProfilerCustomRole
-                            = creditSubtypeRow.Cells[ColumnNames.DVDProfilerCustomRole].Value.ToString();
-                    }
-                    else
-                    {
-                        creditType.CreditSubtypeList[i].DVDProfilerCustomRole = string.Empty;
-                    }
-                    if (creditSubtypeRow.Cells[ColumnNames.StartsWith].Value != null)
-                    {
-                        bool startsWith;
-
-                        startsWith = bool.Parse(creditSubtypeRow.Cells[ColumnNames.StartsWith].Value.ToString());
-                        if (startsWith)
-                        {
-                            creditType.CreditSubtypeList[i].IMDbCreditSubtype.StartsWith = true;
-                            creditType.CreditSubtypeList[i].IMDbCreditSubtype.StartsWithSpecified = true;
-                        }
-                        else
-                        {
-                            creditType.CreditSubtypeList[i].IMDbCreditSubtype.StartsWith = false;
-                            creditType.CreditSubtypeList[i].IMDbCreditSubtype.StartsWithSpecified = false;
-                        }
-                    }
-                }
+                return;
             }
+            CreditSubtypeDataGridView.EndEdit();
+            creditSubtypes = new List<CastCrewEdit2.CreditSubtype>();
+            foreach (DataGridViewRow creditSubtypeRow in CreditSubtypeDataGridView.Rows)
+            {
+                CastCrewEdit2.CreditSubtype creditSubtype;
+                object startsWith;
+
+                if (creditSubtypeRow.IsNewRow)
+                {
+                    continue;
+                }
+                creditSubtype = new CastCrewEdit2.CreditSubtype();
+                creditSubtype.IMDbCreditSubtype = new IMDbCreditSubtype();
+                creditSubtype.IMDbCreditSubtype.Value
+                    = creditSubtypeRow.Cells[ColumnNames.IMDbCreditSubtype].Value?.ToString() ?? string.Empty;
+                creditSubtype.DVDProfilerCreditSubtype
+                    = creditSubtypeRow.Cells[ColumnNames.DVDProfilerCreditSubtype].Value?.ToString()
+                        ?? CastCrewEdit2.CreditSubtypes.Custom;
+                creditSubtype.DVDProfilerCustomRole
+                    = creditSubtypeRow.Cells[ColumnNames.DVDProfilerCustomRole].Value?.ToString() ?? string.Empty;
+                startsWith = creditSubtypeRow.Cells[ColumnNames.StartsWith].Value;
+                if (startsWith != null)
+                {
+                    creditSubtype.IMDbCreditSubtype.StartsWith = bool.Parse(startsWith.ToString());
+                    creditSubtype.IMDbCreditSubtype.StartsWithSpecified = creditSubtype.IMDbCreditSubtype.StartsWith;
+                }
+                creditSubtypes.Add(creditSubtype);
+            }
+            ShownCreditType.CreditSubtypeList = creditSubtypes.ToArray();
         }
 
         private void CreateColumns()
@@ -419,17 +450,11 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
             CreditTypeDataGridView.DefaultValuesNeeded -= OnCreditTypeDataGridViewDefaultValuesNeeded;
             CreditSubtypeDataGridView.DefaultValuesNeeded -= OnCreditSubtypeDataGridViewDefaultValuesNeeded;
             CreditTypeDataGridView.CellValueChanged -= OnCreditTypeDataGridViewCellValueChanged;
+            CreditTypeDataGridView.CurrentCellDirtyStateChanged -= OnCreditTypeDataGridViewCurrentCellDirtyStateChanged;
+            CreditTypeDataGridView.UserDeletingRow -= OnCreditTypeDataGridViewUserDeletingRow;
             CreditTypeDataGridView.CellBeginEdit -= OnDataGridViewCellBeginEdit;
-            CreditSubtypeDataGridView.CellBeginEdit -= OnDataGridViewCellBeginEdit;
-            //CreditTypeDataGridView.RowsRemoved += OnCreditTypeDataGridViewRowsRemoved;
-            CreditSubtypeDataGridView.RowsRemoved += OnCreditSubtypeDataGridViewRowsRemoved;
-        }
-
-        private void OnCreditTypeDataGridViewRowsRemoved(object sender, DataGridViewRowsRemovedEventArgs e)
-        {
-            NeedToSave = true;
-            CreditTypes.RemoveAt(e.RowIndex);
-            PreviousRow = -1;
+            CreditSubtypeDataGridView.CellBeginEdit -= OnCreditSubtypeDataGridViewCellBeginEdit;
+            CreditSubtypeDataGridView.RowsRemoved -= OnCreditSubtypeDataGridViewRowsRemoved;
         }
     }
 }

@@ -175,7 +175,6 @@ public sealed class CrewRoleEditorFormTests
     }
 
     [TestMethod]
-    [Ignore("Known bug C0/F1, fixed in C1")]
     public void EmptyData_SelectNewRow_DoesNotThrow_AndTypingAddsModelEntry()
     {
         Open(new List<CreditType>());
@@ -191,7 +190,6 @@ public sealed class CrewRoleEditorFormTests
     }
 
     [TestMethod]
-    [Ignore("Known bug C0/F2, fixed in C1")]
     public void Sort_ThenSelectRow_ShowsItsOwnSubtypes()
     {
         Open(DefaultData());
@@ -205,7 +203,6 @@ public sealed class CrewRoleEditorFormTests
     }
 
     [TestMethod]
-    [Ignore("Known bug C0/F2, fixed in C1")]
     public void Sort_ThenEditSubtypes_WritesToTheShownCreditType()
     {
         Open(DefaultData());
@@ -221,7 +218,6 @@ public sealed class CrewRoleEditorFormTests
     }
 
     [TestMethod]
-    [Ignore("Known bug C0/F2, fixed in C1")]
     public void Sort_ThenDeleteRow_RemovesTheRightModel()
     {
         Open(DefaultData());
@@ -234,7 +230,6 @@ public sealed class CrewRoleEditorFormTests
     }
 
     [TestMethod]
-    [Ignore("Known bug C0/F3, fixed in C1")]
     public void EnterNewRowAndLeave_WithoutTyping_AddsNoModelEntry()
     {
         Open(DefaultData());
@@ -248,7 +243,6 @@ public sealed class CrewRoleEditorFormTests
     }
 
     [TestMethod]
-    [Ignore("Known bug C0/F4, fixed in C1")]
     public void PickCategory_UpdatesRoleListImmediately()
     {
         Open(DefaultData());
@@ -260,7 +254,6 @@ public sealed class CrewRoleEditorFormTests
     }
 
     [TestMethod]
-    [Ignore("Known bug C0/F5, fixed in C1")]
     public void PendingSubtypeEdit_IsKept_WhenSelectionChanges()
     {
         Open(DefaultData());
@@ -339,7 +332,7 @@ public sealed class CrewRoleEditorFormTests
         GridView.CurrentCell = GridView.Rows[rowIndex].Cells[columnIndex];
         GridView.BeginEdit(true);
         ((ComboBox)GridView.EditingControl).SelectedItem = value;
-        Assert.IsTrue(GridView.IsCurrentCellDirty || !GridView.IsCurrentCellInEditMode);
+        Assert.IsTrue(GridView.IsCurrentCellDirty || Equals(GridView.CurrentCell.Value, value));
     }
 
     private void PressKey(string method, Keys key)

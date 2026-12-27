@@ -364,7 +364,7 @@ Same rules as Parts 0–B: write or extend tests first, keep all `DataGridView` 
 Verified as **working**: deleting a middle or the last row (model `RemoveAt`, subtype grid reloads), adding subtypes through the
 subtype new row, deleting subtypes with Del, changing a role dropdown and leaving it, changing the category and leaving the row.
 
-### C1. Crew role editor: model in `row.Tag` (fixes F1–F7)
+### C1. Crew role editor: model in `row.Tag` (fixes F1–F7) ✅
 - Tests first: `UnitTests\CrewRoleEditor\CrewRoleEditorFormTests.cs` drives the real form (project reference to the tool,
   `InternalsVisibleTo`). Characterization tests for the working flows above; regression tests for F1–F5 (ignored until the fix).
 - Each credit type row keeps its `CreditType` in `row.Tag`; the subtype grid writes back to the shown `CreditType` instead of `PreviousRow`.
@@ -372,6 +372,19 @@ subtype new row, deleting subtypes with Del, changing a role dropdown and leavin
 - Deletion uses `UserDeletingRow` (row instance instead of index). Save order stays insertion order.
 - Category combo commits on `CurrentCellDirtyStateChanged`; `WriteCreditSubtypeData` ends a pending subtype edit first and treats an empty role as `Custom`.
 - All handlers are wired in code and unsubscribed in `FormClosing`.
+
+C1 results (203 `DataGridView` tests green, the 7 F1–F5 regression tests are no longer ignored):
+- `PreviousRow`, `NewCreditTypeRow` and `CellChangeOnNewCreditTypeRow` are gone. `ShownCreditType` is the `CreditType` whose
+  subtypes are in the subtype grid; `WriteCreditSubtypeData` writes back to it (new row skipped, empty cells → `""`/`Custom`).
+- Load builds each row detached (cells + `Tag`) before `Rows.Add`, because adding the first row already raises `SelectionChanged`.
+- A new credit type is created on the first committed cell change of a non-new row (`CreateCreditType`); the placeholder row never
+  creates a model, so F3 can't happen. Rows without a model clear the subtype grid; subtype edits are cancelled while no credit
+  type is shown, after an `EndEdit` on the credit type grid commits a name that is still being typed.
+- A category change on a credit type that isn't shown resets its roles to `Custom` in the model (same result as before).
+- The designer-wired credit type `RowsRemoved` handler was replaced by `UserDeletingRow` (removes the `Tag` model by reference).
+- `PickCombo` in the tests now accepts an already committed value, because the category combo commits immediately.
+- Re-ran the reflection harness against the Debug build: empty data, sort + select, Down/Up over the new row, delete,
+  and the category combo scenarios all keep model and grid in sync.
 
 ### C2. TV show season/episode parsing out of `MainForm` (coupling items 8, 9)
 - Tests first: parser tests on the existing fixtures (`tt13875494.episodes*.html.txt` new style, `tt0758745.episodes_season=1.html.txt` old style).
