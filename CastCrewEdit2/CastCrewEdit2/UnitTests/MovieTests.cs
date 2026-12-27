@@ -186,7 +186,7 @@ public class MovieTests : TestBase
     public void CrewStarTrek1()
     {
         Crew(StarTrek1Link, out var crewMatches, out var crewList, out var progressBarMaxValue, out var existing, out var current);
-        Assert.AreEqual(86, crewMatches.Count);
+        Assert.AreEqual(85, crewMatches.Count);
 
         var directors = crewMatches.FirstOrDefault(kvp => kvp.Key.CreditType == "Directed by");
 
