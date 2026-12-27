@@ -4,6 +4,7 @@ using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -138,7 +139,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     {
         var grid = this.CreateFilledCastGrid(MovieCast());
 
-        grid.CellValueChanged += DataGridViewHelper.OnCastDataGridViewCellValueChanged;
+        grid.CellValueChanged += CastGridAdapter.OnCellValueChanged;
 
         var cells = grid.Rows[1].Cells;
 
@@ -169,7 +170,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     {
         var grid = this.CreateFilledCastGrid(MovieCast());
 
-        grid.CellValueChanged += DataGridViewHelper.OnCastDataGridViewCellValueChanged;
+        grid.CellValueChanged += CastGridAdapter.OnCellValueChanged;
 
         grid.Rows[1].Cells[ColumnNames.Role].Value = "Anti-Hero";
         grid.Rows[2].Cells[ColumnNames.CreditedAs].Value = "J. Roe";
@@ -184,7 +185,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         grid.Rows.Clear();
 
-        DataGridViewHelper.FillCastRows(grid, castList, false, false);
+        CastGridAdapter.FillRows(grid, castList, false, false);
 
         var ci = this.ExportCast(grid);
 
@@ -213,7 +214,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCastGrid(castList);
 
-        var ci = DataGridViewHelper.BuildExtendedCastInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
 
         Assert.AreEqual("tt0000002", ci.ImdbLink);
         Assert.AreEqual("Test Show", ci.Title);
@@ -229,7 +230,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        var ci = DataGridViewHelper.BuildExtendedCastInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
 
         Assert.IsNull(ci.ImdbLink);
         Assert.AreEqual(0, ci.CastList.Length);
@@ -312,7 +313,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     {
         var grid = this.CreateFilledCrewGrid(MovieCrew());
 
-        grid.CellValueChanged += DataGridViewHelper.OnCrewDataGridViewCellValueChanged;
+        grid.CellValueChanged += CrewGridAdapter.OnCellValueChanged;
 
         var cells = grid.Rows[1].Cells;
 
@@ -351,7 +352,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = DataGridViewHelper.BuildExtendedCrewInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
 
         Assert.AreEqual("tt0000002", ci.ImdbLink);
         Assert.AreEqual("tt0000011", ((ExtendedCrewDivider)ci.CrewList[0]).ImdbLink);
@@ -362,7 +363,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     }
 
     /// <summary>
-    /// <see cref="DataGridViewHelper.CopyExtendedCrewToClipboard(ExtendedCrewInformation)"/> sorts before serializing.
+    /// <see cref="CrewGridAdapter.CopyExtendedInformationToClipboard(ExtendedCrewInformation)"/> sorts before serializing.
     /// </summary>
     [TestMethod]
     public void Crew_Extended_Sorted()
@@ -373,7 +374,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = DataGridViewHelper.BuildExtendedCrewInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
+        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, this.AddMessage);
 
         var sorted = ExtendedCrewSorter.GetSortedCrew(ci);
 

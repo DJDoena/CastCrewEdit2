@@ -6,6 +6,7 @@ using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -38,9 +39,9 @@ public sealed class KnownBugTests : GridTestBase
     {
         var grid = this.CreateFilledCastGrid([Actor("Max", "Mustermann", "nm0000103", "Sidekick", birthYear: string.Empty, birthYearWasRetrieved: false)]);
 
-        grid.CellValueChanged += DataGridViewHelper.OnCastDataGridViewCellValueChanged;
+        grid.CellValueChanged += CastGridAdapter.OnCellValueChanged;
 
-        Assert.ThrowsExactly<KeyNotFoundException>(() => DataGridViewHelper.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
+        Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
 
         Assert.IsFalse(IsInDataFillMode(grid));
 
@@ -56,7 +57,7 @@ public sealed class KnownBugTests : GridTestBase
 
         var grid = this.CreateFilledCastGrid([Actor("Max", "Mustermann", "nm0000103", "Sidekick", birthYear: string.Empty, birthYearWasRetrieved: false)]);
 
-        var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => DataGridViewHelper.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
+        var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
 
         Assert.IsTrue(ex.StackTrace.Contains(nameof(BirthYearService) + "." + nameof(BirthYearService.GetBirthYear)), ex.StackTrace);
     }

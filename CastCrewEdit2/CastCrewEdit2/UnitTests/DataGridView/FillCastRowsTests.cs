@@ -4,10 +4,11 @@ using System.Linq;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
-/// <summary>T2 – <see cref="DataGridViewHelper.FillCastRows"/>.</summary>
+/// <summary>T2 – <see cref="CastGridAdapter.FillRows"/>.</summary>
 [STATestClass]
 [TestCategory(Category)]
 public sealed class FillCastRowsTests : GridTestBase
@@ -32,7 +33,7 @@ public sealed class FillCastRowsTests : GridTestBase
     {
         var grid = this.CreateFilledCastGrid([CastTitle()]);
 
-        DataGridViewHelper.FillCastRows(grid, [Actor("John", "Doe", "nm0000101", "Hero")], false, false);
+        CastGridAdapter.FillRows(grid, [Actor("John", "Doe", "nm0000101", "Hero")], false, false);
 
         Assert.AreEqual(2, grid.Rows.Count);
         Assert.AreEqual(FirstNames.Title, grid.Rows[0].Cells[ColumnNames.FirstName].Value);
@@ -207,12 +208,12 @@ public sealed class FillCastRowsTests : GridTestBase
     [TestMethod]
     public void DisableButtonCell_CloneKeepsEnabled()
     {
-        var cell = new DataGridViewHelper.DataGridViewDisableButtonCell() { Enabled = false };
+        var cell = new DataGridViewDisableButtonCell() { Enabled = false };
 
-        var clone = (DataGridViewHelper.DataGridViewDisableButtonCell)cell.Clone();
+        var clone = (DataGridViewDisableButtonCell)cell.Clone();
 
         Assert.IsFalse(clone.Enabled);
-        Assert.IsTrue(new DataGridViewHelper.DataGridViewDisableButtonCell().Enabled);
+        Assert.IsTrue(new DataGridViewDisableButtonCell().Enabled);
     }
 
     [TestMethod]

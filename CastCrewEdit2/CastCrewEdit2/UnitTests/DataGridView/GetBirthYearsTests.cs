@@ -4,11 +4,12 @@ using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
 /// <summary>
-/// T7 – <see cref="DataGridViewHelper.GetBirthYears"/> fed only from offline sources
+/// T7 – <see cref="PersonGridAdapter.GetBirthYears"/> fed only from offline sources
 /// (forced fake birth years, the local person cache and the session birth year cache).
 /// </summary>
 [STATestClass]
@@ -55,7 +56,7 @@ public sealed class GetBirthYearsTests : GridTestBase
     }
 
     private void GetBirthYears(System.Windows.Forms.DataGridView grid, bool isCast = true)
-        => DataGridViewHelper.GetBirthYears(grid, _persons, Program.DefaultValues, this.Log, isCast, this.AddMessage, this.SetProgress);
+        => PersonGridAdapter.GetBirthYears(grid, _persons, Program.DefaultValues, this.Log, isCast, this.AddMessage, this.SetProgress);
 
     private static DataGridViewCell BirthYearCell(System.Windows.Forms.DataGridView grid, int rowIndex)
         => grid.Rows[rowIndex].Cells[ColumnNames.BirthYear];

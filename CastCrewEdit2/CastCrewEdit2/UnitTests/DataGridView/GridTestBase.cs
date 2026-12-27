@@ -9,6 +9,7 @@ using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -101,7 +102,7 @@ public abstract class GridTestBase
     }
 
     internal static bool IsInDataFillMode(System.Windows.Forms.DataGridView grid)
-        => DataGridViewHelper.IsInDataFillMode(grid);
+        => GridFillMode.IsActive(grid);
 
     internal static Dictionary<PersonInfoWithoutBirthYear, bool> ConfirmedCastDuplicates
         => DuplicateChecker.Cast.ConfirmedPossibleDuplicates;
@@ -124,7 +125,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateGrid();
 
-        DataGridViewHelper.CreateCastColumns(grid);
+        CastGridAdapter.CreateColumns(grid);
 
         return grid;
     }
@@ -133,7 +134,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateGrid();
 
-        DataGridViewHelper.CreateCrewColumns(grid);
+        CrewGridAdapter.CreateColumns(grid);
 
         return grid;
     }
@@ -142,7 +143,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        DataGridViewHelper.FillCastRows(grid, castList, isFirstDivider, isLastDivider);
+        CastGridAdapter.FillRows(grid, castList, isFirstDivider, isLastDivider);
 
         return grid;
     }
@@ -151,7 +152,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateCrewGrid();
 
-        DataGridViewHelper.FillCrewRows(grid, crewList);
+        CrewGridAdapter.FillRows(grid, crewList);
 
         return grid;
     }
@@ -236,14 +237,14 @@ public abstract class GridTestBase
         => new ExtendedSerializer<ExtendedCrewInformation>(new[] { typeof(ExtendedCrewMember), typeof(ExtendedCrewDivider) }, CrewInformation.DefaultEncoding).ToString(crewInformation);
 
     /// <summary>
-    /// Exports the grid like <see cref="DataGridViewHelper.CopyCastToClipboard"/> does (row models in grid order → builder), without the clipboard.
+    /// Exports the grid like <see cref="CastGridAdapter.CopyToClipboard"/> does (row models in grid order → builder), without the clipboard.
     /// </summary>
     protected CastInformation ExportCast(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false)
-        => CastCrewExportBuilder.BuildCast(DataGridViewHelper.GetCastRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
+        => CastCrewExportBuilder.BuildCast(CastGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
 
     protected CrewInformation ExportCrew(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false)
-        => CastCrewExportBuilder.BuildCrew(DataGridViewHelper.GetCrewRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
+        => CastCrewExportBuilder.BuildCrew(CrewGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
 
-    private protected static DataGridViewHelper.DataGridViewDisableButtonCell ButtonCell(DataGridViewRow row, string columnName)
-        => (DataGridViewHelper.DataGridViewDisableButtonCell)row.Cells[columnName];
+    private protected static DataGridViewDisableButtonCell ButtonCell(DataGridViewRow row, string columnName)
+        => (DataGridViewDisableButtonCell)row.Cells[columnName];
 }

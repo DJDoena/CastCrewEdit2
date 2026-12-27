@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -15,7 +16,7 @@ public sealed class CellValueChangedTests : GridTestBase
     {
         var grid = this.CreateFilledCastGrid(castList.ToList());
 
-        grid.CellValueChanged += DataGridViewHelper.OnCastDataGridViewCellValueChanged;
+        grid.CellValueChanged += CastGridAdapter.OnCellValueChanged;
 
         return grid;
     }
@@ -24,7 +25,7 @@ public sealed class CellValueChangedTests : GridTestBase
     {
         var grid = this.CreateFilledCrewGrid(crewList.ToList());
 
-        grid.CellValueChanged += DataGridViewHelper.OnCrewDataGridViewCellValueChanged;
+        grid.CellValueChanged += CrewGridAdapter.OnCellValueChanged;
 
         return grid;
     }
@@ -115,7 +116,7 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var grid = this.CreateWiredCastGrid(actor);
 
-        DataGridViewHelper.RunInDataFillMode(grid, () => grid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero");
+        GridFillMode.Run(grid, () => grid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero");
 
         Assert.AreEqual("Hero", actor.Role);
         Assert.IsFalse(IsInDataFillMode(grid));
@@ -132,7 +133,7 @@ public sealed class CellValueChangedTests : GridTestBase
         var otherGrid = this.CreateWiredCastGrid(otherActor);
         var crewGrid = this.CreateWiredCrewGrid(crewMember);
 
-        DataGridViewHelper.RunInDataFillMode(suppressedGrid, () =>
+        GridFillMode.Run(suppressedGrid, () =>
         {
             Assert.IsTrue(IsInDataFillMode(suppressedGrid));
             Assert.IsFalse(IsInDataFillMode(otherGrid));
@@ -153,16 +154,16 @@ public sealed class CellValueChangedTests : GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        DataGridViewHelper.RunInDataFillMode(grid, () =>
+        GridFillMode.Run(grid, () =>
         {
-            DataGridViewHelper.RunInDataFillMode(grid, () => Assert.IsTrue(IsInDataFillMode(grid)));
+            GridFillMode.Run(grid, () => Assert.IsTrue(IsInDataFillMode(grid)));
 
             Assert.IsTrue(IsInDataFillMode(grid));
         });
 
         Assert.IsFalse(IsInDataFillMode(grid));
 
-        Assert.ThrowsExactly<System.InvalidOperationException>(() => DataGridViewHelper.RunInDataFillMode(grid, () => throw new System.InvalidOperationException()));
+        Assert.ThrowsExactly<System.InvalidOperationException>(() => GridFillMode.Run(grid, () => throw new System.InvalidOperationException()));
 
         Assert.IsFalse(IsInDataFillMode(grid));
     }
@@ -193,7 +194,7 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var second = Actor("Jane", "Roe", "nm0000102", "Villain");
 
-        DataGridViewHelper.FillCastRows(grid, [second], false, false);
+        CastGridAdapter.FillRows(grid, [second], false, false);
 
         Assert.AreEqual("Hero", first.Role);
         Assert.AreEqual("Villain", second.Role);
@@ -314,7 +315,7 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var second = Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director");
 
-        DataGridViewHelper.FillCrewRows(grid, [second]);
+        CrewGridAdapter.FillRows(grid, [second]);
 
         Assert.AreEqual(CreditSubtypes.Music_Composer, first.CreditSubtype);
         Assert.AreEqual("Director", second.CreditSubtype);
@@ -328,7 +329,7 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var grid = this.CreateWiredCrewGrid(member);
 
-        DataGridViewHelper.RunInDataFillMode(grid, () => grid.Rows[0].Cells[ColumnNames.CreditType].Value = CreditTypes.Music);
+        GridFillMode.Run(grid, () => grid.Rows[0].Cells[ColumnNames.CreditType].Value = CreditTypes.Music);
 
         var subtypeCell = (DataGridViewComboBoxCell)grid.Rows[0].Cells[ColumnNames.CreditSubtype];
 

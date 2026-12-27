@@ -15,6 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Windows.Forms;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 
@@ -296,8 +297,8 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         if (!failed)
         {
-            DataGridViewHelper.CopyCastToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
-            DataGridViewHelper.CopyCrewToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+            CastGridAdapter.CopyToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+            CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
         }
     }
 
@@ -563,8 +564,8 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
     private void CreateDataGridViewColumns()
     {
-        DataGridViewHelper.CreateCastColumns(MovieCastDataGridView);
-        DataGridViewHelper.CreateCrewColumns(MovieCrewDataGridView);
+        CastGridAdapter.CreateColumns(MovieCastDataGridView);
+        CrewGridAdapter.CreateColumns(MovieCrewDataGridView);
 
         var seasonDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn()
         {
@@ -758,9 +759,9 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
         CreditTypeSoundtrackCheckBox.Checked = Program.DefaultValues.CreditTypeSoundtrack;
     }
 
-    private void OnMovieCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => DataGridViewHelper.OnCrewDataGridViewCellValueChanged(sender, e);
+    private void OnMovieCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CrewGridAdapter.OnCellValueChanged(sender, e);
 
-    private void OnMovieCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => DataGridViewHelper.OnCastDataGridViewCellValueChanged(sender, e);
+    private void OnMovieCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CastGridAdapter.OnCellValueChanged(sender, e);
 
     private void OnMovieCastGenerateButtonClick(object sender, EventArgs e) => this.GenerateCastXml(true);
 
@@ -1353,8 +1354,8 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         this.ProcessMessageQueue();
 
-        DataGridViewHelper.CopyCastToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
-        DataGridViewHelper.CopyCrewToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
     }
 
     private DefaultValues GetDefaultValues()
@@ -1583,7 +1584,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         HasAgreed = true;
 
-        DataGridViewHelper.CopyExtendedCastToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
+        CastGridAdapter.CopyExtendedToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
 
         _log.Show(LogWebBrowser);
 
@@ -1607,7 +1608,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         HasAgreed = true;
 
-        DataGridViewHelper.CopyExtendedCrewToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
+        CrewGridAdapter.CopyExtendedToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
 
         _log.Show(LogWebBrowser);
 

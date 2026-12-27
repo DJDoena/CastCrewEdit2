@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 
@@ -88,8 +89,8 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
     private void CreateDataGridViewColumns()
     {
-        DataGridViewHelper.CreateCastColumns(CastDataGridView);
-        DataGridViewHelper.CreateCrewColumns(CrewDataGridView);
+        CastGridAdapter.CreateColumns(CastDataGridView);
+        CrewGridAdapter.CreateColumns(CrewDataGridView);
     }
 
     private void LayoutForm()
@@ -251,7 +252,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
             GetEpisodeTitle(episode, divider);
 
-            DataGridViewHelper.FillCrewRows(CrewDataGridView, new List<CrewInfo>(new CrewInfo[] { divider }));
+            CrewGridAdapter.FillRows(CrewDataGridView, new List<CrewInfo>(new CrewInfo[] { divider }));
         }
 
         #endregion
@@ -295,7 +296,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
             GetEpisodeTitle(episode, divider);
 
-            DataGridViewHelper.FillCastRows(CastDataGridView, new List<CastInfo>(new CastInfo[] { divider }), isFirstDivider, isLastDivider);
+            CastGridAdapter.FillRows(CastDataGridView, new List<CastInfo>(new CastInfo[] { divider }), isFirstDivider, isLastDivider);
         }
 
         #endregion
@@ -320,7 +321,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
                 PersonLink = _tvShowTitleLink,
             };
 
-            DataGridViewHelper.FillCastRows(CastDataGridView, new List<CastInfo>(new CastInfo[] { title }), false, false);
+            CastGridAdapter.FillRows(CastDataGridView, new List<CastInfo>(new CastInfo[] { title }), false, false);
         }
 
         #endregion
@@ -345,7 +346,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
                 PersonLink = _tvShowTitleLink
             };
 
-            DataGridViewHelper.FillCrewRows(CrewDataGridView, new List<CrewInfo>(new CrewInfo[] { title }));
+            CrewGridAdapter.FillRows(CrewDataGridView, new List<CrewInfo>(new CrewInfo[] { title }));
         }
 
         #endregion
@@ -416,8 +417,8 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        DataGridViewHelper.CopyCastToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
-        DataGridViewHelper.CopyCrewToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
     }
 
     private void EndLongActionWithGrids()
@@ -429,9 +430,9 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
         CrewDataGridView.Refresh();
     }
 
-    private void OnCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => DataGridViewHelper.OnCastDataGridViewCellValueChanged(sender, e);
+    private void OnCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CastGridAdapter.OnCellValueChanged(sender, e);
 
-    private void OnCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => DataGridViewHelper.OnCrewDataGridViewCellValueChanged(sender, e);
+    private void OnCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CrewGridAdapter.OnCellValueChanged(sender, e);
 
     private void OnSettingsToolStripMenuItemClick(object sender, EventArgs e)
     {
@@ -515,8 +516,8 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        DataGridViewHelper.CopyCastToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
-        DataGridViewHelper.CopyCrewToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
+        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage, true);
     }
 
     private DefaultValues GetDefaultValues()
@@ -687,7 +688,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
             }
         }
 
-        DataGridViewHelper.CopyExtendedCastToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
+        CastGridAdapter.CopyExtendedToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
 
         _log.Show(LogWebBrowser);
 
@@ -711,7 +712,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         HasAgreed = true;
 
-        DataGridViewHelper.CopyExtendedCrewToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
+        CrewGridAdapter.CopyExtendedToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, AddMessage);
 
         _log.Show(LogWebBrowser);
 

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -79,7 +80,7 @@ public sealed class GridColumnsTests : GridTestBase
             {
                 Assert.IsInstanceOfType<DataGridViewButtonColumn>(column, column.Name);
                 Assert.AreEqual("DataGridViewDisableButtonColumn", column.GetType().Name, column.Name);
-                Assert.IsInstanceOfType<DataGridViewHelper.DataGridViewDisableButtonCell>(column.CellTemplate, column.Name);
+                Assert.IsInstanceOfType<DataGridViewDisableButtonCell>(column.CellTemplate, column.Name);
             }
             else
             {

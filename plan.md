@@ -16,7 +16,7 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 |------|-------|
 | Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (183 after Phase 5) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app). All T8 tests are enabled and green. Optional A2 for the secondary tools is not done. |
-| Part B | Phases 1–5 done (see below). Phases 6–7 not started. |
+| Part B | Phases 1–6 done (see below). Phase 7 not started. |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -90,6 +90,24 @@ Phase 5 results (183 tests green, no snapshot changes):
   so `PersonTypes` forwards to the resource to keep behavior identical.
 - Search check: in the main app, `DataGridView*` types are only used in `Forms\` and in `Helper\DataGridViewHelper.cs`
   (moved in Phase 6). `Resources\DataGridViewTexts` is a resource name, not a grid type.
+
+Phase 6 results (183 tests green, no snapshot changes):
+- `Helper\DataGridViewHelper.cs` was deleted and split into `Forms\Grid\` (namespace `…CastCrewEdit2.Forms.Grid`):
+  - `CastGridAdapter` / `CrewGridAdapter`: `CreateColumns`, `FillRows`, `GetRows`, `OnCellValueChanged`,
+    `CopyToClipboard`, `CopyExtendedToClipboard`, `BuildExtendedInformation`, `CopyExtendedInformationToClipboard`;
+    `CastGridAdapter.IsButtonEnabled(row, column)` replaces the button-cell casts in `CastCrewEdit2ParseBaseForm`.
+  - `PersonGridAdapter`: `GetBirthYears`/`GetHeadshots` (service wrappers that refresh the birth year cell of a single
+    row), column/row factories and cell helpers shared by both adapters.
+  - `GridFillMode` (`Run`/`IsActive`, formerly `RunInDataFillMode`/`IsInDataFillMode`).
+  - `DataGridViewDisableButtonColumn` / `DataGridViewDisableButtonCell` (no longer nested).
+- Fill, styling, read-only rules and button states were moved unchanged; repeated column definitions use a small factory
+  (`CreateColumn<T>`/`CreateButtonColumn`, same property values, pinned by `GridColumnsTests`).
+- Search check: in the main app, `DataGridView*` types are only used in `Forms\` (incl. `Forms\Grid\`);
+  `CastCrewEdit2Library` has none.
+- Decision on the read-only marker rows (see findings): **kept as they are**. Making the caption cells editable is a
+  UI feature change, not a decoupling step; the handlers already sync those cells if this is enabled later.
+- Skipped optional items: Move/Remove still rebuild the grid (`Rows.Clear()` + refill); the `BindingList`/`CellFormatting`
+  rewrite was not done. Both are UI changes without a decoupling benefit now that the model is the single source of truth.
 
 Findings while characterizing (current behavior is pinned by tests and was **not** changed):
 - Title, divider and group-divider-start rows are **entirely read-only** in the UI. `FillCastRows`/`FillCrewRows` set
@@ -282,7 +300,7 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
 - Introduce `PersonTypes.Cast` / `PersonTypes.Crew` constants for `CastInfo`, `CrewInfo` and `Program.CreateCache` instead of `DataGridViewTexts.Cast/Crew`. **Caution:** these values are persisted in the person cache files; the constants must equal the current resource values exactly (check all localized `.resx` variants – if they differ per culture, decide on a migration strategy before changing).
 - Move `ColumnNames` out of `CastCrewEdit2Library` into the UI layer once `PersonInfo` no longer needs it.
 
-#### Phase 6 – Split the UI helper
+#### Phase 6 – Split the UI helper ✅
 - Split the remaining `DataGridViewHelper` into `Forms\Grid\CastGridAdapter`, `Forms\Grid\CrewGridAdapter` and `Forms\Grid\DataGridViewDisableButtonColumn.cs`.
 - Adapters own: column creation, row fill (`AddRange`), row styling by row kind (title/divider/group divider/additional/normal), read-only rules, enabled state of Move/Remove buttons, cell edit → model sync, model → cell refresh for a single person.
 - Optional: change Move/Remove to swap/remove single rows instead of `Rows.Clear()` + full refill.
