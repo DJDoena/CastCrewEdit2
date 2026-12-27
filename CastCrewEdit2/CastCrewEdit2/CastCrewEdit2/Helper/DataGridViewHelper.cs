@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -34,10 +35,27 @@ internal static class DataGridViewHelper
 
     #region GetBirthYears
 
-    public static void GetBirthYears(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
+    private static void RunInDataFillMode(Action action)
     {
+        var previousDataFillMode = _dataFillMode;
+
         _dataFillMode = true;
 
+        try
+        {
+            action();
+        }
+        finally
+        {
+            _dataFillMode = previousDataFillMode;
+        }
+    }
+
+    public static void GetBirthYears(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
+        => RunInDataFillMode(() => GetBirthYearsCore(dataGridView, persons, defaultValues, log, isCast, addMessage, setProgress));
+
+    private static void GetBirthYearsCore(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
+    {
         var groupedBirthYears = BirthYearGetter.GetGroupedBirthYears(dataGridView);
 
         var maxCount = groupedBirthYears.Count;
@@ -54,9 +72,9 @@ internal static class DataGridViewHelper
             }
             catch (AggregateException aggrEx)
             {
-                var ex = aggrEx.InnerExceptions.First();
+                ExceptionDispatchInfo.Capture(aggrEx.InnerExceptions.First()).Throw();
 
-                throw ex;
+                throw;
             }
 
             for (var current = 0; current < progress; current++)
@@ -66,8 +84,6 @@ internal static class DataGridViewHelper
         }
 
         AdaptDuplicateBirthYearRows(groupedBirthYears, setProgress);
-
-        _dataFillMode = false;
     }
 
     private static void AdaptDuplicateBirthYearRows(Dictionary<string, List<DataGridViewRow>> groupedBirthYears, SetProgress setProgress)
@@ -183,9 +199,10 @@ internal static class DataGridViewHelper
     #region GetHeadshots
 
     public static void GetHeadshots(DataGridView dataGridView, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-    {
-        _dataFillMode = true;
+        => RunInDataFillMode(() => GetHeadshotsCore(dataGridView, useFakeBirthYears, isCast, addMessage, setProgress));
 
+    private static void GetHeadshotsCore(DataGridView dataGridView, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
+    {
         var maxCount = dataGridView.Rows.Count;
 
         var processedItems = new HashSet<string>();
@@ -200,9 +217,9 @@ internal static class DataGridViewHelper
             }
             catch (AggregateException aggrEx)
             {
-                var ex = aggrEx.InnerExceptions.First();
+                ExceptionDispatchInfo.Capture(aggrEx.InnerExceptions.First()).Throw();
 
-                throw ex;
+                throw;
             }
 
             for (var current = 0; current < progress; current++)
@@ -210,8 +227,6 @@ internal static class DataGridViewHelper
                 setProgress();
             }
         }
-
-        _dataFillMode = false;
     }
 
     private static int TryGetHeadshotsInTask(DataGridView dataGridView
@@ -550,6 +565,20 @@ internal static class DataGridViewHelper
 
     public static void CopyExtendedCastToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
     {
+        var ci = BuildExtendedCastInformation(dataGridView, title, log, useFakeBirthYears, addMessage);
+
+        try
+        {
+            CopyExtendedCastInformationToClipboard(ci);
+        }
+        catch (ExternalException)
+        {
+            MessageBox.Show(MessageBoxTexts.CopyToClipboardFailed, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+        }
+    }
+
+    internal static ExtendedCastInformation BuildExtendedCastInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
+    {
         Func<DataGridViewRow, CastMember> createCastMember = (row) => new ExtendedCastMember()
         {
             ImdbLink = row.Cells[ColumnNames.Link].Value?.ToString(),
@@ -569,14 +598,7 @@ internal static class DataGridViewHelper
 
         CreateCastMember(dataGridView, title, log, useFakeBirthYears, addMessage, false, ci, createCastMember, createCastDivider);
 
-        try
-        {
-            CopyExtendedCastInformationToClipboard(ci);
-        }
-        catch (ExternalException)
-        {
-            MessageBox.Show(MessageBoxTexts.CopyToClipboardFailed, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-        }
+        return ci;
     }
 
     public static void CopyExtendedCastInformationToClipboard(ExtendedCastInformation castInformation)
@@ -590,7 +612,7 @@ internal static class DataGridViewHelper
         Clipboard.SetDataObject(xml, true, 4, 250);
     }
 
-    private static void CreateCastMember(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded, CastInformation ci, Func<DataGridViewRow, CastMember> createCastMember, Func<DataGridViewRow, Divider> createCastDivider)
+    internal static void CreateCastMember(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded, CastInformation ci, Func<DataGridViewRow, CastMember> createCastMember, Func<DataGridViewRow, Divider> createCastDivider)
     {
         var offset = 0;
 
@@ -994,6 +1016,20 @@ internal static class DataGridViewHelper
 
     public static void CopyExtendedCrewToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
     {
+        var ci = BuildExtendedCrewInformation(dataGridView, title, log, useFakeBirthYears, addMessage);
+
+        try
+        {
+            CopyExtendedCrewToClipboard(ci);
+        }
+        catch (ExternalException)
+        {
+            MessageBox.Show(MessageBoxTexts.CopyToClipboardFailed, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+        }
+    }
+
+    internal static ExtendedCrewInformation BuildExtendedCrewInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
+    {
         Func<DataGridViewRow, CrewMember> createCrewMember = (row) => new ExtendedCrewMember()
         {
             ImdbLink = row.Cells[ColumnNames.Link].Value?.ToString(),
@@ -1013,14 +1049,7 @@ internal static class DataGridViewHelper
 
         CreateCrewMember(dataGridView, title, log, useFakeBirthYears, addMessage, false, ci, createCrewMember, createCrewDivider);
 
-        try
-        {
-            CopyExtendedCrewToClipboard(ci);
-        }
-        catch (ExternalException)
-        {
-            MessageBox.Show(MessageBoxTexts.CopyToClipboardFailed, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-        }
+        return ci;
     }
 
     public static void CopyExtendedCrewToClipboard(ExtendedCrewInformation crewInformation)
@@ -1036,7 +1065,7 @@ internal static class DataGridViewHelper
         Clipboard.SetDataObject(xml, true, 4, 250);
     }
 
-    private static void CreateCrewMember(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded, CrewInformation ci, Func<DataGridViewRow, CrewMember> createCrewMember, Func<DataGridViewRow, CrewDivider> createCrewDivider)
+    internal static void CreateCrewMember(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded, CrewInformation ci, Func<DataGridViewRow, CrewMember> createCrewMember, Func<DataGridViewRow, CrewDivider> createCrewDivider)
     {
         var offset = 0;
 
@@ -1225,8 +1254,13 @@ internal static class DataGridViewHelper
 
     public static void FillCastRows(DataGridView dataGridView, List<CastInfo> castList, bool isFirstDivider, bool isLastDivider)
     {
-        _dataFillMode = true;
+        RunInDataFillMode(() => AddCastRows(dataGridView, castList, isFirstDivider, isLastDivider));
 
+        dataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.AllCells);
+    }
+
+    private static void AddCastRows(DataGridView dataGridView, List<CastInfo> castList, bool isFirstDivider, bool isLastDivider)
+    {
         var offset = 0;
 
         var rows = new List<DataGridViewRow>(castList.Count + castList.Count / 10);
@@ -1316,10 +1350,6 @@ internal static class DataGridViewHelper
             row.Tag = castMember;
         }
         dataGridView.Rows.AddRange(rows.ToArray());
-
-        _dataFillMode = false;
-
-        dataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.AllCells);
     }
 
     public static void FillCrewRows(DataGridView dataGridView, List<CrewInfo> crewList)
@@ -1399,47 +1429,64 @@ internal static class DataGridViewHelper
 
     public static void OnCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
     {
-        if (!_dataFillMode)
+        if (!_dataFillMode && e.RowIndex >= 0 && e.ColumnIndex >= 0)
         {
-            var row = ((DataGridView)sender).Rows[e.RowIndex];
+            var dataGridView = (DataGridView)sender;
+
+            var row = dataGridView.Rows[e.RowIndex];
 
             var castMember = (CastInfo)row.Tag;
 
-            if (e.ColumnIndex == 1)//middle name for episode number
+            switch (dataGridView.Columns[e.ColumnIndex].Name)
             {
-                castMember.MiddleName = (string)(row.Cells[ColumnNames.MiddleName].Value);
-            }
-            else if (e.ColumnIndex == 2)//last name for title
-            {
-                castMember.LastName = (string)(row.Cells[ColumnNames.LastName].Value);
-            }
-            else if (e.ColumnIndex == 4)//role
-            {
-                castMember.Role = (string)(row.Cells[ColumnNames.Role].Value);
-            }
-            else if (e.ColumnIndex == 5)//voice
-            {
-                castMember.Voice = row.Cells[ColumnNames.Voice].Value.ToString();
-            }
-            else if (e.ColumnIndex == 6)//uncredited
-            {
-                castMember.Uncredited = row.Cells[ColumnNames.Uncredited].Value.ToString();
-            }
-            else if (e.ColumnIndex == 7)//credited as
-            {
-                castMember.CreditedAs = (string)(row.Cells[ColumnNames.CreditedAs].Value);
+                case ColumnNames.MiddleName: //episode number for dividers
+                    {
+                        castMember.MiddleName = (string)(row.Cells[ColumnNames.MiddleName].Value);
+
+                        break;
+                    }
+                case ColumnNames.LastName: //title for title rows
+                    {
+                        castMember.LastName = (string)(row.Cells[ColumnNames.LastName].Value);
+
+                        break;
+                    }
+                case ColumnNames.Role:
+                    {
+                        castMember.Role = (string)(row.Cells[ColumnNames.Role].Value);
+
+                        break;
+                    }
+                case ColumnNames.Voice:
+                    {
+                        castMember.Voice = row.Cells[ColumnNames.Voice].Value.ToString();
+
+                        break;
+                    }
+                case ColumnNames.Uncredited:
+                    {
+                        castMember.Uncredited = row.Cells[ColumnNames.Uncredited].Value.ToString();
+
+                        break;
+                    }
+                case ColumnNames.CreditedAs:
+                    {
+                        castMember.CreditedAs = (string)(row.Cells[ColumnNames.CreditedAs].Value);
+
+                        break;
+                    }
             }
         }
     }
 
     public static void OnCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
     {
-        if (!_dataFillMode)
+        if (!_dataFillMode && e.RowIndex >= 0 && e.ColumnIndex >= 0)
         {
-            if (e.ColumnIndex == 4)
-            {
-                var dataGridView = (DataGridView)sender;
+            var dataGridView = (DataGridView)sender;
 
+            if (dataGridView.Columns[e.ColumnIndex].Name == ColumnNames.CreditType)
+            {
                 var row = dataGridView.Rows[e.RowIndex];
 
                 FillCreditSubtypeCell(dataGridView, row);

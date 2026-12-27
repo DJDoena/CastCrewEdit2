@@ -9,6 +9,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 
 internal partial class CacheForm : Form
 {
+    private const string LinkColumnName = "Link";
+
     private readonly List<PersonInfo> _persons;
 
     public CacheForm(List<PersonInfo> persons, string cacheName)
@@ -64,7 +66,7 @@ internal partial class CacheForm : Form
         var linkColumn = new DataGridViewLinkColumn()
         {
             HeaderText = "Link",
-            Name = "Link",
+            Name = LinkColumnName,
             ReadOnly = true,
             Resizable = DataGridViewTriState.True,
             SortMode = DataGridViewColumnSortMode.Automatic,
@@ -83,7 +85,7 @@ internal partial class CacheForm : Form
         {
             var row = DataGridView.Rows[DataGridView.Rows.Add()];
 
-            row.Cells["Link"].Value = person.PersonLink;
+            row.Cells[LinkColumnName].Value = person.PersonLink;
             row.Cells["LastName"].Value = person.LastName;
             row.Cells["MiddleName"].Value = person.MiddleName;
             row.Cells["FirstName"].Value = person.FirstName;
@@ -109,9 +111,14 @@ internal partial class CacheForm : Form
 
     private void OnDataGridViewCellContentClick(object sender, DataGridViewCellEventArgs e)
     {
-        if (e.ColumnIndex == 5)
+        if (e.RowIndex < 0 || e.ColumnIndex < 0)
         {
-            Process.Start(PersonLinkParser.PersonUrl + DataGridView.Rows[e.RowIndex].Cells["Link"].Value.ToString());
+            return;
+        }
+
+        if (DataGridView.Columns[e.ColumnIndex].Name == LinkColumnName)
+        {
+            Process.Start(PersonLinkParser.PersonUrl + DataGridView.Rows[e.RowIndex].Cells[LinkColumnName].Value.ToString());
         }
     }
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<CastInformation>
+  <Title>Test Movie</Title>
+  <Actors>
+    <Actor Role="Villain" Voice="true" Uncredited="false" Puppeteer="false" FirstName="Jane" MiddleName="Q." LastName="Roe" BirthYear="1960" CreditedAs="J. Roe" />
+    <Actor Role="Anti-Hero" Voice="false" Uncredited="false" Puppeteer="false" FirstName="John" MiddleName="" LastName="Doe" BirthYear="1950" CreditedAs="" />
+    <Actor Role="Sidekick" Voice="true" Uncredited="true" Puppeteer="false" FirstName="Max" MiddleName="" LastName="Mustermann" BirthYear="0" CreditedAs="" />
+    <Actor Role="Mother" Voice="false" Uncredited="true" Puppeteer="false" FirstName="Erika" MiddleName="" LastName="Musterfrau" BirthYear="1970" CreditedAs="" />
+  </Actors>
+</CastInformation>

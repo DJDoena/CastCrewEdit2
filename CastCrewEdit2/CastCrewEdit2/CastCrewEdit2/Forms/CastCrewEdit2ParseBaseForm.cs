@@ -191,9 +191,16 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
     protected void OnDataGridViewCellContentClick(object sender, DataGridViewCellEventArgs e)
     {
+        if (e.RowIndex < 0 || e.ColumnIndex < 0)
+        {
+            return;
+        }
+
         var grid = (DataGridView)sender;
 
-        if (e.ColumnIndex == 8)
+        var columnName = grid.Columns[e.ColumnIndex].Name;
+
+        if (columnName == ColumnNames.Link)
         {
             var row = grid.Rows[e.RowIndex];
 
@@ -207,7 +214,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 Process.Start(PersonLinkParser.PersonUrl + row.Cells[ColumnNames.Link].Value.ToString());
             }
         }
-        else if (grid.Columns[e.ColumnIndex].Name == ColumnNames.MoveUp)
+        else if (columnName == ColumnNames.MoveUp)
         {
             var row = grid.Rows[e.RowIndex];
 
@@ -218,7 +225,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 this.MoveRow((CastInfo)row.Tag, true);
             }
         }
-        else if (grid.Columns[e.ColumnIndex].Name == ColumnNames.MoveDown)
+        else if (columnName == ColumnNames.MoveDown)
         {
             var row = grid.Rows[e.RowIndex];
 
@@ -229,7 +236,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 this.MoveRow((CastInfo)row.Tag, false);
             }
         }
-        else if (grid.Columns[e.ColumnIndex].Name == ColumnNames.RemoveRow)
+        else if (columnName == ColumnNames.RemoveRow)
         {
             var row = grid.Rows[e.RowIndex];
 

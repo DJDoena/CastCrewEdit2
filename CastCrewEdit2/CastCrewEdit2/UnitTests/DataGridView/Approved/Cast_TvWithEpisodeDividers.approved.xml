@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<CastInformation>
+  <Title>Test Show</Title>
+  <Actors>
+    <Divider Caption="1 Pilot" Type="Episode" />
+    <Actor Role="Hero" Voice="false" Uncredited="false" Puppeteer="false" FirstName="John" MiddleName="" LastName="Doe" BirthYear="1950" CreditedAs="" />
+    <Actor Role="Villain" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Jane" MiddleName="" LastName="Roe" BirthYear="1960" CreditedAs="" />
+    <Divider Caption="2 The Return" Type="Episode" />
+    <Actor Role="Hero" Voice="false" Uncredited="false" Puppeteer="false" FirstName="John" MiddleName="" LastName="Doe" BirthYear="1950" CreditedAs="" />
+    <Actor Role="Sidekick" Voice="false" Uncredited="false" Puppeteer="false" FirstName="Max" MiddleName="" LastName="Mustermann" BirthYear="0" CreditedAs="" />
+  </Actors>
+</CastInformation>

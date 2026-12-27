@@ -122,7 +122,7 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
 
         var episodeLinkColumn = new DataGridViewLinkColumn
         {
-            Name = "Link",
+            Name = ColumnNames.Link,
             HeaderText = DataGridViewTexts.Link,
             AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
             Resizable = DataGridViewTriState.True,
@@ -188,7 +188,12 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
 
     private void OnDataGridViewCellContentClick(object sender, DataGridViewCellEventArgs e)
     {
-        if (e.ColumnIndex == 3)
+        if (e.RowIndex < 0 || e.ColumnIndex < 0)
+        {
+            return;
+        }
+
+        if (DataGridView.Columns[e.ColumnIndex].Name == ColumnNames.Link)
         {
             Process.Start(IMDbParser.TitleUrl + DataGridView.Rows[e.RowIndex].Cells[ColumnNames.Link].Value.ToString());
         }

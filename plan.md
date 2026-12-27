@@ -1,0 +1,235 @@
+# DataGridView Remediation & Decoupling Plan
+
+Scope: `CastCrewEdit2` main application (`CastCrewEdit2\CastCrewEdit2\CastCrewEdit2`) and the shared `CastCrewEdit2Library`.
+The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerXMLAndCastCrewEdit2Cache`,
+`EditIMDbToDVDProfilerCrewRoleTransformation`) are only touched where they consume shared library APIs.
+
+## Execution order
+
+1. **Part 0 – Characterization tests** (must be green against the *current* code before any production change).
+2. **Part A – Quick fixes** (each fix turns a pending known-bug test green).
+3. **Part B – Decoupling** (every phase keeps all Part 0 tests green; intentional behavior changes update the affected test in the same commit).
+
+### Status
+
+| Part | State |
+|------|-------|
+| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (`TestCategory=DataGridView`, offline, about 4 s); 9 snapshots approved. |
+| Part A | Done (A1.1, A1.2, A1.3, A2 for the main app). All T8 tests are enabled and green. Optional A2 for the secondary tools is not done. |
+| Part B | Not started. Prerequisite: commit Part 0 + Part A. |
+
+Findings while characterizing (current behavior is pinned by tests and was **not** changed):
+- Title, divider and group-divider-start rows are **entirely read-only** in the UI. `FillCastRows`/`FillCrewRows` set
+  `row.ReadOnly = true` and then `cell.ReadOnly = false` on the caption cells, but WinForms ignores this on an
+  already read-only row. Pinned by T2/T3 (`*_EntirelyReadOnly*`). Decide in Phase 6 whether to make them editable.
+- `FillCrewRows` never writes the BirthYear cell, so crew exports always contain `BirthYear="0"` unless
+  `GetBirthYears` ran first.
+- An empty cast grid exports `Title = ""` (not `null`).
+
+How to run: build `UnitTests.csproj` with `-c UnitTest -p:Platform=x64` (remove the env var
+`NoDefaultCurrentDirectoryInExePath` in the same shell or `PostBuild.cmd` fails with 9009), then run `vstest.console.exe
+CastCrewEdit2.UnitTests.dll /Platform:x64 /TestCaseFilter:TestCategory=DataGridView` from `bin\x64\UnitTest\net472`.
+
+---
+
+## Part 0 – Characterization tests first
+
+Goal: lock in today's observable behavior of all grid-related code before touching it. The tests describe what the code
+**does**, not what it should do. Known bugs get separate tests that assert the **correct** behavior and are marked
+`[Ignore("Known bug – fixed by A1.x")]` until the fix lands.
+
+### 0.1 Ground rules
+
+- **Location:** existing `CastCrewEdit2\CastCrewEdit2\UnitTests` project (MSTest 4.5.3, `net472`, `UseWindowsForms`,
+  `InternalsVisibleTo("CastCrewEdit2.UnitTests")` already present). New folder `UnitTests\DataGridView\`.
+- **Offline and deterministic:** inputs are hand-built `CastInfo`/`CrewInfo` lists. No `CreateMockWebResponse`, no IMDb
+  access (the existing parser tests download live pages; the new tests must not depend on them).
+  All new classes get `[TestCategory("DataGridView")]` so they can be run on their own.
+- **No clipboard, no message boxes:** never call `CopyCastToClipboard`/`CopyCrewToClipboard`/`CopyExtended…` in tests
+  (the clipboard is shared with the user and needs STA). `addMessage` is captured into a `List<MessageEntry>`.
+- **Headless grids:** `new DataGridView { AllowUserToAddRows = false }` without a form; use `[STATestMethod]`.
+  Tests that need the `BeginInvoke` path call `CreateControl()` first.
+- **Static state isolation** – `GridTestBase` with `[TestInitialize]`:
+  - resets `DataGridViewHelper._dataFillMode` to `false` via reflection (mandatory: bug A1.1 can leave it `true`
+    and silently poison later tests),
+  - assigns fresh `Program.Settings` (fresh `DefaultValues`), `Program.CastCache`, `Program.CrewCache`,
+    `Program.PossibleCastDuplicateCache`, `Program.PossibleCrewDuplicateCache`,
+  - clears `_confirmedPossibleCastDuplicates` / `_confirmedPossibleCrewDuplicates` and
+    `BirthYearParser.ForcedFakeBirthYears` (restore in `[TestCleanup]`).
+- **Test data builder** `CastCrewTestData`: title row, divider, normal member, additional row (`IsAdditionalRow`),
+  voice/uncredited, birth year retrieved / not retrieved / fake; crew normal, divider, group divider start/end, every
+  credit type, custom role.
+
+### 0.2 Allowed production seams (visibility / pure extract-method only, no logic change)
+
+| Seam | Reason |
+|------|--------|
+| `DataGridViewHelper.CreateCastMember` / `CreateCrewMember`: `private` → `internal` | Reach export mapping without clipboard |
+| Extract `internal static ExtendedCastInformation BuildExtendedCastInformation(DataGridView, …)` (and crew equivalent) out of `CopyExtendedCastToClipboard` / `CopyExtendedCrewToClipboard`; the `Copy…` methods call it and then copy | Factory lambdas for `ImdbLink` live inside the `Copy…` methods today |
+
+The external `Utilities.Copy…InformationToClipboard` (serializer + clipboard) is out of scope. Tests serialize the built
+`CastInformation`/`CrewInformation` themselves with `XmlSerializer` for snapshots.
+
+### 0.3 Test catalog
+
+| Id | Class | What is pinned |
+|----|-------|----------------|
+| T1 | `GridColumnsTests` | `CreateCastColumns`: 13 columns, exact order/names/types (TextBox, CheckBox, Link, disable-button), ReadOnly on First/Middle/Last/BirthYear, sort modes. `CreateCrewColumns`: 10 columns, order/types, CreditType combo items (9, in order). **Pins the indices used as hard-coded numbers today:** Link = 8 (cast and crew); cast MiddleName 1, LastName 2, Role 4, Voice 5, Uncredited 6, CreditedAs 7; crew CreditType 4. Protects A2. |
+| T2 | `FillCastRowsTests` | Row count, `Tag` is the same `CastInfo` instance, every cell value mapped. Title: LightCyan, read-only except LastName, all 3 buttons disabled. Divider: LightBlue, Middle/LastName editable, Remove disabled, Up disabled iff `isFirstDivider`, Down disabled iff `isLastDivider`. Normal: White, BirthYear cell LightGray iff `!BirthYearWasRetrieved`, Up disabled for the first member after title rows, Down disabled on the last row. Additional row: LightGreen. `_dataFillMode` is `false` afterwards. `DataGridViewDisableButtonCell.Clone()` keeps `Enabled`. |
+| T3 | `FillCrewRowsTests` | Styles for Title, Divider, GroupDividerStart (MiddleName editable), GroupDividerEnd, normal (BirthYear always LightGray). CreditSubtype items populated for the row's CreditType; value equals `CrewInfo.CreditSubtype`. |
+| T4 | `CellValueChangedTests` | Cast handler: editing MiddleName/LastName/Role/Voice/Uncredited/CreditedAs updates `CastInfo` (Voice/Uncredited as `"True"`/`"False"` strings); editing FirstName/BirthYear/Link/OriginalCredit does **not**. Crew handler: changing CreditType repopulates subtype items and sets subtype to `Custom`; other crew edits are **not** synced to `CrewInfo` (current behavior – Phase B1 changes this test intentionally). |
+| T5 | `ExportCharacterizationTests` | Fill → edit cells → `CreateCastMember`/`CreateCrewMember`/`BuildExtended…` → `XmlSerializer` → compare to approved snapshot `UnitTests\DataGridView\Approved\<test>.approved.xml` (first run writes `.received.xml`, approve by renaming; snapshots are committed). Scenarios: movie cast with title row; cast without title (fallback title); TV cast with episode dividers; voice/uncredited/credited-as; birth year numeric / empty / non-numeric; crew with every credit type, custom role, dividers, group dividers; extended variants (`ImdbLink` per member and on root). Plus explicit asserts (list length, title) for readable failures. **Round-trip scenario:** edit cast cells → simulate Move/Remove (`Rows.Clear()` + `FillCastRows` from the `Tag` list) → edits still exported. |
+| T6 | `DuplicateDetectionTests` | `embedded: false` with seeded `PossibleCastDuplicateCache`/`CastCache`: emitted `MessageEntry`s, log content, exported birth year with/without `useFakeBirthYears`. Direct tests for `CreateFakeBirthYearAsString`. Confirmed-duplicates state is reset per test. |
+| T7 | `GetBirthYearsTests` (offline paths only) | Title/divider rows and persons with existing BirthYear are skipped. `ForcedFakeBirthYears` entry → fake year in cell and model, cell White. `TakeBirthYearFromLocalCache` with retrieved cache entry → cache value used, no download. Duplicate rows (same `PersonLink`) copy the first row's value and color; additional rows stay green. Executed both with and without a created handle (direct vs. `BeginInvoke` path). Missing `PersonLink` in the cache dictionary → `KeyNotFoundException` propagates (current behavior, active test). |
+| T8 | Known-bug tests (`[Ignore]` until fixed) | **A1.1:** after `GetBirthYears` throws (missing cache key), a subsequent cast edit still syncs to `CastInfo`. **A1.2:** the rethrown exception's stack trace contains `BirthYearGetter.GetBirthYear`. **A1.3:** invoking the `CellContentClick` handlers of `CacheForm`, `EpisodesForm` and `CastCrewEdit2ParseBaseForm` (all constructible headless) via reflection with `RowIndex = -1` / `ColumnIndex = -1` does not throw. |
+
+### 0.4 Exit criteria
+
+- All non-ignored Part 0 tests are green against the unmodified logic (only the 0.2 seams applied).
+- Approved snapshots are committed.
+- Each ignored test references the fix that will enable it (A1.1, A1.2, A1.3).
+- The `DataGridView` category runs in seconds and needs no network.
+
+---
+
+## Part A – Quick fixes (low risk, no behavior change intended)
+
+### A1. Robustness fixes
+
+| # | Problem | Location | Fix |
+|---|---------|----------|-----|
+| A1.1 | Static `_dataFillMode` is set to `true` and reset without `try/finally`. A `WebException` during birth-year/headshot retrieval leaves it stuck at `true`, so cast edits are no longer synced to `CastInfo` and are lost on the next Move/Remove (grid is rebuilt from the model). | `Helper\DataGridViewHelper.cs` lines 39/70 (`GetBirthYears`), 187/214 (`GetHeadshots`), 1228/1320 (`FillCastRows`) | Wrap bodies in `try/finally`. Save and restore the previous value (`var previous = _dataFillMode; _dataFillMode = true; try { … } finally { _dataFillMode = previous; }`) so nested calls do not reset the flag prematurely. |
+| A1.2 | `throw ex;` discards the original stack trace of the inner exception. | `Helper\DataGridViewHelper.cs` lines 59 and 205 | Replace with `ExceptionDispatchInfo.Capture(aggrEx.InnerExceptions.First()).Throw();` followed by `throw;` (the second throw is unreachable and only satisfies the compiler). Callers catch `WebException`, so the exception type is unchanged. |
+| A1.3 | `CellContentClick` handlers index `grid.Rows[e.RowIndex]` without guarding header clicks (`RowIndex == -1`) or row-header clicks (`ColumnIndex == -1`). | `Forms\CastCrewEdit2ParseBaseForm.cs` line 192, `Forms\CacheForm.cs` line 110, `Forms\EpisodesForm.cs` line 189 | Add `if (e.RowIndex < 0 \|\| e.ColumnIndex < 0) { return; }` at the top of each handler (same guard the secondary tools already use). |
+
+### A2. Replace hard-coded column indices with column names
+
+All main-app grids already define column `Name`s (`ColumnNames.*` in `CastCrewEdit2Library\ColumNames.cs`).
+
+| Location | Current | New |
+|----------|---------|-----|
+| `Forms\CastCrewEdit2ParseBaseForm.cs` line 196 | `e.ColumnIndex == 8` | `grid.Columns[e.ColumnIndex].Name == ColumnNames.Link` (works for cast and crew; both use `ColumnNames.Link`) |
+| `Forms\CacheForm.cs` line 112 | `e.ColumnIndex == 5` | `DataGridView.Columns[e.ColumnIndex].Name == "Link"` (introduce a private const for the local column names, which differ from `ColumnNames`) |
+| `Forms\EpisodesForm.cs` line 191 | `e.ColumnIndex == 3` | `DataGridView.Columns[e.ColumnIndex].Name == ColumnNames.Link` (column is already named `"Link"`) |
+| `Helper\DataGridViewHelper.cs` `OnCastDataGridViewCellValueChanged` lines 1408–1428 | `e.ColumnIndex == 1/2/4/5/6/7` | `switch (grid.Columns[e.ColumnIndex].Name)` on `MiddleName`, `LastName`, `Role`, `Voice`, `Uncredited`, `CreditedAs` |
+| `Helper\DataGridViewHelper.cs` `OnCrewDataGridViewCellValueChanged` line 1439 | `e.ColumnIndex == 4` | `grid.Columns[e.ColumnIndex].Name == ColumnNames.CreditType` |
+
+The mapping was checked against `CreateCastColumns` / `CreateCrewColumns`, so it matches today's column order exactly.
+
+Optional (secondary tools, same pattern): `CheckForDuplicatesInCastCrewEdit2Cache\MainForm.cs` (indices 5/6),
+`CompareProfilerXMLAndCastCrewEdit2Cache\MainForm.cs` (`Cells[4]`), `EditIMDbToDVDProfilerCrewRoleTransformation\MainForm.cs` (indices 0/1).
+
+### A3. Verification
+1. Build the solution.
+2. Remove `[Ignore]` from the T8 test belonging to each fix (A1.1, A1.2, A1.3) in the same commit as the fix; it must turn green.
+3. Run the `DataGridView` test category – all T1–T7 tests stay green (T1 and T4 guard the index → name refactoring of A2).
+4. Run the full `UnitTests` project (MSTest; the parser tests need network access).
+5. Manual smoke test: parse a movie → edit Role/Voice/Uncredited/Credited As → Move Up/Down/Remove a cast row → edits survive; change Credit Type on a crew row → subtype list refreshes; click Link cells in all grids and header cells (no exception); simulate network failure during *Get Birth Years* → edits still survive a subsequent Move/Remove.
+
+---
+
+## Part B – Decouple DataGridView from the logic side
+
+### B0. Current state (why this is needed)
+
+- `DataGridViewHelper` (~1,500 lines) mixes UI (columns, styling, custom button cells, event handlers) with business logic (birth-year/headshot retrieval, fake birth years, duplicate detection, XML export, clipboard, message boxes).
+- **Dual source of truth:** values live in grid cells *and* in `row.Tag` (`CastInfo`/`CrewInfo`). Export reads cells; Move/Remove rebuilds from the model. Crew edits are never synced back to `CrewInfo`.
+- Logic operates on `DataGridViewRow`: `BirthYearGetter.GetBirthYear(..., DataGridViewRow row)`, `GetGroupedBirthYears(DataGridView)`, `CheckForPossibleDuplicates(..., DataGridViewRow row, ...)`.
+- The shared library depends on WinForms grid types: `PersonInfo(DataGridViewRow, string)`, `PersonInfoWithoutBirthYear(DataGridViewRow, string)`, `CreditTypesDataGridViewHelper.FillCreditSubtypes(string, DataGridViewComboBoxCell.ObjectCollection)`.
+- Parsers and models reference UI-named types for plain constants: `CreditTypesDataGridViewHelper.CreditTypes/CreditSubtypes` (in `CrewLineProcessor`, `SountrackLineProcessor`, `SoundtrackParser`) and `DataGridViewTexts.Cast/Crew` (in `CastInfo`, `CrewInfo`, `Program`).
+- Long-running work blocks the UI thread (`Task.WaitAll` + `BeginInvoke`/`EndInvoke` marshalling).
+
+### B1. Target architecture
+
+```
+Logic (no System.Windows.Forms.DataGridView* references)
+ ├─ Model:      CastInfo / CrewInfo / PersonInfo      ← single source of truth
+ ├─ Constants:  CreditTypes, CreditSubtypes, PersonTypes
+ ├─ Services:   BirthYearService, HeadshotService, DuplicateChecker
+ └─ Export:     CastCrewExportBuilder  (List<CastInfo>/List<CrewInfo> → CastInformation/CrewInformation → XML)
+
+UI (WinForms)
+ ├─ CastGridAdapter / CrewGridAdapter   (columns, fill, styling, cell edit → model, refresh model → cell)
+ ├─ DataGridViewDisableButtonColumn/Cell
+ └─ Forms: call services/export, then copy to clipboard, show message boxes, update grid via adapter
+```
+
+Rule: only `Forms\*` and `Forms\Grid\*` may reference `DataGridView*` types.
+
+### B2. Phases
+
+Each phase is shippable on its own and must keep the exported XML byte-identical.
+
+#### Phase 0 – Prerequisites
+- Part 0 complete (characterization tests and approved snapshots committed).
+- Part A complete (known-bug tests enabled and green).
+- Rule for every following phase: new logic classes get their own grid-free unit tests; the Part 0 snapshot tests must
+  stay byte-identical. When an existing test is moved from grid-based to model-based input, keep the old test until the
+  new one is green against the same snapshot.
+
+#### Phase 1 – Make the model the single source of truth
+- Extend `OnCrewDataGridViewCellValueChanged` to sync **all** editable crew columns (`CreditType`, `CreditSubtype`, `CustomRole`, `CreditedAs`, divider `MiddleName`/`LastName`) into `CrewInfo`, mirroring the cast handler.
+- Ensure every programmatic cell write in logic code also updates the model (birth year, fake birth year, background color state). Most already do; audit `BirthYearGetter` and `AdaptDuplicateBirthYearRow`.
+- Replace the static `_dataFillMode` with a per-grid suppression (detach the `CellValueChanged` handler or keep a flag in the grid adapter) so concurrent forms (`MainForm` + `EpisodeForm`) cannot interfere.
+- Tests: update the T4 crew test (crew edits are now synced – intentional change); add a test that two grids filled/edited
+  in sequence do not affect each other's sync; the `_dataFillMode` reflection reset in `GridTestBase` is removed together
+  with the static field.
+
+#### Phase 2 – Extract export logic
+- New `Helper\Export\CastCrewExportBuilder` with:
+  - `CastInformation BuildCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, …)`
+  - `CrewInformation BuildCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, …)`
+  - Extended variants via factory delegates taking `CastInfo`/`CrewInfo` instead of `DataGridViewRow`.
+- Port `CreateCastMember`/`CreateCrewMember` from cell reads to model reads.
+- Move `Clipboard.SetDataObject` and `MessageBox.Show` out to the form layer; the builder returns the object/XML. `Program.AdapterEventHandler.RaiseCastCompleted/RaiseCrewCompleted` stays with the caller.
+- `DataGridViewHelper.CopyCastToClipboard(DataGridView, …)` becomes a thin UI wrapper: collect `row.Tag` list → builder → clipboard. Golden tests must pass unchanged.
+
+#### Phase 3 – Extract duplicate detection
+- New `Helper\Services\DuplicateChecker` taking `PersonInfo` (from the model) instead of `DataGridViewRow`.
+- Replace `new PersonInfo(row, type)` / `new PersonInfoWithoutBirthYear(row, type)` with model-based constructors (e.g. `new PersonInfo(castInfo)` / `new PersonInfoWithoutBirthYear(person)`).
+- Remove the `DataGridViewRow` constructors from `CastCrewEdit2Library\PersonInfo.cs` (verify no other tool uses them – currently only `DataGridViewHelper`).
+- Keep the static confirmed-duplicates dictionaries inside the service (instance held by `Program` or the form).
+
+#### Phase 4 – Extract birth-year and headshot services
+- `BirthYearService.GetBirthYearsAsync(IReadOnlyList<PersonInfo> persons, Dictionary<string, PersonInfo> cache, DefaultValues, Log, bool isCast, Action<MessageEntry> addMessage, IProgress<PersonInfo> personUpdated, CancellationToken)`:
+  - Groups by `PersonLink` on the model (replaces `GetGroupedBirthYears(DataGridView)`).
+  - Applies results to the model and propagates to duplicate entries (replaces `AdaptDuplicateBirthYearRows`).
+  - Reports each updated person through `IProgress<T>`; the grid adapter maps person → row and refreshes the birth-year cell and its style. `IProgress<T>` created on the UI thread marshals automatically, so `BeginInvoke`/`EndInvoke`/`InvokeRequired` disappear from logic code.
+- `HeadshotService.GetHeadshotsAsync(...)` analogous (replaces `GetHeadshots(DataGridView, …)`).
+- Move `CreateFakeBirthYearAsString` / `CreateFakeBirthYearAsInt` / `CreatePersonLinkHtml` to a non-UI helper (`HeadshotGetter` currently calls them via `DataGridViewHelper`).
+- Forms `await` the services instead of blocking on `Task.WaitAll`; disable the relevant buttons while running. Keep the `Program.UseBrowserWindow` sequential path as a service option. Note: `MessageEntry` queue and `Log` must be safe for calls from worker threads – verify and add locking if needed.
+
+#### Phase 5 – Clean up shared constants and the library
+- Split `CreditTypesDataGridViewHelper` into:
+  - `CreditTypes` / `CreditSubtypes` constant classes (no WinForms reference).
+  - `CreditSubtypeCatalog.GetSubtypes(string creditType) : IReadOnlyList<string>` (pure logic).
+  - A tiny UI extension in each consuming app: `items.Clear(); items.AddRange(CreditSubtypeCatalog.GetSubtypes(type).ToArray())`.
+  - Keep `CreditTypesDataGridViewHelper` temporarily as an `[Obsolete]` facade forwarding to the new types, so `EditIMDbToDVDProfilerCrewRoleTransformation` keeps compiling; migrate it, then delete the facade.
+- Update `CrewLineProcessor`, `SountrackLineProcessor`, `SoundtrackParser` to use the new constants.
+- Introduce `PersonTypes.Cast` / `PersonTypes.Crew` constants for `CastInfo`, `CrewInfo` and `Program.CreateCache` instead of `DataGridViewTexts.Cast/Crew`. **Caution:** these values are persisted in the person cache files; the constants must equal the current resource values exactly (check all localized `.resx` variants – if they differ per culture, decide on a migration strategy before changing).
+- Move `ColumnNames` out of `CastCrewEdit2Library` into the UI layer once `PersonInfo` no longer needs it.
+
+#### Phase 6 – Split the UI helper
+- Split the remaining `DataGridViewHelper` into `Forms\Grid\CastGridAdapter`, `Forms\Grid\CrewGridAdapter` and `Forms\Grid\DataGridViewDisableButtonColumn.cs`.
+- Adapters own: column creation, row fill (`AddRange`), row styling by row kind (title/divider/group divider/additional/normal), read-only rules, enabled state of Move/Remove buttons, cell edit → model sync, model → cell refresh for a single person.
+- Optional: change Move/Remove to swap/remove single rows instead of `Rows.Clear()` + full refill.
+- Optional follow-up: replace manual filling with `BindingList<CastInfo>` + `BindingSource` and do styling in `CellFormatting`; evaluate after Phase 6 since `CastInfo` property types (e.g. `Voice` as string) may need adapter properties.
+
+#### Phase 7 – Secondary tools (optional)
+- `CacheForm`, `EditKnownNamesConfigFileForm`, `CheckForDuplicatesInCastCrewEdit2Cache`: build rows in a list and use `Rows.AddRange` (or `VirtualMode` for very large caches) instead of per-row `Rows.Add`.
+
+### B3. Verification per phase
+- `run_build` for the solution (all projects target `net472`).
+- `DataGridView` test category from Part 0 (byte-identical snapshots), plus the new grid-free tests of the phase.
+- Full `UnitTests` project.
+- Manual smoke-test checklist from A3, plus: TV show episode flow (`EpisodesForm` → `EpisodeForm`), extended cast/crew export, headshot retrieval, cache viewer, and the `EditIMDbToDVDProfilerCrewRoleTransformation` tool after Phase 5.
+- Search check after Phase 5: `DataGridView` must not appear outside `Forms\` in the main app, and not at all in `CastCrewEdit2Library`.
+
+### B4. Risks
+| Risk | Mitigation |
+|------|------------|
+| Subtle export differences after switching from cell values to model values | Part 0 snapshot tests (T5) incl. the edit → rebuild round trip; Phase 1 sync audit before Phase 2 |
+| Tests leak static state (`_dataFillMode`, `Program` caches, confirmed-duplicates, forced fake birth years) | `GridTestBase` resets all of it per test (Part 0.1) |
+| Persisted cache `Type` strings change | Constants must match current resource values exactly; verify with existing cache files |
+| Threading changes (async services) introduce races on `Log`/message queue/caches | Keep per-`PersonLink` grouping; add locking where shared; keep the sequential `UseBrowserWindow` path |
+| Public API break in `CastCrewEdit2Library` used by other tools | `[Obsolete]` facades during migration; remove after all tools are migrated |

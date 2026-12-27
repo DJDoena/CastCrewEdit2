@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<CrewInformation ImdbLink="tt0000002">
+  <Title>Test Show</Title>
+  <Credits>
+    <Divider Caption="1 Pilot" Type="Episode" ImdbLink="tt0000011" />
+    <Credit CreditType="Direction" CreditSubtype="Director" FirstName="Alfred" MiddleName="" LastName="Director" BirthYear="0" CreditedAs="" ImdbLink="nm0000201" />
+    <Credit CreditType="Writing" CreditSubtype="Writer" FirstName="Wanda" MiddleName="" LastName="Writer" BirthYear="0" CreditedAs="" ImdbLink="nm0000202" />
+    <Divider Caption="2 The Return" Type="Episode" ImdbLink="tt0000012" />
+    <Credit CreditType="Direction" CreditSubtype="Director" FirstName="Wanda" MiddleName="" LastName="Writer" BirthYear="0" CreditedAs="" ImdbLink="nm0000202" />
+  </Credits>
+</CrewInformation>

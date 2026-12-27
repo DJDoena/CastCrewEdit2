@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<CrewInformation>
+  <Title>Test Show</Title>
+  <Credits>
+    <Divider Caption="1 Pilot" Type="Episode" />
+    <Credit CreditType="Direction" CreditSubtype="Director" FirstName="Alfred" MiddleName="" LastName="Director" BirthYear="0" CreditedAs="" />
+    <Credit CreditType="Writing" CreditSubtype="Writer" FirstName="Wanda" MiddleName="" LastName="Writer" BirthYear="0" CreditedAs="" />
+    <Divider Caption="2 The Return" Type="Episode" />
+    <Credit CreditType="Direction" CreditSubtype="Director" FirstName="Wanda" MiddleName="" LastName="Writer" BirthYear="0" CreditedAs="" />
+  </Credits>
+</CrewInformation>
