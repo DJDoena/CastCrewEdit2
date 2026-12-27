@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests;
 
@@ -134,7 +134,8 @@ public class BrowserFallbackAndLogTests
 
             WebSiteReader.WebResponses[_url] = new MockWebResponse(responseFile);
 
-            return WebSiteReader.GetWebSite(_url);
+            var result = WebSiteReader.GetWebSite(_url);
+            return result;
         }
         finally
         {
@@ -149,6 +150,7 @@ public class BrowserFallbackAndLogTests
             url = url.Replace(c, '_');
         }
 
-        return Path.Combine(Path.GetTempPath(), $"{url}.cce2");
+        var result = Path.Combine(Path.GetTempPath(), $"{url}.cce2");
+        return result;
     }
 }

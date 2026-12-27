@@ -6,7 +6,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Output.Implementations
     {
         public OutputViewModel(ILog log)
         {
-            Source = GetSource(log);
+            this.Source = this.GetSource(log);
         }
 
         public string Source { get; private set; }

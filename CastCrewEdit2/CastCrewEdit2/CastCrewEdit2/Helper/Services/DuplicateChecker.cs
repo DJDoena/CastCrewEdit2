@@ -1,6 +1,5 @@
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.DVDProfiler.DVDProfilerXML;
-using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,11 +12,18 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 /// </summary>
 internal sealed class DuplicateChecker
 {
-    internal static DuplicateChecker Cast { get; } = new DuplicateChecker(true);
+    internal static DuplicateChecker Cast { get; }
 
-    internal static DuplicateChecker Crew { get; } = new DuplicateChecker(false);
+    internal static DuplicateChecker Crew { get; }
 
     private readonly bool _isCast;
+
+    static DuplicateChecker()
+    {
+        Cast = new DuplicateChecker(true);
+
+        Crew = new DuplicateChecker(false);
+    }
 
     private DuplicateChecker(bool isCast)
     {
@@ -44,7 +50,7 @@ internal sealed class DuplicateChecker
     /// Snapshot of the identifying fields of a row model as shown in the grid (missing names become <c>""</c>).
     /// </summary>
     internal static PersonInfo CreateLookupPerson(PersonInfo person, string type)
-        => new PersonInfo()
+        => new()
         {
             LastName = person.LastName ?? string.Empty,
             MiddleName = person.MiddleName ?? string.Empty,
@@ -54,97 +60,191 @@ internal sealed class DuplicateChecker
             Type = type,
         };
 
-    internal void Check(Log log, PersonInfo person, bool useFakeBirthYears, bool disableDuplicatesMessageBox, IPerson clipboardPerson, Action<MessageEntry> addMessage)
+    internal void Check(Log log
+        , PersonInfo person
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , IPerson clipboardPerson
+        , Action<MessageEntry> addMessage)
     {
         var rowPerson = CreateLookupPerson(person, this.Type);
 
         var piwby = new PersonInfoWithoutBirthYear(rowPerson);
 
-        var confirmedPossibleDuplicates = this.ConfirmedPossibleDuplicates;
-
-        if (!confirmedPossibleDuplicates.ContainsKey(piwby))
+        if (this.ConfirmedPossibleDuplicates.ContainsKey(piwby))
         {
-            var personCache = this.PersonCache;
+            return;
+        }
 
-            var list = this.PossibleDuplicatesCache[piwby];
+        var personCache = this.PersonCache;
 
-            var newFakeBirthYears = new List<PersonInfo>(list.Count);
+        var list = this.PossibleDuplicatesCache[piwby];
 
-            if (list.Count > 1)
-            {
-                var birthYears = new Dictionary<string, List<PersonInfo>>(list.Count);
+        var newFakeBirthYears = new List<PersonInfo>(list.Count);
 
-                var hasBlankEntries = false;
+        if (list.Count > 1)
+        {
+            this.CheckPossibleDuplicates(log
+                , rowPerson
+                , piwby
+                , list
+                , newFakeBirthYears
+                , useFakeBirthYears
+                , disableDuplicatesMessageBox
+                , clipboardPerson
+                , addMessage);
+        }
+        else if (useFakeBirthYears)
+        {
+            var cachePerson = personCache[list[0].PersonLink];
 
-                foreach (var item in list)
-                {
-                    var cachePerson = personCache[item.PersonLink];
-
-                    if (!string.IsNullOrEmpty(cachePerson.BirthYear))
-                    {
-                        item.BirthYear = cachePerson.BirthYear;
-
-                        ConsolidateBirthYears(birthYears, item, item.BirthYear);
-
-                        if (rowPerson.PersonLink == item.PersonLink)
-                        {
-                            clipboardPerson.BirthYear = int.Parse(item.BirthYear);
-                        }
-                    }
-                    else
-                    {
-                        if (useFakeBirthYears)
-                        {
-                            var fakeBirthYear = this.CreateFakeBirthYear(clipboardPerson, newFakeBirthYears, item, cachePerson, rowPerson, addMessage);
-
-                            ConsolidateBirthYears(birthYears, item, fakeBirthYear);
-                        }
-                        else
-                        {
-                            hasBlankEntries = true;
-
-                            ConsolidateBirthYears(birthYears, item, string.Empty);
-
-                            if (!string.IsNullOrEmpty(item.FakeBirthYear) && rowPerson.PersonLink == item.PersonLink)
-                            {
-                                this.ShowBirthYearMessageBox(log, item, addMessage);
-                            }
-                        }
-                    }
-                }
-
-                if (newFakeBirthYears.Count > 1)
-                {
-                    ShowMultipleNamesMessageBox(log, newFakeBirthYears, MessageBoxTexts.NewFakeBirthYears, useFakeBirthYears, addMessage, false);
-                }
-
-                foreach (var kvp in birthYears)
-                {
-                    if (kvp.Value.Count > 1)
-                    {
-                        this.ShowDuplicatesMessageBox(log, piwby, kvp.Value, MessageBoxTexts.PossibleSameYearDuplicates, useFakeBirthYears, addMessage, disableDuplicatesMessageBox);
-                    }
-                }
-
-                if (hasBlankEntries && birthYears.Count > 1)
-                {
-                    this.ShowDuplicatesMessageBox(log, piwby, list, MessageBoxTexts.PossibleDuplicates, useFakeBirthYears, addMessage, false);
-                }
-            }
-            else if (useFakeBirthYears)
-            {
-                var cachePerson = personCache[list[0].PersonLink];
-
-                this.CreateFakeBirthYear(clipboardPerson, newFakeBirthYears, list[0], cachePerson, rowPerson, addMessage);
-            }
-            else if (!string.IsNullOrEmpty(list[0].FakeBirthYear))
-            {
-                this.ShowBirthYearMessageBox(log, list[0], addMessage);
-            }
+            this.CreateFakeBirthYear(clipboardPerson
+                , newFakeBirthYears
+                , list[0]
+                , cachePerson
+                , rowPerson
+                , addMessage);
+        }
+        else if (!string.IsNullOrEmpty(list[0].FakeBirthYear))
+        {
+            this.ShowBirthYearMessageBox(log
+                , list[0]
+                , addMessage);
         }
     }
 
-    private string CreateFakeBirthYear(IPerson clipboardPerson, List<PersonInfo> newFakeBirthYears, PersonInfo item, PersonInfo cachePerson, PersonInfo rowPerson, Action<MessageEntry> addMessage)
+    private void CheckPossibleDuplicates(Log log
+        , PersonInfo rowPerson
+        , PersonInfoWithoutBirthYear piwby
+        , List<PersonInfo> list
+        , List<PersonInfo> newFakeBirthYears
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , IPerson clipboardPerson
+        , Action<MessageEntry> addMessage)
+    {
+        var birthYears = new Dictionary<string, List<PersonInfo>>(list.Count);
+
+        var hasBlankEntries = false;
+
+        foreach (var item in list)
+        {
+            var isBlankEntry = this.AddCandidateBirthYear(log
+                , rowPerson
+                , item
+                , birthYears
+                , newFakeBirthYears
+                , useFakeBirthYears
+                , clipboardPerson
+                , addMessage);
+
+            hasBlankEntries |= isBlankEntry;
+        }
+
+        if (newFakeBirthYears.Count > 1)
+        {
+            ShowMultipleNamesMessageBox(log
+                , newFakeBirthYears
+                , MessageBoxTexts.NewFakeBirthYears
+                , useFakeBirthYears
+                , addMessage
+                , false);
+        }
+
+        foreach (var kvp in birthYears)
+        {
+            if (kvp.Value.Count > 1)
+            {
+                this.ShowDuplicatesMessageBox(log
+                    , piwby
+                    , kvp.Value
+                    , MessageBoxTexts.PossibleSameYearDuplicates
+                    , useFakeBirthYears
+                    , addMessage
+                    , disableDuplicatesMessageBox);
+            }
+        }
+
+        if (hasBlankEntries && birthYears.Count > 1)
+        {
+            this.ShowDuplicatesMessageBox(log
+                , piwby
+                , list
+                , MessageBoxTexts.PossibleDuplicates
+                , useFakeBirthYears
+                , addMessage
+                , false);
+        }
+    }
+
+    /// <summary>
+    /// Adds the (real, fake or blank) birth year of a duplicate candidate to <paramref name="birthYears"/>.
+    /// Returns <c>true</c> if the candidate has no birth year at all.
+    /// </summary>
+    private bool AddCandidateBirthYear(Log log
+        , PersonInfo rowPerson
+        , PersonInfo item
+        , Dictionary<string, List<PersonInfo>> birthYears
+        , List<PersonInfo> newFakeBirthYears
+        , bool useFakeBirthYears
+        , IPerson clipboardPerson
+        , Action<MessageEntry> addMessage)
+    {
+        var cachePerson = this.PersonCache[item.PersonLink];
+
+        var isBlankEntry = false;
+
+        if (!string.IsNullOrEmpty(cachePerson.BirthYear))
+        {
+            item.BirthYear = cachePerson.BirthYear;
+
+            ConsolidateBirthYears(birthYears
+                , item
+                , item.BirthYear);
+
+            if (rowPerson.PersonLink == item.PersonLink)
+            {
+                clipboardPerson.BirthYear = int.Parse(item.BirthYear);
+            }
+        }
+        else if (useFakeBirthYears)
+        {
+            var fakeBirthYear = this.CreateFakeBirthYear(clipboardPerson
+                , newFakeBirthYears
+                , item
+                , cachePerson
+                , rowPerson
+                , addMessage);
+
+            ConsolidateBirthYears(birthYears
+                , item
+                , fakeBirthYear);
+        }
+        else
+        {
+            isBlankEntry = true;
+
+            ConsolidateBirthYears(birthYears
+                , item
+                , string.Empty);
+
+            if (!string.IsNullOrEmpty(item.FakeBirthYear) && rowPerson.PersonLink == item.PersonLink)
+            {
+                this.ShowBirthYearMessageBox(log
+                    , item
+                    , addMessage);
+            }
+        }
+
+        return isBlankEntry;
+    }
+
+    private string CreateFakeBirthYear(IPerson clipboardPerson
+        , List<PersonInfo> newFakeBirthYears
+        , PersonInfo item
+        , PersonInfo cachePerson
+        , PersonInfo rowPerson
+        , Action<MessageEntry> addMessage)
     {
         string fakeBirthYear;
 
@@ -154,7 +254,9 @@ internal sealed class DuplicateChecker
         }
         else if (string.IsNullOrEmpty(cachePerson.FakeBirthYear))
         {
-            fakeBirthYear = PersonInfoHelper.CreateFakeBirthYearAsString(cachePerson, _isCast, addMessage);
+            fakeBirthYear = PersonInfoHelper.CreateFakeBirthYearAsString(cachePerson
+                , _isCast
+                , addMessage);
 
             item.FakeBirthYear = fakeBirthYear;
 
@@ -178,9 +280,20 @@ internal sealed class DuplicateChecker
         return fakeBirthYear;
     }
 
-    private void ShowDuplicatesMessageBox(Log log, PersonInfoWithoutBirthYear piwby, List<PersonInfo> list, string messageId, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
+    private void ShowDuplicatesMessageBox(Log log
+        , PersonInfoWithoutBirthYear piwby
+        , List<PersonInfo> list
+        , string messageId
+        , bool useFakeBirthYears
+        , Action<MessageEntry> addMessage
+        , bool ignoreMesssageBox)
     {
-        ShowMultipleNamesMessageBox(log, list, messageId, useFakeBirthYears, addMessage, ignoreMesssageBox);
+        ShowMultipleNamesMessageBox(log
+            , list
+            , messageId
+            , useFakeBirthYears
+            , addMessage
+            , ignoreMesssageBox);
 
         if (!this.ConfirmedPossibleDuplicates.ContainsKey(piwby))
         {
@@ -188,7 +301,12 @@ internal sealed class DuplicateChecker
         }
     }
 
-    private static void ShowMultipleNamesMessageBox(Log log, List<PersonInfo> list, string messageId, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
+    private static void ShowMultipleNamesMessageBox(Log log
+        , List<PersonInfo> list
+        , string messageId
+        , bool useFakeBirthYears
+        , Action<MessageEntry> addMessage
+        , bool ignoreMesssageBox)
     {
         var nameList = new StringBuilder();
 
@@ -202,7 +320,9 @@ internal sealed class DuplicateChecker
 
             nameListLog.Append(PersonInfoHelper.CreatePersonLinkHtml(item));
             nameListLog.Append(": ");
-            nameListLog.AppendLine(item.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, true, list));
+            nameListLog.AppendLine(item.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears
+                , true
+                , list));
         }
 
         var messageText = string.Format(messageId, nameList.ToString());
@@ -213,33 +333,57 @@ internal sealed class DuplicateChecker
 
         if (!ignoreMesssageBox)
         {
-            addMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+            addMessage(new MessageEntry(messageText
+                , MessageBoxTexts.WarningHeader
+                , MessageSeverity.Warning));
         }
     }
 
-    private void ShowBirthYearMessageBox(Log log, PersonInfo person, Action<MessageEntry> addMessage)
+    private void ShowBirthYearMessageBox(Log log
+        , PersonInfo person
+        , Action<MessageEntry> addMessage)
     {
         string text;
         string logText;
         if (_isCast)
         {
-            text = string.Format(MessageBoxTexts.BirthYearCastHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkers(true), person.FormatActorNameWithBirthYearWithMarkers(false), person.PersonLink);
+            text = string.Format(MessageBoxTexts.BirthYearCastHasChanged
+                , person.FormatPersonNameWithoutMarkers()
+                , person.FormatActorNameWithBirthYearWithMarkers(true)
+                , person.FormatActorNameWithBirthYearWithMarkers(false)
+                , person.PersonLink);
 
-            logText = string.Format(MessageBoxTexts.BirthYearCastHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null), person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null), PersonInfoHelper.CreatePersonLinkHtml(person));
+            logText = string.Format(MessageBoxTexts.BirthYearCastHasChanged
+                , person.FormatPersonNameWithoutMarkers()
+                , person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null)
+                , person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null)
+                , PersonInfoHelper.CreatePersonLinkHtml(person));
         }
         else
         {
-            text = string.Format(MessageBoxTexts.BirthYearCrewHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkers(true), person.FormatActorNameWithBirthYearWithMarkers(false), person.PersonLink);
+            text = string.Format(MessageBoxTexts.BirthYearCrewHasChanged
+                , person.FormatPersonNameWithoutMarkers()
+                , person.FormatActorNameWithBirthYearWithMarkers(true)
+                , person.FormatActorNameWithBirthYearWithMarkers(false)
+                , person.PersonLink);
 
-            logText = string.Format(MessageBoxTexts.BirthYearCrewHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null), person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null), PersonInfoHelper.CreatePersonLinkHtml(person));
+            logText = string.Format(MessageBoxTexts.BirthYearCrewHasChanged
+                , person.FormatPersonNameWithoutMarkers()
+                , person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null)
+                , person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null)
+                , PersonInfoHelper.CreatePersonLinkHtml(person));
         }
 
         log.AppendParagraph(logText);
 
-        addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+        addMessage(new MessageEntry(text
+            , MessageBoxTexts.WarningHeader
+            , MessageSeverity.Warning));
     }
 
-    private static void ConsolidateBirthYears(Dictionary<string, List<PersonInfo>> birthYears, PersonInfo item, string birthYear)
+    private static void ConsolidateBirthYears(Dictionary<string, List<PersonInfo>> birthYears
+        , PersonInfo item
+        , string birthYear)
     {
         if (birthYears.TryGetValue(birthYear, out var sameYearList))
         {

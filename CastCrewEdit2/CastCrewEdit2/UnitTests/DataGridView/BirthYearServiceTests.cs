@@ -1,9 +1,9 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
@@ -47,13 +47,30 @@ public sealed class BirthYearServiceTests : GridTestBase
         };
 
     private static CastInfo Max(bool isAdditionalRow = false)
-        => Actor("Max", "Mustermann", MaxLink, "Sidekick", birthYear: string.Empty, birthYearWasRetrieved: false, isAdditionalRow: isAdditionalRow);
+        => Actor("Max"
+            , "Mustermann"
+            , MaxLink
+            , "Sidekick"
+            , birthYear: string.Empty
+            , birthYearWasRetrieved: false
+            , isAdditionalRow: isAdditionalRow);
 
     private static CastInfo Erika()
-        => Actor("Erika", "Musterfrau", ErikaLink, "Mother", birthYear: string.Empty, birthYearWasRetrieved: false);
+        => Actor("Erika"
+            , "Musterfrau"
+            , ErikaLink
+            , "Mother"
+            , birthYear: string.Empty
+            , birthYearWasRetrieved: false);
 
     private void GetBirthYears(IReadOnlyList<PersonInfo> rows, bool isCast = true)
-        => BirthYearService.GetBirthYears(rows, _persons, Program.DefaultValues, this.Log, isCast, this.AddMessage, () => _progress++
+        => BirthYearService.GetBirthYears(rows
+            , _persons
+            , Program.DefaultValues
+            , this.Log
+            , isCast
+            , this.AddMessage
+            , () => _progress++
             , (rowIndex, birthYear) => _determined.Add((rowIndex, birthYear, Thread.CurrentThread.ManagedThreadId))
             , (rowIndex, firstRowIndex) => _adapted.Add((rowIndex, firstRowIndex)));
 
@@ -82,7 +99,11 @@ public sealed class BirthYearServiceTests : GridTestBase
         _persons[MaxLink] = Other(MaxLink);
         _persons[ErikaLink] = Other(ErikaLink);
 
-        var rows = new List<PersonInfo>() { CastTitle(), Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950"), Max(), Erika(), Max(isAdditionalRow: true) };
+        var rows = new List<PersonInfo>() { CastTitle(), Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero"
+            , birthYear: "1950"), Max(), Erika(), Max(isAdditionalRow: true) };
 
         this.GetBirthYears(rows);
 
@@ -114,7 +135,13 @@ public sealed class BirthYearServiceTests : GridTestBase
     [TestMethod]
     public void GetBirthYears_DuplicatesOfARowWithoutLink_AreNotAdaptedButCounted()
     {
-        var rows = new List<PersonInfo>() { CastDivider(1, "1", "Pilot", string.Empty), CastDivider(2, "2", "Second", string.Empty) };
+        var rows = new List<PersonInfo>() { CastDivider(1
+            , "1"
+            , "Pilot"
+            , string.Empty), CastDivider(2
+                , "2"
+                , "Second"
+                , string.Empty) };
 
         this.GetBirthYears(rows);
 
@@ -126,8 +153,22 @@ public sealed class BirthYearServiceTests : GridTestBase
     [TestMethod]
     public void GetBirthYear_SkipsMarkerRowsAndKnownBirthYears()
     {
-        Assert.IsNull(BirthYearService.GetBirthYear(_persons, Program.DefaultValues, this.Log, true, this.AddMessage, CastTitle()));
-        Assert.IsNull(BirthYearService.GetBirthYear(_persons, Program.DefaultValues, this.Log, true, this.AddMessage, Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950")));
+        Assert.IsNull(BirthYearService.GetBirthYear(_persons
+            , Program.DefaultValues
+            , this.Log
+            , true
+            , this.AddMessage
+            , CastTitle()));
+        Assert.IsNull(BirthYearService.GetBirthYear(_persons
+            , Program.DefaultValues
+            , this.Log
+            , true
+            , this.AddMessage
+            , Actor("John"
+                , "Doe"
+                , "nm0000101"
+                , "Hero"
+                , birthYear: "1950")));
     }
 
     [TestMethod]
@@ -139,7 +180,16 @@ public sealed class BirthYearServiceTests : GridTestBase
 
         var processed = new List<string>();
 
-        HeadshotService.GetHeadshots(rows, useBrowserWindow, person => { lock (processed) { processed.Add(person.PersonLink); } }, () => _progress++);
+        HeadshotService.GetHeadshots(rows
+            , useBrowserWindow
+            , person =>
+            {
+                lock (processed)
+                {
+                    processed.Add(person.PersonLink);
+                }
+            }
+            , () => _progress++);
 
         CollectionAssert.AreEquivalent(new[] { MovieLink, MaxLink, ErikaLink }, processed);
         Assert.AreEqual(rows.Count, _progress);
@@ -150,6 +200,9 @@ public sealed class BirthYearServiceTests : GridTestBase
     [DataRow(false)]
     public void GetHeadshots_Exception_IsUnwrapped(bool useBrowserWindow)
     {
-        Assert.ThrowsExactly<KeyNotFoundException>(() => HeadshotService.GetHeadshots(new List<PersonInfo>() { Max() }, useBrowserWindow, _ => throw new KeyNotFoundException(), () => _progress++));
+        Assert.ThrowsExactly<KeyNotFoundException>(() => HeadshotService.GetHeadshots(new List<PersonInfo>() { Max() }
+            , useBrowserWindow
+            , _ => throw new KeyNotFoundException()
+            , () => _progress++));
     }
 }

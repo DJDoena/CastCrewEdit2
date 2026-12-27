@@ -30,7 +30,9 @@ internal static class HeadshotFileService
     /// Existing files are only replaced when <paramref name="overwrite"/> is set.
     /// </summary>
     /// <returns><c>false</c> when <paramref name="creditPhotosFolder"/> does not exist; nothing is copied then.</returns>
-    internal static bool CopyToCreditPhotosFolder(string rootPath, string creditPhotosFolder, bool overwrite)
+    internal static bool CopyToCreditPhotosFolder(string rootPath
+        , string creditPhotosFolder
+        , bool overwrite)
     {
         if (!Directory.Exists(creditPhotosFolder))
         {

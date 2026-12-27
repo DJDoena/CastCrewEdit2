@@ -1,15 +1,15 @@
-using System;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Export;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -23,9 +23,9 @@ public abstract class GridTestBase
 
     private const BindingFlags StaticNonPublic = BindingFlags.Static | BindingFlags.NonPublic;
 
-    private readonly List<DataGridView> _grids = new();
+    private readonly List<DataGridView> _grids;
 
-    private readonly List<PersonInfo> _seededBirthYearCacheKeys = new();
+    private readonly List<PersonInfo> _seededBirthYearCacheKeys;
 
     private DefaultValues _originalDefaultValues;
 
@@ -38,6 +38,13 @@ public abstract class GridTestBase
     private Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> _originalPossibleCrewDuplicateCache;
 
     private Dictionary<string, ushort> _originalForcedFakeBirthYears;
+
+    protected GridTestBase()
+    {
+        _grids = new List<DataGridView>();
+
+        _seededBirthYearCacheKeys = new List<PersonInfo>();
+    }
 
     protected List<MessageEntry> Messages { get; private set; }
 
@@ -67,8 +74,8 @@ public abstract class GridTestBase
         _originalForcedFakeBirthYears = BirthYearParser.ForcedFakeBirthYears;
         SetForcedFakeBirthYears(new Dictionary<string, ushort>());
 
-        Messages = new List<MessageEntry>();
-        Log = new Log();
+        this.Messages = new List<MessageEntry>();
+        this.Log = new Log();
     }
 
     [TestCleanup]
@@ -115,9 +122,9 @@ public abstract class GridTestBase
 
     protected void AddMessage(MessageEntry message)
     {
-        lock (Messages)
+        lock (this.Messages)
         {
-            Messages.Add(message);
+            this.Messages.Add(message);
         }
     }
 
@@ -139,11 +146,16 @@ public abstract class GridTestBase
         return grid;
     }
 
-    protected System.Windows.Forms.DataGridView CreateFilledCastGrid(List<CastInfo> castList, bool isFirstDivider = false, bool isLastDivider = false)
+    protected System.Windows.Forms.DataGridView CreateFilledCastGrid(List<CastInfo> castList
+        , bool isFirstDivider = false
+        , bool isLastDivider = false)
     {
         var grid = this.CreateCastGrid();
 
-        CastGridAdapter.FillRows(grid, castList, isFirstDivider, isLastDivider);
+        CastGridAdapter.FillRows(grid
+            , castList
+            , isFirstDivider
+            , isLastDivider);
 
         return grid;
     }
@@ -174,12 +186,18 @@ public abstract class GridTestBase
     /// so that <c>embedded: false</c> exports can run the duplicate check without message boxes.
     /// </summary>
     protected static void SeedUniqueCastPersons(IEnumerable<CastInfo> castList)
-        => SeedUniquePersons(castList, Program.CastCache, Program.PossibleCastDuplicateCache);
+        => SeedUniquePersons(castList
+            , Program.CastCache
+            , Program.PossibleCastDuplicateCache);
 
     protected static void SeedUniqueCrewPersons(IEnumerable<CrewInfo> crewList)
-        => SeedUniquePersons(crewList, Program.CrewCache, Program.PossibleCrewDuplicateCache);
+        => SeedUniquePersons(crewList
+            , Program.CrewCache
+            , Program.PossibleCrewDuplicateCache);
 
-    private static void SeedUniquePersons(IEnumerable<PersonInfo> persons, Dictionary<string, PersonInfo> cache, Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> possibleDuplicates)
+    private static void SeedUniquePersons(IEnumerable<PersonInfo> persons
+        , Dictionary<string, PersonInfo> cache
+        , Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> possibleDuplicates)
     {
         foreach (var person in persons)
         {
@@ -188,7 +206,9 @@ public abstract class GridTestBase
                 continue;
             }
 
-            SeedSameNamePersons(cache, possibleDuplicates, new PersonInfo(person));
+            SeedSameNamePersons(cache
+                , possibleDuplicates
+                , new PersonInfo(person));
         }
     }
 
@@ -196,7 +216,9 @@ public abstract class GridTestBase
     /// Registers persons sharing the same name as possible duplicates of each other.
     /// The cache entry and the duplicate list entry are separate instances, like after loading the cache from disk.
     /// </summary>
-    protected static void SeedSameNamePersons(Dictionary<string, PersonInfo> cache, Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> possibleDuplicates, params PersonInfo[] sameNamePersons)
+    protected static void SeedSameNamePersons(Dictionary<string, PersonInfo> cache
+        , Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> possibleDuplicates
+        , params PersonInfo[] sameNamePersons)
     {
         var key = new PersonInfoWithoutBirthYear(sameNamePersons[0]);
 
@@ -239,11 +261,31 @@ public abstract class GridTestBase
     /// <summary>
     /// Exports the grid like <see cref="CastGridAdapter.CopyToClipboard"/> does (row models in grid order → builder), without the clipboard.
     /// </summary>
-    protected CastInformation ExportCast(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false, bool disableDuplicatesMessageBox = false)
-        => CastCrewExportBuilder.BuildCast(CastGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, disableDuplicatesMessageBox, this.AddMessage, embedded);
+    protected CastInformation ExportCast(System.Windows.Forms.DataGridView grid
+        , string fallbackTitle = CastCrewTestData.FallbackTitle
+        , bool embedded = true
+        , bool useFakeBirthYears = false
+        , bool disableDuplicatesMessageBox = false)
+        => CastCrewExportBuilder.BuildCast(CastGridAdapter.GetRows(grid)
+            , fallbackTitle
+            , this.Log
+            , useFakeBirthYears
+            , disableDuplicatesMessageBox
+            , this.AddMessage
+            , embedded);
 
-    protected CrewInformation ExportCrew(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false, bool disableDuplicatesMessageBox = false)
-        => CastCrewExportBuilder.BuildCrew(CrewGridAdapter.GetRows(grid), fallbackTitle, Log, useFakeBirthYears, disableDuplicatesMessageBox, this.AddMessage, embedded);
+    protected CrewInformation ExportCrew(System.Windows.Forms.DataGridView grid
+        , string fallbackTitle = CastCrewTestData.FallbackTitle
+        , bool embedded = true
+        , bool useFakeBirthYears = false
+        , bool disableDuplicatesMessageBox = false)
+        => CastCrewExportBuilder.BuildCrew(CrewGridAdapter.GetRows(grid)
+            , fallbackTitle
+            , this.Log
+            , useFakeBirthYears
+            , disableDuplicatesMessageBox
+            , this.AddMessage
+            , embedded);
 
     private protected static DataGridViewDisableButtonCell ButtonCell(DataGridViewRow row, string columnName)
         => (DataGridViewDisableButtonCell)row.Cells[columnName];

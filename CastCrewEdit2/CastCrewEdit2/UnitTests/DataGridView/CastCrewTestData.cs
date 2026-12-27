@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using System.Collections.Generic;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -36,7 +36,10 @@ internal static class CastCrewTestData
             PersonLink = link,
         };
 
-    internal static CastInfo CastDivider(int episodeId, string episodeNumber, string episodeTitle, string link)
+    internal static CastInfo CastDivider(int episodeId
+        , string episodeNumber
+        , string episodeTitle
+        , string link)
         => new(episodeId)
         {
             FirstName = FirstNames.Divider,
@@ -85,11 +88,38 @@ internal static class CastCrewTestData
         =>
         [
             CastTitle(),
-            Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950", originalCredit: "John Doe ... Hero"),
-            Actor("Jane", "Roe", "nm0000102", "Villain", birthYear: "1960", middleName: "Q.", voice: "True", creditedAs: "Janie Roe"),
-            Actor("Max", "Mustermann", "nm0000103", "Sidekick", birthYear: "", birthYearWasRetrieved: false, uncredited: "True"),
-            Actor("Erika", "Musterfrau", "nm0000104", "Mother", birthYear: "1970"),
-            Actor("John", "Doe", "nm0000101", "Hero (older)", birthYear: "1950", isAdditionalRow: true),
+            Actor("John"
+                , "Doe"
+                , "nm0000101"
+                , "Hero"
+                , birthYear: "1950"
+                , originalCredit: "John Doe ... Hero"),
+            Actor("Jane"
+                , "Roe"
+                , "nm0000102"
+                , "Villain"
+                , birthYear: "1960"
+                , middleName: "Q."
+                , voice: "True"
+                , creditedAs: "Janie Roe"),
+            Actor("Max"
+                , "Mustermann"
+                , "nm0000103"
+                , "Sidekick"
+                , birthYear: ""
+                , birthYearWasRetrieved: false
+                , uncredited: "True"),
+            Actor("Erika"
+                , "Musterfrau"
+                , "nm0000104"
+                , "Mother"
+                , birthYear: "1970"),
+            Actor("John"
+                , "Doe"
+                , "nm0000101"
+                , "Hero (older)"
+                , birthYear: "1950"
+                , isAdditionalRow: true),
         ];
 
     /// <summary>
@@ -99,12 +129,35 @@ internal static class CastCrewTestData
         =>
         [
             CastTitle("Test Show", "tt0000002"),
-            CastDivider(1, "1", "Pilot", "tt0000011"),
-            Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950"),
-            Actor("Jane", "Roe", "nm0000102", "Villain", birthYear: "1960"),
-            CastDivider(2, "2", "The Return", "tt0000012"),
-            Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950"),
-            Actor("Max", "Mustermann", "nm0000103", "Sidekick", birthYear: "", birthYearWasRetrieved: false),
+            CastDivider(1
+                , "1"
+                , "Pilot"
+                , "tt0000011"),
+            Actor("John"
+                , "Doe"
+                , "nm0000101"
+                , "Hero"
+                , birthYear: "1950"),
+            Actor("Jane"
+                , "Roe"
+                , "nm0000102"
+                , "Villain"
+                , birthYear: "1960"),
+            CastDivider(2
+                , "2"
+                , "The Return"
+                , "tt0000012"),
+            Actor("John"
+                , "Doe"
+                , "nm0000101"
+                , "Hero"
+                , birthYear: "1950"),
+            Actor("Max"
+                , "Mustermann"
+                , "nm0000103"
+                , "Sidekick"
+                , birthYear: ""
+                , birthYearWasRetrieved: false),
         ];
 
     #endregion
@@ -125,7 +178,9 @@ internal static class CastCrewTestData
             PersonLink = link,
         };
 
-    internal static CrewInfo CrewDivider(string episodeNumber, string episodeTitle, string link)
+    internal static CrewInfo CrewDivider(string episodeNumber
+        , string episodeTitle
+        , string link)
         => new()
         {
             FirstName = FirstNames.Divider,
@@ -190,17 +245,63 @@ internal static class CastCrewTestData
         =>
         [
             CrewTitle(),
-            Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director", birthYear: "1899", originalCredit: "Alfred Director ... director"),
-            Crew("Wanda", "Writer", "nm0000202", CreditTypes.Writing, "Screenwriter", creditedAs: "W. Writer"),
-            Crew("Peter", "Producer", "nm0000203", CreditTypes.Production, CreditSubtypes.Custom, customRole: "Line Producer"),
-            Crew("Carl", "Camera", "nm0000204", CreditTypes.Cinematography, "Director of Photography"),
-            Crew("Edith", "Editor", "nm0000205", CreditTypes.FilmEditing, "Film Editor"),
-            Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer),
-            Crew("Sam", "Sound", "nm0000207", CreditTypes.Sound, "Sound Designer"),
-            Crew("Art", "Artist", "nm0000208", CreditTypes.Art, "Costume Designer", middleName: "J."),
-            Crew("Otto", "Other", "nm0000209", CreditTypes.Other, CreditSubtypes.Custom, customRole: "Stunt Coordinator"),
+            Crew("Alfred"
+                , "Director"
+                , "nm0000201"
+                , CreditTypes.Direction
+                , "Director"
+                , birthYear: "1899"
+                , originalCredit: "Alfred Director ... director"),
+            Crew("Wanda"
+                , "Writer"
+                , "nm0000202"
+                , CreditTypes.Writing
+                , "Screenwriter"
+                , creditedAs: "W. Writer"),
+            Crew("Peter"
+                , "Producer"
+                , "nm0000203"
+                , CreditTypes.Production
+                , CreditSubtypes.Custom
+                , customRole: "Line Producer"),
+            Crew("Carl"
+                , "Camera"
+                , "nm0000204"
+                , CreditTypes.Cinematography
+                , "Director of Photography"),
+            Crew("Edith"
+                , "Editor"
+                , "nm0000205"
+                , CreditTypes.FilmEditing
+                , "Film Editor"),
+            Crew("Moe"
+                , "Composer"
+                , "nm0000206"
+                , CreditTypes.Music
+                , CreditSubtypes.MusicComposer),
+            Crew("Sam"
+                , "Sound"
+                , "nm0000207"
+                , CreditTypes.Sound
+                , "Sound Designer"),
+            Crew("Art"
+                , "Artist"
+                , "nm0000208"
+                , CreditTypes.Art
+                , "Costume Designer"
+                , middleName: "J."),
+            Crew("Otto"
+                , "Other"
+                , "nm0000209"
+                , CreditTypes.Other
+                , CreditSubtypes.Custom
+                , customRole: "Stunt Coordinator"),
             GroupStart("Theme Song", CreditTypes.Music),
-            Crew("Sally", "Singer", "nm0000210", CreditTypes.Music, CreditSubtypes.Music_SongWriter),
+            Crew("Sally"
+                , "Singer"
+                , "nm0000210"
+                , CreditTypes.Music
+                , CreditSubtypes.MusicSongWriter),
             GroupEnd(CreditTypes.Music),
         ];
 
@@ -211,11 +312,27 @@ internal static class CastCrewTestData
         =>
         [
             CrewTitle("Test Show", "tt0000002"),
-            CrewDivider("1", "Pilot", "tt0000011"),
-            Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director"),
-            Crew("Wanda", "Writer", "nm0000202", CreditTypes.Writing, "Writer"),
-            CrewDivider("2", "The Return", "tt0000012"),
-            Crew("Wanda", "Writer", "nm0000202", CreditTypes.Direction, "Director"),
+            CrewDivider("1"
+                , "Pilot"
+                , "tt0000011"),
+            Crew("Alfred"
+                , "Director"
+                , "nm0000201"
+                , CreditTypes.Direction
+                , "Director"),
+            Crew("Wanda"
+                , "Writer"
+                , "nm0000202"
+                , CreditTypes.Writing
+                , "Writer"),
+            CrewDivider("2"
+                , "The Return"
+                , "tt0000012"),
+            Crew("Wanda"
+                , "Writer"
+                , "nm0000202"
+                , CreditTypes.Direction
+                , "Director"),
         ];
 
     #endregion

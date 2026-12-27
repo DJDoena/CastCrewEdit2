@@ -1,11 +1,10 @@
-﻿using System;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Editor = DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation;
 using GridView = System.Windows.Forms.DataGridView;
 
@@ -40,110 +39,116 @@ public sealed class CrewRoleEditorFormTests
     [TestMethod]
     public void Load_ShowsCreditTypesInDataOrder_AndSubtypesOfFirstRow()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        CollectionAssert.AreEqual(new[] { "Charlie", "Alpha", "Bravo" }, TypeNames());
-        Assert.AreEqual("c1=Director,c2=Custom", ShownSubtypes());
-        Assert.AreEqual("Director,Custom", RoleItems());
+        CollectionAssert.AreEqual(new[] { "Charlie", "Alpha", "Bravo" }, this.TypeNames());
+        Assert.AreEqual("c1=Director,c2=Custom", this.ShownSubtypes());
+        Assert.AreEqual("Director,Custom", this.RoleItems());
     }
 
     [TestMethod]
     public void SelectRow_ShowsItsSubtypes_AndTheRolesOfItsCategory()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        Select(2);
+        this.Select(2);
 
-        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom", ShownSubtypes());
-        Assert.AreEqual("Producer,Executive Producer,Custom", RoleItems());
+        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom", this.ShownSubtypes());
+        Assert.AreEqual("Producer,Executive Producer,Custom", this.RoleItems());
     }
 
     [TestMethod]
     public void EditSubtype_ThenSelectOtherRow_WritesBackToModel()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        PickCombo(_subs, 1, 1, Director);
+        PickCombo(_subs
+            , 1
+            , 1
+            , Director);
         _subs.EndEdit();
-        Select(1);
+        this.Select(1);
 
-        Assert.AreEqual("c1=Director,c2=Director", ModelSubtypes("Charlie"));
-        Select(0);
-        Assert.AreEqual("c1=Director,c2=Director", ShownSubtypes());
+        Assert.AreEqual("c1=Director,c2=Director", this.ModelSubtypes("Charlie"));
+        this.Select(0);
+        Assert.AreEqual("c1=Director,c2=Director", this.ShownSubtypes());
     }
 
     [TestMethod]
     public void AddAndDeleteSubtype_ThenReselect_KeepsChanges()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
         TypeInNewRow(_subs, "c3");
         _subs.CurrentCell = _subs.Rows[0].Cells[0];
         DeleteRow(_subs, 0);
-        Select(1);
-        Select(0);
+        this.Select(1);
+        this.Select(0);
 
-        Assert.AreEqual("c2=Custom,c3=Custom", ShownSubtypes());
-        Assert.AreEqual("c2=Custom,c3=Custom", ModelSubtypes("Charlie"));
+        Assert.AreEqual("c2=Custom,c3=Custom", this.ShownSubtypes());
+        Assert.AreEqual("c2=Custom,c3=Custom", this.ModelSubtypes("Charlie"));
     }
 
     [TestMethod]
     public void DeleteMiddleRow_RemovesItsModel_AndOtherRowsKeepTheirSubtypes()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        Select(1);
+        this.Select(1);
         DeleteRow(_types, 1);
 
-        CollectionAssert.AreEqual(new[] { "Charlie", "Bravo" }, TypeNames());
+        CollectionAssert.AreEqual(new[] { "Charlie", "Bravo" }, this.TypeNames());
         CollectionAssert.AreEqual(new[] { "Charlie", "Bravo" }, _form.CreditTypeModels.Select(c => c.IMDbCreditType).ToArray());
-        Select(1);
-        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom", ShownSubtypes());
-        Select(0);
-        Assert.AreEqual("c1=Director,c2=Custom", ShownSubtypes());
+        this.Select(1);
+        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom", this.ShownSubtypes());
+        this.Select(0);
+        Assert.AreEqual("c1=Director,c2=Custom", this.ShownSubtypes());
     }
 
     [TestMethod]
     public void DeleteLastRow_RemovesItsModel()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        Select(2);
+        this.Select(2);
         DeleteRow(_types, 2);
 
         CollectionAssert.AreEqual(new[] { "Charlie", "Alpha" }, _form.CreditTypeModels.Select(c => c.IMDbCreditType).ToArray());
-        Select(1);
-        Assert.AreEqual("a1=Custom", ShownSubtypes());
+        this.Select(1);
+        Assert.AreEqual("a1=Custom", this.ShownSubtypes());
     }
 
     [TestMethod]
     public void ChangeCategory_ThenLeaveRow_UpdatesModel_AndResetsRolesToCustom()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        PickCombo(_types, 0, 1, CreditTypes.Production);
-        Select(1);
+        PickCombo(_types
+            , 0
+            , 1
+            , CreditTypes.Production);
+        this.Select(1);
 
-        var charlie = Model("Charlie");
+        var charlie = this.Model("Charlie");
         Assert.AreEqual(CreditTypes.Production, charlie.DVDProfilerCreditType);
-        Assert.AreEqual("c1=Custom,c2=Custom", ModelSubtypes("Charlie"));
-        Assert.AreEqual(CreditTypes.Writing, Model("Alpha").DVDProfilerCreditType);
-        Select(0);
-        Assert.AreEqual("Producer,Executive Producer,Custom", RoleItems());
+        Assert.AreEqual("c1=Custom,c2=Custom", this.ModelSubtypes("Charlie"));
+        Assert.AreEqual(CreditTypes.Writing, this.Model("Alpha").DVDProfilerCreditType);
+        this.Select(0);
+        Assert.AreEqual("Producer,Executive Producer,Custom", this.RoleItems());
     }
 
     [TestMethod]
     public void AddCreditType_WithKeyboard_AddsModelEntry()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        Select(2);
-        PressKey("ProcessDownKey", Keys.Down);
-        TypeText("Delta");
-        PressKey("ProcessUpKey", Keys.Up);
+        this.Select(2);
+        this.PressKey("ProcessDownKey", Keys.Down);
+        this.TypeText("Delta");
+        this.PressKey("ProcessUpKey", Keys.Up);
 
-        CollectionAssert.AreEqual(new[] { "Charlie", "Alpha", "Bravo", "Delta" }, TypeNames());
-        var delta = Model("Delta");
+        CollectionAssert.AreEqual(new[] { "Charlie", "Alpha", "Bravo", "Delta" }, this.TypeNames());
+        var delta = this.Model("Delta");
         Assert.AreEqual(CreditTypes.Direction, delta.DVDProfilerCreditType);
         Assert.AreEqual(0, delta.CreditSubtypeList.Length);
     }
@@ -151,17 +156,17 @@ public sealed class CrewRoleEditorFormTests
     [TestMethod]
     public void AddCreditTypeWithSubtype_IsSaved()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        Select(2);
-        PressKey("ProcessDownKey", Keys.Down);
-        TypeText("Delta");
+        this.Select(2);
+        this.PressKey("ProcessDownKey", Keys.Down);
+        this.TypeText("Delta");
         TypeInNewRow(_subs, "d1");
-        Select(0);
+        this.Select(0);
 
         var saved = _form.GetCreditTypesToSave();
         CollectionAssert.AreEqual(new[] { "Charlie", "Alpha", "Bravo", "Delta" }, saved.Select(c => c.IMDbCreditType).ToArray());
-        Assert.AreEqual("d1=Custom", ModelSubtypes("Delta"));
+        Assert.AreEqual("d1=Custom", this.ModelSubtypes("Delta"));
     }
 
     [TestMethod]
@@ -169,7 +174,7 @@ public sealed class CrewRoleEditorFormTests
     {
         var data = DefaultData();
         data.Add(NewType("Empty", CreditTypes.Music));
-        Open(data);
+        this.Open(data);
 
         CollectionAssert.AreEqual(new[] { "Charlie", "Alpha", "Bravo" }, _form.GetCreditTypesToSave().Select(c => c.IMDbCreditType).ToArray());
     }
@@ -177,53 +182,53 @@ public sealed class CrewRoleEditorFormTests
     [TestMethod]
     public void EmptyData_SelectNewRow_DoesNotThrow_AndTypingAddsModelEntry()
     {
-        Open(new List<CreditType>());
+        this.Open(new List<CreditType>());
 
         _types.CurrentCell = _types.Rows[_types.NewRowIndex].Cells[0];
-        TypeText("Delta");
+        this.TypeText("Delta");
         _types.EndEdit();
 
         CollectionAssert.AreEqual(new[] { "Delta" }, _form.CreditTypeModels.Select(c => c.IMDbCreditType).ToArray());
         TypeInNewRow(_subs, "d1");
         _types.CurrentCell = _types.Rows[_types.NewRowIndex].Cells[0];
-        Assert.AreEqual("d1=Custom", ModelSubtypes("Delta"));
+        Assert.AreEqual("d1=Custom", this.ModelSubtypes("Delta"));
     }
 
     [TestMethod]
     public void Sort_ThenSelectRow_ShowsItsOwnSubtypes()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
         _types.Sort(_types.Columns[0], ListSortDirection.Ascending);
-        Select(0);
+        this.Select(0);
 
-        CollectionAssert.AreEqual(new[] { "Alpha", "Bravo", "Charlie" }, TypeNames());
-        Assert.AreEqual("a1=Custom", ShownSubtypes());
-        Assert.AreEqual("Original Material By,Screenwriter,Writer,Original Characters By,Created By,Story By,Developed By,Custom", RoleItems());
+        CollectionAssert.AreEqual(new[] { "Alpha", "Bravo", "Charlie" }, this.TypeNames());
+        Assert.AreEqual("a1=Custom", this.ShownSubtypes());
+        Assert.AreEqual("Original Material By,Screenwriter,Writer,Original Characters By,Created By,Story By,Developed By,Custom", this.RoleItems());
     }
 
     [TestMethod]
     public void Sort_ThenEditSubtypes_WritesToTheShownCreditType()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
         _types.Sort(_types.Columns[0], ListSortDirection.Ascending);
-        Select(1);
+        this.Select(1);
         TypeInNewRow(_subs, "b4");
-        Select(2);
+        this.Select(2);
 
-        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom,b4=Custom", ModelSubtypes("Bravo"));
-        Assert.AreEqual("a1=Custom", ModelSubtypes("Alpha"));
-        Assert.AreEqual("c1=Director,c2=Custom", ShownSubtypes());
+        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom,b4=Custom", this.ModelSubtypes("Bravo"));
+        Assert.AreEqual("a1=Custom", this.ModelSubtypes("Alpha"));
+        Assert.AreEqual("c1=Director,c2=Custom", this.ShownSubtypes());
     }
 
     [TestMethod]
     public void Sort_ThenDeleteRow_RemovesTheRightModel()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
         _types.Sort(_types.Columns[0], ListSortDirection.Ascending);
-        Select(0);
+        this.Select(0);
         DeleteRow(_types, 0);
 
         CollectionAssert.AreEqual(new[] { "Charlie", "Bravo" }, _form.CreditTypeModels.Select(c => c.IMDbCreditType).ToArray());
@@ -232,36 +237,42 @@ public sealed class CrewRoleEditorFormTests
     [TestMethod]
     public void EnterNewRowAndLeave_WithoutTyping_AddsNoModelEntry()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        Select(2);
-        PressKey("ProcessDownKey", Keys.Down);
-        PressKey("ProcessUpKey", Keys.Up);
+        this.Select(2);
+        this.PressKey("ProcessDownKey", Keys.Down);
+        this.PressKey("ProcessUpKey", Keys.Up);
 
         Assert.AreEqual(3, _form.CreditTypeModels.Count);
-        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom", ShownSubtypes());
+        Assert.AreEqual("b1=Producer,b2=Custom,b3=Custom", this.ShownSubtypes());
     }
 
     [TestMethod]
     public void PickCategory_UpdatesRoleListImmediately()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        PickCombo(_types, 0, 1, CreditTypes.Production);
+        PickCombo(_types
+            , 0
+            , 1
+            , CreditTypes.Production);
 
-        Assert.AreEqual("Producer,Executive Producer,Custom", RoleItems());
-        Assert.AreEqual(CreditTypes.Production, Model("Charlie").DVDProfilerCreditType);
+        Assert.AreEqual("Producer,Executive Producer,Custom", this.RoleItems());
+        Assert.AreEqual(CreditTypes.Production, this.Model("Charlie").DVDProfilerCreditType);
     }
 
     [TestMethod]
     public void PendingSubtypeEdit_IsKept_WhenSelectionChanges()
     {
-        Open(DefaultData());
+        this.Open(DefaultData());
 
-        PickCombo(_subs, 1, 1, Director);
-        Select(1);
+        PickCombo(_subs
+            , 1
+            , 1
+            , Director);
+        this.Select(1);
 
-        Assert.AreEqual("c1=Director,c2=Director", ModelSubtypes("Charlie"));
+        Assert.AreEqual("c1=Director,c2=Director", this.ModelSubtypes("Charlie"));
     }
 
     private void Open(List<CreditType> creditTypes)
@@ -287,12 +298,23 @@ public sealed class CrewRoleEditorFormTests
     private static List<CreditType> DefaultData()
         =>
         [
-            NewType("Charlie", CreditTypes.Direction, ("c1", Director), ("c2", CreditSubtypes.Custom)),
-            NewType("Alpha", CreditTypes.Writing, ("a1", CreditSubtypes.Custom)),
-            NewType("Bravo", CreditTypes.Production, ("b1", Producer), ("b2", CreditSubtypes.Custom), ("b3", CreditSubtypes.Custom)),
+            NewType("Charlie"
+                , CreditTypes.Direction
+                , ("c1", Director)
+                , ("c2", CreditSubtypes.Custom)),
+            NewType("Alpha"
+                , CreditTypes.Writing
+                , ("a1", CreditSubtypes.Custom)),
+            NewType("Bravo"
+                , CreditTypes.Production
+                , ("b1", Producer)
+                , ("b2", CreditSubtypes.Custom)
+                , ("b3", CreditSubtypes.Custom)),
         ];
 
-    private static CreditType NewType(string imdb, string dvd, params (string Name, string Role)[] subtypes)
+    private static CreditType NewType(string imdb
+        , string dvd
+        , params (string Name, string Role)[] subtypes)
         => new()
         {
             IMDbCreditType = imdb,
@@ -318,21 +340,24 @@ public sealed class CrewRoleEditorFormTests
         _types.NotifyCurrentCellDirty(true);
     }
 
-    private static void TypeInNewRow(GridView GridView, string text)
+    private static void TypeInNewRow(GridView gridView, string text)
     {
-        GridView.CurrentCell = GridView.Rows[GridView.NewRowIndex].Cells[0];
-        GridView.BeginEdit(true);
-        GridView.EditingControl.Text = text;
-        GridView.NotifyCurrentCellDirty(true);
-        GridView.EndEdit();
+        gridView.CurrentCell = gridView.Rows[gridView.NewRowIndex].Cells[0];
+        gridView.BeginEdit(true);
+        gridView.EditingControl.Text = text;
+        gridView.NotifyCurrentCellDirty(true);
+        gridView.EndEdit();
     }
 
-    private static void PickCombo(GridView GridView, int rowIndex, int columnIndex, string value)
+    private static void PickCombo(GridView gridView
+        , int rowIndex
+        , int columnIndex
+        , string value)
     {
-        GridView.CurrentCell = GridView.Rows[rowIndex].Cells[columnIndex];
-        GridView.BeginEdit(true);
-        ((ComboBox)GridView.EditingControl).SelectedItem = value;
-        Assert.IsTrue(GridView.IsCurrentCellDirty || Equals(GridView.CurrentCell.Value, value));
+        gridView.CurrentCell = gridView.Rows[rowIndex].Cells[columnIndex];
+        gridView.BeginEdit(true);
+        ((ComboBox)gridView.EditingControl).SelectedItem = value;
+        Assert.IsTrue(gridView.IsCurrentCellDirty || Equals(gridView.CurrentCell.Value, value));
     }
 
     private void PressKey(string method, Keys key)
@@ -341,11 +366,11 @@ public sealed class CrewRoleEditorFormTests
         Application.DoEvents();
     }
 
-    private static void DeleteRow(GridView GridView, int rowIndex)
+    private static void DeleteRow(GridView gridView, int rowIndex)
     {
-        GridView.ClearSelection();
-        GridView.Rows[rowIndex].Selected = true;
-        typeof(GridView).GetMethod("ProcessDeleteKey", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(GridView, [Keys.Delete]);
+        gridView.ClearSelection();
+        gridView.Rows[rowIndex].Selected = true;
+        typeof(GridView).GetMethod("ProcessDeleteKey", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(gridView, [Keys.Delete]);
         Application.DoEvents();
     }
 
@@ -362,5 +387,5 @@ public sealed class CrewRoleEditorFormTests
         => _form.CreditTypeModels.Single(c => c.IMDbCreditType == imdb);
 
     private string ModelSubtypes(string imdb)
-        => string.Join(",", Model(imdb).CreditSubtypeList.Select(s => $"{s.IMDbCreditSubtype.Value}={s.DVDProfilerCreditSubtype}"));
+        => string.Join(",", this.Model(imdb).CreditSubtypeList.Select(s => $"{s.IMDbCreditSubtype.Value}={s.DVDProfilerCreditSubtype}"));
 }

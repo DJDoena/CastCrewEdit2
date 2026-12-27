@@ -45,15 +45,15 @@ Public Class CastCrewEditManager
     ''' </summary>
     ''' <param name="exe">path to CastCrewEdit2.exe</param>
     Public Sub New(exe As FileInfo)
-        CheckInterfaceAssembly(exe)
+        Me.CheckInterfaceAssembly(exe)
 
-        Dim assembly As Assembly = GetAssembly(exe)
+        Dim assembly As Assembly = Me.GetAssembly(exe)
 
         Dim programType As Type = GetProgramTye(assembly)
 
         InitializeProgram(programType, exe.DirectoryName)
 
-        RegisterEvents(programType)
+        Me.RegisterEvents(programType)
 
         _programMainMethodInfo = programType.GetMethod("Main", BindingFlags.Public Or BindingFlags.Static)
 
@@ -85,8 +85,8 @@ Public Class CastCrewEditManager
         If Not _isDisposed Then
             If _adapterEventHandler IsNot Nothing Then
 
-                RemoveHandler _adapterEventHandler.CastCompleted, AddressOf HandleCastCompleted
-                RemoveHandler _adapterEventHandler.CrewCompleted, AddressOf HandleCrewCompleted
+                RemoveHandler _adapterEventHandler.CastCompleted, AddressOf Me.HandleCastCompleted
+                RemoveHandler _adapterEventHandler.CrewCompleted, AddressOf Me.HandleCrewCompleted
 
                 _adapterEventHandler = Nothing
             End If
@@ -165,8 +165,8 @@ Public Class CastCrewEditManager
     Private Sub RegisterEvents(programType As Type)
         _adapterEventHandler = GetAdapterHandler(programType)
 
-        AddHandler _adapterEventHandler.CastCompleted, AddressOf HandleCastCompleted
-        AddHandler _adapterEventHandler.CrewCompleted, AddressOf HandleCrewCompleted
+        AddHandler _adapterEventHandler.CastCompleted, AddressOf Me.HandleCastCompleted
+        AddHandler _adapterEventHandler.CrewCompleted, AddressOf Me.HandleCrewCompleted
     End Sub
 
     ''' <summary>

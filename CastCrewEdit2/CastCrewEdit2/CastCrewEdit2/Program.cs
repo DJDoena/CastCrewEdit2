@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.DVDProfiler.DVDProfilerHelper;
@@ -231,9 +231,15 @@ public static class Program
 
             CreateSettings();
 
-            CreateCache(_castCacheFile, ref CastCache, ref PossibleCastDuplicateCache, Helper.PersonTypes.Cast);
+            CreateCache(_castCacheFile
+                , ref CastCache
+                , ref PossibleCastDuplicateCache
+                , Helper.PersonTypes.Cast);
 
-            CreateCache(_crewCacheFile, ref CrewCache, ref PossibleCrewDuplicateCache, Helper.PersonTypes.Crew);
+            CreateCache(_crewCacheFile
+                , ref CrewCache
+                , ref PossibleCrewDuplicateCache
+                , Helper.PersonTypes.Crew);
 
             IMDbParser.Initialize(entry => entry.Show(_windowHandle));
 

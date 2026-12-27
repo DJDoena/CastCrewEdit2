@@ -1,9 +1,9 @@
-using System.Linq;
-using System.Windows.Forms;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Linq;
+using System.Windows.Forms;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -45,7 +45,10 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Cast_DividerMiddleAndLastNameEdit_UpdatesModel()
     {
-        var divider = CastDivider(1, "1", "Pilot", "tt0000011");
+        var divider = CastDivider(1
+            , "1"
+            , "Pilot"
+            , "tt0000011");
 
         var grid = this.CreateWiredCastGrid(divider);
 
@@ -59,7 +62,10 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Cast_RoleAndCreditedAsEdit_UpdatesModel()
     {
-        var actor = Actor("John", "Doe", "nm0000101", "Hero");
+        var actor = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero");
 
         var grid = this.CreateWiredCastGrid(actor);
 
@@ -75,7 +81,12 @@ public sealed class CellValueChangedTests : GridTestBase
     [DataRow(false, "False")]
     public void Cast_VoiceAndUncreditedEdit_UpdatesModelAsBooleanString(bool cellValue, string expected)
     {
-        var actor = Actor("John", "Doe", "nm0000101", "Hero", voice: cellValue ? "False" : "True", uncredited: cellValue ? "False" : "True");
+        var actor = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero"
+            , voice: cellValue ? "False" : "True"
+            , uncredited: cellValue ? "False" : "True");
 
         var grid = this.CreateWiredCastGrid(actor);
 
@@ -89,7 +100,12 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Cast_EditsOfOtherColumns_AreNotSynced()
     {
-        var actor = Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950", originalCredit: "orig");
+        var actor = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero"
+            , birthYear: "1950"
+            , originalCredit: "orig");
 
         var grid = this.CreateWiredCastGrid(actor);
 
@@ -112,7 +128,10 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Cast_EditWhileDataFillModeIsSet_IsIgnored()
     {
-        var actor = Actor("John", "Doe", "nm0000101", "Hero");
+        var actor = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero");
 
         var grid = this.CreateWiredCastGrid(actor);
 
@@ -125,9 +144,19 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void DataFillMode_IsPerGrid_OtherGridStillSyncs()
     {
-        var suppressedActor = Actor("John", "Doe", "nm0000101", "Hero");
-        var otherActor = Actor("Jane", "Roe", "nm0000102", "Villain");
-        var crewMember = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer);
+        var suppressedActor = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero");
+        var otherActor = Actor("Jane"
+            , "Roe"
+            , "nm0000102"
+            , "Villain");
+        var crewMember = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Music
+            , CreditSubtypes.MusicComposer);
 
         var suppressedGrid = this.CreateWiredCastGrid(suppressedActor);
         var otherGrid = this.CreateWiredCastGrid(otherActor);
@@ -174,7 +203,11 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Cast_ClearedCell_SyncsAsEmptyString()
     {
-        var actor = Actor("John", "Doe", "nm0000101", "Hero", creditedAs: "Johnny");
+        var actor = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero"
+            , creditedAs: "Johnny");
 
         var grid = this.CreateWiredCastGrid(actor);
 
@@ -188,13 +221,22 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Cast_FillDoesNotRaiseSyncForExistingWiredGrid()
     {
-        var first = Actor("John", "Doe", "nm0000101", "Hero");
+        var first = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero");
 
         var grid = this.CreateWiredCastGrid(first);
 
-        var second = Actor("Jane", "Roe", "nm0000102", "Villain");
+        var second = Actor("Jane"
+            , "Roe"
+            , "nm0000102"
+            , "Villain");
 
-        CastGridAdapter.FillRows(grid, [second], false, false);
+        CastGridAdapter.FillRows(grid
+            , [second]
+            , false
+            , false);
 
         Assert.AreEqual("Hero", first.Role);
         Assert.AreEqual("Villain", second.Role);
@@ -204,7 +246,11 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Crew_CreditTypeEdit_RepopulatesSubtypes_AndSelectsCustom()
     {
-        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Direction, "Director");
+        var member = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Direction
+            , "Director");
 
         var grid = this.CreateWiredCrewGrid(member);
 
@@ -212,7 +258,7 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var subtypeCell = (DataGridViewComboBoxCell)grid.Rows[0].Cells[ColumnNames.CreditSubtype];
 
-        CollectionAssert.AreEqual(new object[] { CreditSubtypes.Music_Composer, CreditSubtypes.Music_SongWriter, "Theme By", CreditSubtypes.Custom }, subtypeCell.Items.Cast<object>().ToArray());
+        CollectionAssert.AreEqual(new object[] { CreditSubtypes.MusicComposer, CreditSubtypes.MusicSongWriter, "Theme By", CreditSubtypes.Custom }, subtypeCell.Items.Cast<object>().ToArray());
         Assert.AreEqual(CreditSubtypes.Custom, subtypeCell.Value);
     }
 
@@ -222,19 +268,25 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Crew_Edits_AreSyncedToModel()
     {
-        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Direction, "Director", customRole: "", creditedAs: "");
+        var member = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Direction
+            , "Director"
+            , customRole: ""
+            , creditedAs: "");
 
         var grid = this.CreateWiredCrewGrid(member);
 
         var cells = grid.Rows[0].Cells;
 
         cells[ColumnNames.CreditType].Value = CreditTypes.Music;
-        cells[ColumnNames.CreditSubtype].Value = CreditSubtypes.Music_Composer;
+        cells[ColumnNames.CreditSubtype].Value = CreditSubtypes.MusicComposer;
         cells[ColumnNames.CustomRole].Value = "Orchestrator";
         cells[ColumnNames.CreditedAs].Value = "M. Composer";
 
         Assert.AreEqual(CreditTypes.Music, member.CreditType);
-        Assert.AreEqual(CreditSubtypes.Music_Composer, member.CreditSubtype);
+        Assert.AreEqual(CreditSubtypes.MusicComposer, member.CreditSubtype);
         Assert.AreEqual("Orchestrator", member.CustomRole);
         Assert.AreEqual("M. Composer", member.CreditedAs);
     }
@@ -242,7 +294,11 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Crew_CreditTypeEdit_SyncsCustomSubtypeToModel()
     {
-        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Direction, "Director");
+        var member = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Direction
+            , "Director");
 
         var grid = this.CreateWiredCrewGrid(member);
 
@@ -256,10 +312,14 @@ public sealed class CellValueChangedTests : GridTestBase
     public void Crew_MarkerRowCaptionEdits_AreSyncedToModel()
     {
         var title = CrewTitle();
-        var divider = CrewDivider("1", "Pilot", "tt0000011");
+        var divider = CrewDivider("1"
+            , "Pilot"
+            , "tt0000011");
         var groupStart = GroupStart("Theme Song", CreditTypes.Music);
 
-        var grid = this.CreateWiredCrewGrid(title, divider, groupStart);
+        var grid = this.CreateWiredCrewGrid(title
+            , divider
+            , groupStart);
 
         grid.Rows[0].Cells[ColumnNames.LastName].Value = "Renamed Movie";
         grid.Rows[1].Cells[ColumnNames.MiddleName].Value = "1a";
@@ -275,7 +335,13 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Crew_EditsOfOtherColumns_AreNotSynced()
     {
-        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer, birthYear: "1950", originalCredit: "orig");
+        var member = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Music
+            , CreditSubtypes.MusicComposer
+            , birthYear: "1950"
+            , originalCredit: "orig");
 
         var grid = this.CreateWiredCrewGrid(member);
 
@@ -295,7 +361,13 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Crew_ClearedCell_SyncsAsEmptyString()
     {
-        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer, customRole: "Orchestrator", creditedAs: "M. Composer");
+        var member = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Music
+            , CreditSubtypes.MusicComposer
+            , customRole: "Orchestrator"
+            , creditedAs: "M. Composer");
 
         var grid = this.CreateWiredCrewGrid(member);
 
@@ -309,15 +381,23 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Crew_FillDoesNotRaiseSyncForExistingWiredGrid()
     {
-        var first = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer);
+        var first = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Music
+            , CreditSubtypes.MusicComposer);
 
         var grid = this.CreateWiredCrewGrid(first);
 
-        var second = Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director");
+        var second = Crew("Alfred"
+            , "Director"
+            , "nm0000201"
+            , CreditTypes.Direction
+            , "Director");
 
         CrewGridAdapter.FillRows(grid, [second]);
 
-        Assert.AreEqual(CreditSubtypes.Music_Composer, first.CreditSubtype);
+        Assert.AreEqual(CreditSubtypes.MusicComposer, first.CreditSubtype);
         Assert.AreEqual("Director", second.CreditSubtype);
         Assert.AreEqual(2, grid.Rows.Count);
     }
@@ -325,7 +405,11 @@ public sealed class CellValueChangedTests : GridTestBase
     [TestMethod]
     public void Crew_CreditTypeEditWhileDataFillModeIsSet_DoesNotTouchSubtype()
     {
-        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Direction, "Director");
+        var member = Crew("Moe"
+            , "Composer"
+            , "nm0000206"
+            , CreditTypes.Direction
+            , "Director");
 
         var grid = this.CreateWiredCrewGrid(member);
 

@@ -1,10 +1,10 @@
-using System.Linq;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Linq;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -65,7 +65,10 @@ public sealed class ExportCharacterizationTests : GridTestBase
         var title = CastTitle();
         title.LastName = null;
 
-        var grid = this.CreateFilledCastGrid([title, Actor("John", "Doe", "nm0000101", "Hero")]);
+        var grid = this.CreateFilledCastGrid([title, Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero")]);
 
         var ci = this.ExportCast(grid);
 
@@ -87,7 +90,9 @@ public sealed class ExportCharacterizationTests : GridTestBase
     [TestMethod]
     public void Cast_TvWithEpisodeDividers()
     {
-        var grid = this.CreateFilledCastGrid(TvCast(), isFirstDivider: true, isLastDivider: true);
+        var grid = this.CreateFilledCastGrid(TvCast()
+            , isFirstDivider: true
+            , isLastDivider: true);
 
         var ci = this.ExportCast(grid);
 
@@ -109,7 +114,16 @@ public sealed class ExportCharacterizationTests : GridTestBase
     [TestMethod]
     public void Cast_DividerCaption_IsTrimmed()
     {
-        var grid = this.CreateFilledCastGrid([CastDivider(1, "  3 ", "  Spaced Out  ", "tt0000013"), CastDivider(2, null, "No Number", "tt0000014"), CastDivider(3, "4", null, "tt0000015")]);
+        var grid = this.CreateFilledCastGrid([CastDivider(1
+            , "  3 "
+            , "  Spaced Out  "
+            , "tt0000013"), CastDivider(2
+                , null
+                , "No Number"
+                , "tt0000014"), CastDivider(3
+                    , "4"
+                    , null
+                    , "tt0000015")]);
 
         var ci = this.ExportCast(grid);
 
@@ -123,7 +137,11 @@ public sealed class ExportCharacterizationTests : GridTestBase
     [DataRow(null, 0)]
     public void Cast_BirthYearVariants(string birthYear, int expected)
     {
-        var grid = this.CreateFilledCastGrid([Actor("John", "Doe", "nm0000101", "Hero", birthYear: birthYear)]);
+        var grid = this.CreateFilledCastGrid([Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero"
+            , birthYear: birthYear)]);
 
         var ci = this.ExportCast(grid);
 
@@ -185,7 +203,10 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         grid.Rows.Clear();
 
-        CastGridAdapter.FillRows(grid, castList, false, false);
+        CastGridAdapter.FillRows(grid
+            , castList
+            , false
+            , false);
 
         var ci = this.ExportCast(grid);
 
@@ -214,7 +235,12 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCastGrid(castList);
 
-        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
+        var ci = CastGridAdapter.BuildExtendedInformation(grid
+            , FallbackTitle
+            , this.Log
+            , false
+            , false
+            , this.AddMessage);
 
         Assert.AreEqual("tt0000002", ci.ImdbLink);
         Assert.AreEqual("Test Show", ci.Title);
@@ -230,7 +256,12 @@ public sealed class ExportCharacterizationTests : GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        var ci = CastGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
+        var ci = CastGridAdapter.BuildExtendedInformation(grid
+            , FallbackTitle
+            , this.Log
+            , false
+            , false
+            , this.AddMessage);
 
         Assert.IsNull(ci.ImdbLink);
         Assert.AreEqual(0, ci.CastList.Length);
@@ -261,7 +292,9 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         Assert.AreEqual(string.Empty, director.CustomRole);
         Assert.IsFalse(director.CustomRoleSpecified);
-        Assert.AreEqual(1899, director.BirthYear, "the export reads the birth year from the model");
+        Assert.AreEqual(1899
+            , director.BirthYear
+            , "the export reads the birth year from the model");
 
         var groupStart = (CrewDivider)ci.CrewList[9];
 
@@ -335,7 +368,17 @@ public sealed class ExportCharacterizationTests : GridTestBase
     [TestMethod]
     public void Crew_BirthYear_IsExportedWhenNumeric()
     {
-        var grid = this.CreateFilledCrewGrid([Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director", birthYear: "1899"), Crew("Wanda", "Writer", "nm0000202", CreditTypes.Writing, "Writer", birthYear: "n/a")]);
+        var grid = this.CreateFilledCrewGrid([Crew("Alfred"
+            , "Director"
+            , "nm0000201"
+            , CreditTypes.Direction
+            , "Director"
+            , birthYear: "1899"), Crew("Wanda"
+                , "Writer"
+                , "nm0000202"
+                , CreditTypes.Writing
+                , "Writer"
+                , birthYear: "n/a")]);
 
         var ci = this.ExportCrew(grid);
 
@@ -352,7 +395,12 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
+        var ci = CrewGridAdapter.BuildExtendedInformation(grid
+            , FallbackTitle
+            , this.Log
+            , false
+            , false
+            , this.AddMessage);
 
         Assert.AreEqual("tt0000002", ci.ImdbLink);
         Assert.AreEqual("tt0000011", ((ExtendedCrewDivider)ci.CrewList[0]).ImdbLink);
@@ -374,7 +422,12 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = CrewGridAdapter.BuildExtendedInformation(grid, FallbackTitle, this.Log, false, false, this.AddMessage);
+        var ci = CrewGridAdapter.BuildExtendedInformation(grid
+            , FallbackTitle
+            , this.Log
+            , false
+            , false
+            , this.AddMessage);
 
         var sorted = ExtendedCrewSorter.GetSortedCrew(ci);
 

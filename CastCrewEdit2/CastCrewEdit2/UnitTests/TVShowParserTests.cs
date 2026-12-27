@@ -1,9 +1,9 @@
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests;
 
@@ -121,7 +121,9 @@ public class TVShowParserTests
         Assert.AreEqual(0, episodes.Count);
     }
 
-    private static string Fixture(string fileName) => File.ReadAllText(Path.Combine("Existing", fileName));
+    private static string Fixture(string fileName)
+        => File.ReadAllText(Path.Combine("Existing", fileName));
 
-    private static string Format(EpisodeInfo episode) => string.Join("|", new List<string> { episode.Link, episode.SeasonNumber, episode.EpisodeNumber, episode.EpisodeName });
+    private static string Format(EpisodeInfo episode)
+        => string.Join("|", new List<string> { episode.Link, episode.SeasonNumber, episode.EpisodeNumber, episode.EpisodeName });
 }

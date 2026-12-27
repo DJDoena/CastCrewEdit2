@@ -1,4 +1,4 @@
-﻿namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
 using System;
 using System.IO;

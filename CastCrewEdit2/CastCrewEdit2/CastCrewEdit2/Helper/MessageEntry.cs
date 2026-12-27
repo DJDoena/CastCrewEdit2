@@ -1,4 +1,4 @@
-﻿namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
 public sealed class MessageEntry
 {
@@ -10,7 +10,9 @@ public sealed class MessageEntry
 
     private readonly int _hashCode;
 
-    public MessageEntry(string message, string header, MessageSeverity severity)
+    public MessageEntry(string message
+        , string header
+        , MessageSeverity severity)
     {
         Message = message;
 

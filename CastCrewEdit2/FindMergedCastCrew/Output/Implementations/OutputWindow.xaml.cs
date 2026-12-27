@@ -1,5 +1,4 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Output
 {
@@ -10,13 +9,13 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Output
     {
         public OutputWindow()
         {
-            InitializeComponent();
+            this.InitializeComponent();
         }
 
         private void OnLoaded(object sender
             , RoutedEventArgs e)
         {
-            var viewModel = (IOutputViewModel)DataContext;
+            var viewModel = (IOutputViewModel)this.DataContext;
 
             WB.NavigateToString(viewModel.Source);
         }

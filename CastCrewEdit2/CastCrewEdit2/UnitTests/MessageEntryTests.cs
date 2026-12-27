@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
+using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests;
 
@@ -13,8 +13,12 @@ public class MessageEntryTests
     [TestMethod]
     public void Equal_WhenMessageHeaderAndSeverityMatch()
     {
-        var a = new MessageEntry("text", "header", MessageSeverity.Warning);
-        var b = new MessageEntry("text", "header", MessageSeverity.Warning);
+        var a = new MessageEntry("text"
+            , "header"
+            , MessageSeverity.Warning);
+        var b = new MessageEntry("text"
+            , "header"
+            , MessageSeverity.Warning);
 
         Assert.AreEqual(a, b);
         Assert.AreEqual(a.GetHashCode(), b.GetHashCode());
@@ -23,8 +27,12 @@ public class MessageEntryTests
     [TestMethod]
     public void NotEqual_WhenSeverityDiffers()
     {
-        var a = new MessageEntry("text", "header", MessageSeverity.Warning);
-        var b = new MessageEntry("text", "header", MessageSeverity.Error);
+        var a = new MessageEntry("text"
+            , "header"
+            , MessageSeverity.Warning);
+        var b = new MessageEntry("text"
+            , "header"
+            , MessageSeverity.Error);
 
         Assert.AreNotEqual(a, b);
     }
@@ -34,9 +42,15 @@ public class MessageEntryTests
     {
         var dict = new Dictionary<MessageEntry, bool>
         {
-            [new MessageEntry("text", "header", MessageSeverity.Warning)] = true,
-            [new MessageEntry("text", "header", MessageSeverity.Warning)] = true,
-            [new MessageEntry("other", "header", MessageSeverity.Warning)] = true,
+            [new MessageEntry("text"
+                , "header"
+                , MessageSeverity.Warning)] = true,
+            [new MessageEntry("text"
+                , "header"
+                , MessageSeverity.Warning)] = true,
+            [new MessageEntry("other"
+                , "header"
+                , MessageSeverity.Warning)] = true,
         };
 
         Assert.AreEqual(2, dict.Count);

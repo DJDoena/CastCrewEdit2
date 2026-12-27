@@ -1,4 +1,4 @@
-﻿namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 
 using Extended;
 using System.Collections.Generic;

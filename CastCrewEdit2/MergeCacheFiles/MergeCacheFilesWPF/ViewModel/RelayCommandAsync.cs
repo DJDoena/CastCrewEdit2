@@ -14,11 +14,11 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         #region ICommand Members
         public override void Execute(object parameter)
         {
-            if (CanExecute(parameter))
+            if (this.CanExecute(parameter))
             {
                 Task task;
 
-                task = Task.Run(ExecuteCallback);
+                task = Task.Run(this.ExecuteCallback);
                 task.ContinueWith(t => CommandManager.InvalidateRequerySuggested(), TaskScheduler.FromCurrentSynchronizationContext());
             }
         }

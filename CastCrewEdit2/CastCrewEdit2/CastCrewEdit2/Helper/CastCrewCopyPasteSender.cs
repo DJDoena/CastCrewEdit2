@@ -1,4 +1,4 @@
-﻿namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
 using DoenaSoft.DVDProfiler.CastCrewCopyPaste;
 using Resources;
@@ -60,7 +60,10 @@ internal static class CastCrewCopyPasteSender
             ? MessageBoxTexts.CastCrewCopyPasteUnreachable
             : ex.Message;
 
-        return new MessageEntry(message, MessageBoxTexts.CastCrewCopyPasteUnreachableHeader, MessageSeverity.Warning);
+        var result = new MessageEntry(message
+            , MessageBoxTexts.CastCrewCopyPasteUnreachableHeader
+            , MessageSeverity.Warning);
+        return result;
     }
 
     private static void ExecuteSend(string xml)

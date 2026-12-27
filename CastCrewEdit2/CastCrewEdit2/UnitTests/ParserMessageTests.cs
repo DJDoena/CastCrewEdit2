@@ -1,12 +1,12 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Sockets;
 using System.Threading.Tasks;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests;
 
@@ -29,17 +29,23 @@ public class ParserMessageTests
     }
 
     [TestCleanup]
-    public void TestCleanup() => Directory.Delete(_folder, true);
+    public void TestCleanup()
+        => Directory.Delete(_folder, true);
 
     [TestMethod]
     public void InitList_MissingFile_ReportsWarning_AndReturnsEmptyList()
     {
         var fileName = Path.Combine(_folder, "Missing.txt");
 
-        IMDbParser.InitList(fileName, out var list, _messages.Add, false);
+        IMDbParser.InitList(fileName
+            , out var list
+            , _messages.Add
+            , false);
 
         Assert.AreEqual(0, list.Count);
-        AssertSingleMessage(string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageSeverity.Warning);
+        this.AssertSingleMessage(string.Format(MessageBoxTexts.FileDoesNotExist, fileName)
+            , MessageBoxTexts.WarningHeader
+            , MessageSeverity.Warning);
     }
 
     [TestMethod]
@@ -49,7 +55,10 @@ public class ParserMessageTests
 
         File.WriteAllLines(fileName, ["Van", "DE"]);
 
-        IMDbParser.InitList(fileName, out var list, _messages.Add, true);
+        IMDbParser.InitList(fileName
+            , out var list
+            , _messages.Add
+            , true);
 
         CollectionAssert.AreEqual(new[] { "van", "de" }, list);
         Assert.AreEqual(0, _messages.Count);
@@ -63,7 +72,9 @@ public class ParserMessageTests
         var data = IMDbParser.ReadTransformationData(fileName, _messages.Add);
 
         Assert.AreEqual(0, data.CreditTypeList.Length);
-        AssertSingleMessage(string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageSeverity.Warning);
+        this.AssertSingleMessage(string.Format(MessageBoxTexts.FileDoesNotExist, fileName)
+            , MessageBoxTexts.WarningHeader
+            , MessageSeverity.Warning);
     }
 
     [TestMethod]
@@ -76,7 +87,9 @@ public class ParserMessageTests
         var data = IMDbParser.ReadTransformationData(fileName, _messages.Add);
 
         Assert.AreEqual(0, data.CreditTypeList.Length);
-        AssertSingleMessage(string.Format(MessageBoxTexts.FileCantBeRead, fileName), MessageBoxTexts.ErrorHeader, MessageSeverity.Error);
+        this.AssertSingleMessage(string.Format(MessageBoxTexts.FileCantBeRead, fileName)
+            , MessageBoxTexts.ErrorHeader
+            , MessageSeverity.Error);
     }
 
     [TestMethod]
@@ -110,9 +123,9 @@ public class ParserMessageTests
     }
 
     [TestMethod]
-    public async Task Send_EmptyXml_DoesNothing()
+    public async Task Send_EmptyXml_DoesNothingAsync()
     {
-        await CastCrewCopyPasteSender.Send("  ", _messages.Add);
+        await CastCrewCopyPasteSender.Send("  ", _messages.Add).ConfigureAwait(false);
 
         Assert.AreEqual(0, _messages.Count);
     }
@@ -124,7 +137,9 @@ public class ParserMessageTests
 
         var entry = CastCrewCopyPasteSender.CreateFailureMessage(ex);
 
-        Assert.AreEqual(new MessageEntry(MessageBoxTexts.CastCrewCopyPasteUnreachable, MessageBoxTexts.CastCrewCopyPasteUnreachableHeader, MessageSeverity.Warning), entry);
+        Assert.AreEqual(new MessageEntry(MessageBoxTexts.CastCrewCopyPasteUnreachable
+            , MessageBoxTexts.CastCrewCopyPasteUnreachableHeader
+            , MessageSeverity.Warning), entry);
     }
 
     [TestMethod]
@@ -134,12 +149,18 @@ public class ParserMessageTests
 
         var entry = CastCrewCopyPasteSender.CreateFailureMessage(ex);
 
-        Assert.AreEqual(new MessageEntry("innermost", MessageBoxTexts.CastCrewCopyPasteUnreachableHeader, MessageSeverity.Warning), entry);
+        Assert.AreEqual(new MessageEntry("innermost"
+            , MessageBoxTexts.CastCrewCopyPasteUnreachableHeader
+            , MessageSeverity.Warning), entry);
     }
 
-    private void AssertSingleMessage(string message, string header, MessageSeverity severity)
+    private void AssertSingleMessage(string message
+        , string header
+        , MessageSeverity severity)
     {
         Assert.AreEqual(1, _messages.Count);
-        Assert.AreEqual(new MessageEntry(message, header, severity), _messages[0]);
+        Assert.AreEqual(new MessageEntry(message
+            , header
+            , severity), _messages[0]);
     }
 }

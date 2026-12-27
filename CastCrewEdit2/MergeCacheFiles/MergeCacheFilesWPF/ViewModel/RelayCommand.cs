@@ -24,9 +24,9 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         public bool CanExecute(object parameter)
         {
-            if (CanExecuteCallback != null)
+            if (this.CanExecuteCallback != null)
             {
-                return (CanExecuteCallback());
+                return (this.CanExecuteCallback());
             }
             else
             {
@@ -36,9 +36,9 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         public virtual void Execute(object parameter)
         {
-            if (CanExecute(parameter))
+            if (this.CanExecute(parameter))
             {
-                ExecuteCallback();
+                this.ExecuteCallback();
             }
         }
 
@@ -46,14 +46,14 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         {
             add
             {
-                if (CanExecuteCallback != null)
+                if (this.CanExecuteCallback != null)
                 {
                     CommandManager.RequerySuggested += value;
                 }
             }
             remove
             {
-                if (CanExecuteCallback != null)
+                if (this.CanExecuteCallback != null)
                 {
                     CommandManager.RequerySuggested -= value;
                 }

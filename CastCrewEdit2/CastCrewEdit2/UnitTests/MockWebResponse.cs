@@ -11,28 +11,28 @@ internal class MockWebResponse : WebResponse
 
     public MockWebResponse(string fileName)
     {
-        FileName = fileName;
+        this.FileName = fileName;
     }
 
     public override void Close()
     {
-        if (FileStream != null)
+        if (this.FileStream != null)
         {
-            FileStream.Close();
-            FileStream.Dispose();
-            FileStream = null;
+            this.FileStream.Close();
+            this.FileStream.Dispose();
+            this.FileStream = null;
         }
     }
 
     public override Stream GetResponseStream()
     {
-        if (FileStream != null)
+        if (this.FileStream != null)
         {
-            Close();
+            this.Close();
         }
 
-        FileStream = new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+        this.FileStream = new FileStream(this.FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-        return (FileStream);
+        return (this.FileStream);
     }
 }

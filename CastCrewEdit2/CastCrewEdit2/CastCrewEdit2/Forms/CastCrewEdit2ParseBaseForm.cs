@@ -1,4 +1,5 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
@@ -10,7 +11,6 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 
@@ -91,7 +91,13 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         HasAgreed = true;
 
-        var xml = CastGridAdapter.CopyToClipboard(castDataGridView, title, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, false);
+        var xml = CastGridAdapter.CopyToClipboard(castDataGridView
+            , title
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , false);
 
         _log.Show(logWebBrowser);
 
@@ -117,7 +123,13 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         HasAgreed = true;
 
-        var xml = CrewGridAdapter.CopyToClipboard(crewDataGridView, title, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, false);
+        var xml = CrewGridAdapter.CopyToClipboard(crewDataGridView
+            , title
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , false);
 
         _log.Show(logWebBrowser);
 
@@ -297,7 +309,10 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 }
             }
 
-            CastGridAdapter.FillRows(movieCastDataGridView, castList, false, false);
+            CastGridAdapter.FillRows(movieCastDataGridView
+                , castList
+                , false
+                , false);
 
             foreach (var castMember in castList)
             {
@@ -325,12 +340,16 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                             , castMember.FormatPersonNameWithMarkers(), castMember.PersonLink);
 
                         var logText = string.Format(MessageBoxTexts.CommonCastNameHasChanged
-                            , other.FormatPersonNameWithoutMarkers(), other.FormatPersonNameWithMarkersAsHtml(new[] { castMember })
-                            , castMember.FormatPersonNameWithMarkersAsHtml(new[] { other }), PersonInfoHelper.CreatePersonLinkHtml(castMember));
+                            , other.FormatPersonNameWithoutMarkers()
+                            , other.FormatPersonNameWithMarkersAsHtml(new[] { castMember })
+                            , castMember.FormatPersonNameWithMarkersAsHtml(new[] { other })
+                            , PersonInfoHelper.CreatePersonLinkHtml(castMember));
 
                         _log.AppendParagraph(logText);
 
-                        AddMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+                        AddMessage(new MessageEntry(messageText
+                            , MessageBoxTexts.WarningHeader
+                            , MessageSeverity.Warning));
 
                         ReorganizePossibleDuplicatesCache(castMember, piwby);
 
@@ -413,12 +432,16 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                             , crewMember.FormatPersonNameWithMarkers(), crewMember.PersonLink);
 
                         var logText = string.Format(MessageBoxTexts.CommonCrewNameHasChanged
-                            , other.FormatPersonNameWithoutMarkers(), other.FormatPersonNameWithMarkersAsHtml(new[] { crewMember })
-                            , crewMember.FormatPersonNameWithMarkersAsHtml(new[] { other }), PersonInfoHelper.CreatePersonLinkHtml(crewMember));
+                            , other.FormatPersonNameWithoutMarkers()
+                            , other.FormatPersonNameWithMarkersAsHtml(new[] { crewMember })
+                            , crewMember.FormatPersonNameWithMarkersAsHtml(new[] { other })
+                            , PersonInfoHelper.CreatePersonLinkHtml(crewMember));
 
                         _log.AppendParagraph(logText);
 
-                        AddMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+                        AddMessage(new MessageEntry(messageText
+                            , MessageBoxTexts.WarningHeader
+                            , MessageSeverity.Warning));
 
                         ReorganizePossibleDuplicatesCache(crewMember, piwby);
 
@@ -554,17 +577,27 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
             if (Program.DefaultValues.GetCastHeadShots)
             {
-                PersonGridAdapter.GetHeadshots(castDataGridView, Program.DefaultValues, true, AddMessage, this.SetProgress);
+                PersonGridAdapter.GetHeadshots(castDataGridView
+                    , Program.DefaultValues
+                    , true
+                    , AddMessage
+                    , this.SetProgress);
             }
 
             if (Program.DefaultValues.GetCrewHeadShots)
             {
-                PersonGridAdapter.GetHeadshots(crewDataGridView, Program.DefaultValues, false, AddMessage, this.SetProgress);
+                PersonGridAdapter.GetHeadshots(crewDataGridView
+                    , Program.DefaultValues
+                    , false
+                    , AddMessage
+                    , this.SetProgress);
             }
 
             if (Program.DefaultValues.AutoCopyHeadShots)
             {
-                if (!HeadshotFileService.CopyToCreditPhotosFolder(Program.RootPath, Program.DefaultValues.CreditPhotosFolder, Program.DefaultValues.OverwriteExistingImages))
+                if (!HeadshotFileService.CopyToCreditPhotosFolder(Program.RootPath
+                    , Program.DefaultValues.CreditPhotosFolder
+                    , Program.DefaultValues.OverwriteExistingImages))
                 {
                     MessageBox.Show(this, MessageBoxTexts.HeadShotsTargetDirectoryInvalid, MessageBoxTexts.HeadShotsTargetDirectoryInvalidHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -721,9 +754,21 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             this.RestartProgress();
 
-            PersonGridAdapter.GetBirthYears(castDataGridView, Program.CastCache, Program.DefaultValues, _log, true, AddMessage, this.SetProgress);
+            PersonGridAdapter.GetBirthYears(castDataGridView
+                , Program.CastCache
+                , Program.DefaultValues
+                , _log
+                , true
+                , AddMessage
+                , this.SetProgress);
 
-            PersonGridAdapter.GetBirthYears(crewDataGridView, Program.CrewCache, Program.DefaultValues, _log, false, AddMessage, this.SetProgress);
+            PersonGridAdapter.GetBirthYears(crewDataGridView
+                , Program.CrewCache
+                , Program.DefaultValues
+                , _log
+                , false
+                , AddMessage
+                , this.SetProgress);
 
             if (_log.Length > 0)
             {

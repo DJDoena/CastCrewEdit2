@@ -39,7 +39,9 @@ internal static class PersonInfoHelper
         return fakeBirthYear;
     }
 
-    internal static string CreateFakeBirthYearAsString(PersonInfo item, bool isCast, Action<MessageEntry> addMessage)
+    internal static string CreateFakeBirthYearAsString(PersonInfo item
+        , bool isCast
+        , Action<MessageEntry> addMessage)
     {
         var fakeBirthYearAsInt = CreateFakeBirthYearAsInt(item);
 
@@ -48,17 +50,13 @@ internal static class PersonInfoHelper
         {
             fakeBirthYearAsString = string.Empty;
 
-            string text;
-            if (isCast)
-            {
-                text = string.Format(MessageBoxTexts.FakeBirthYearZeroCast, item.PersonLink, item.FormatActorNameWithBirthYearWithMarkers(true));
-            }
-            else
-            {
-                text = string.Format(MessageBoxTexts.FakeBirthYearZeroCrew, item.PersonLink, item.FormatActorNameWithBirthYearWithMarkers(true));
-            }
+            var text = string.Format(isCast ? MessageBoxTexts.FakeBirthYearZeroCast : MessageBoxTexts.FakeBirthYearZeroCrew
+                , item.PersonLink
+                , item.FormatActorNameWithBirthYearWithMarkers(true));
 
-            addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+            addMessage(new MessageEntry(text
+                , MessageBoxTexts.WarningHeader
+                , MessageSeverity.Warning));
         }
         else
         {
@@ -77,6 +75,7 @@ internal static class PersonInfoHelper
         sb.Append(person.PersonLink);
         sb.Append("</a>");
 
-        return sb.ToString();
+        var result = sb.ToString();
+        return result;
     }
 }

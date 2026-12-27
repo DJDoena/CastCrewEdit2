@@ -1,4 +1,5 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
@@ -7,7 +8,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 
@@ -296,7 +296,10 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
             GetEpisodeTitle(episode, divider);
 
-            CastGridAdapter.FillRows(CastDataGridView, new List<CastInfo>(new CastInfo[] { divider }), isFirstDivider, isLastDivider);
+            CastGridAdapter.FillRows(CastDataGridView
+                , new List<CastInfo>(new CastInfo[] { divider })
+                , isFirstDivider
+                , isLastDivider);
         }
 
         #endregion
@@ -321,7 +324,10 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
                 PersonLink = _tvShowTitleLink,
             };
 
-            CastGridAdapter.FillRows(CastDataGridView, new List<CastInfo>(new CastInfo[] { title }), false, false);
+            CastGridAdapter.FillRows(CastDataGridView
+                , new List<CastInfo>(new CastInfo[] { title })
+                , false
+                , false);
         }
 
         #endregion
@@ -417,8 +423,20 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
-        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(CastDataGridView
+            , _tvShowTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , true);
+        CrewGridAdapter.CopyToClipboard(CrewDataGridView
+            , _tvShowTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , true);
     }
 
     private void EndLongActionWithGrids()
@@ -430,9 +448,11 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
         CrewDataGridView.Refresh();
     }
 
-    private void OnCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CastGridAdapter.OnCellValueChanged(sender, e);
+    private void OnCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
+        => CastGridAdapter.OnCellValueChanged(sender, e);
 
-    private void OnCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CrewGridAdapter.OnCellValueChanged(sender, e);
+    private void OnCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
+        => CrewGridAdapter.OnCellValueChanged(sender, e);
 
     private void OnSettingsToolStripMenuItemClick(object sender, EventArgs e)
     {
@@ -497,7 +517,11 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
         {
             this.ProcessMessageQueue();
 
-            MessageBox.Show(this, MessageBoxTexts.ParsingComplete, MessageBoxTexts.ParsingComplete, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this
+                , MessageBoxTexts.ParsingComplete
+                , MessageBoxTexts.ParsingComplete
+                , MessageBoxButtons.OK
+                , MessageBoxIcon.Information);
         }
 
         if (Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
@@ -516,8 +540,20 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
-        CrewGridAdapter.CopyToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(CastDataGridView
+            , _tvShowTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , true);
+        CrewGridAdapter.CopyToClipboard(CrewDataGridView
+            , _tvShowTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , true);
     }
 
     private DefaultValues GetDefaultValues()
@@ -688,7 +724,12 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
             }
         }
 
-        CastGridAdapter.CopyExtendedToClipboard(CastDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage);
+        CastGridAdapter.CopyExtendedToClipboard(CastDataGridView
+            , _tvShowTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage);
 
         _log.Show(LogWebBrowser);
 
@@ -712,7 +753,12 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         HasAgreed = true;
 
-        CrewGridAdapter.CopyExtendedToClipboard(CrewDataGridView, _tvShowTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage);
+        CrewGridAdapter.CopyExtendedToClipboard(CrewDataGridView
+            , _tvShowTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage);
 
         _log.Show(LogWebBrowser);
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -8,6 +9,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 
 internal sealed class TVShowSeasons
 {
+    [DebuggerStepThrough]
     internal TVShowSeasons(string title, List<string> seasonNumbers)
     {
         this.Title = title;
@@ -78,7 +80,8 @@ internal static class TVShowParser
             seasons = ParseSeasonsOldStyle(webSite, ref title);
         }
 
-        return new TVShowSeasons(title, seasons);
+        var result = new TVShowSeasons(title, seasons);
+        return result;
     }
 
     /// <summary>
@@ -108,53 +111,43 @@ internal static class TVShowParser
 
                 var indexOfEpisodes = line.IndexOf("\"episodes\":{\"items\":", StringComparison.InvariantCultureIgnoreCase);
 
-                if (indexOfEpisodes != -1)
+                if (indexOfEpisodes == -1)
                 {
-                    line = line.Substring(indexOfEpisodes);
+                    continue;
+                }
 
-                    while (!line.Contains("</script>"))
-                    {
-                        line += sr.ReadLine();
-                    }
+                line = ReadScriptBlock(sr
+                    , line.Substring(indexOfEpisodes)
+                    , "\"total\":");
 
-                    var indexOfScript = line.IndexOf("</script>", StringComparison.InvariantCultureIgnoreCase);
+                var matches = _episodeRegexNewStyle.Matches(line);
 
-                    if (indexOfScript != -1)
-                    {
-                        line = line.Substring(0, indexOfScript);
-                    }
+                if (matches.Count > 0)
+                {
+                    AddEpisodes(episodes, matches);
 
-                    var indexOfTotal = line.IndexOf("\"total\":", StringComparison.InvariantCultureIgnoreCase);
-
-                    if (indexOfTotal != -1)
-                    {
-                        line = line.Substring(0, indexOfTotal);
-                    }
-
-                    var matches = _episodeRegexNewStyle.Matches(line);
-
-                    if (matches.Count > 0)
-                    {
-                        foreach (Match match in matches)
-                        {
-                            var episodeInfo = new EpisodeInfo()
-                            {
-                                Link = match.Groups["EpisodeLink"].Value.ToString(),
-                                SeasonNumber = match.Groups["SeasonNumber"].Value.ToString(),
-                                EpisodeNumber = match.Groups["EpisodeNumber"].Value.ToString(),
-                                EpisodeName = HttpUtility.HtmlDecode(match.Groups["EpisodeName"].Value.ToString()),
-                            };
-
-                            episodes.Add(episodeInfo);
-                        }
-
-                        break;
-                    }
+                    break;
                 }
             }
         }
 
         return episodes;
+    }
+
+    private static void AddEpisodes(List<EpisodeInfo> episodes, MatchCollection matches)
+    {
+        foreach (Match match in matches)
+        {
+            var episodeInfo = new EpisodeInfo()
+            {
+                Link = match.Groups["EpisodeLink"].Value.ToString(),
+                SeasonNumber = match.Groups["SeasonNumber"].Value.ToString(),
+                EpisodeNumber = match.Groups["EpisodeNumber"].Value.ToString(),
+                EpisodeName = HttpUtility.HtmlDecode(match.Groups["EpisodeName"].Value.ToString()),
+            };
+
+            episodes.Add(episodeInfo);
+        }
     }
 
     private static List<EpisodeInfo> ParseEpisodesOldStyle(string webSite, string season)
@@ -167,84 +160,92 @@ internal static class TVShowParser
             {
                 var line = sr.ReadLine();
 
-                var episodeStartMatch = _episodeStartRegexOldStyle.Match(line);
-
-                if (episodeStartMatch.Success)
+                if (!_episodeStartRegexOldStyle.Match(line).Success)
                 {
-                    var episodeLinkFound = false;
+                    continue;
+                }
 
-                    var episodeNumberFound = false;
+                var episodeInfo = ReadEpisodeOldStyle(sr
+                    , line
+                    , season);
 
-                    var episodeNameFound = false;
-
-                    var episodeInfo = new EpisodeInfo();
-
-                    var parts = EpisodeParts.None;
-
-                    while (!_episodeEndRegexOldStyle.Match(line).Success)
-                    {
-                        line = sr.ReadLine();
-
-                        if (!episodeLinkFound)
-                        {
-                            var match = _episodeLinkRegexOldStyle.Match(line);
-
-                            if (match.Success)
-                            {
-                                episodeInfo.Link = match.Groups["EpisodeLink"].Value.ToString();
-
-                                parts |= EpisodeParts.Link;
-
-                                episodeLinkFound = true;
-
-                                continue;
-                            }
-                        }
-
-                        if (!episodeNumberFound)
-                        {
-                            var match = _episodeNumberRegexOldStyle.Match(line);
-
-                            if (match.Success)
-                            {
-                                episodeInfo.EpisodeNumber = match.Groups["EpisodeNumber"].Value.ToString();
-
-                                parts |= EpisodeParts.Number;
-
-                                episodeNumberFound = true;
-
-                                continue;
-                            }
-                        }
-
-                        if (!episodeNameFound)
-                        {
-                            var match = _episodeNameRegexOldStyle.Match(line);
-
-                            if (match.Success)
-                            {
-                                episodeInfo.EpisodeName = HttpUtility.HtmlDecode(match.Groups["EpisodeName"].Value.ToString());
-
-                                parts |= EpisodeParts.Name;
-
-                                episodeNameFound = true;
-
-                                continue;
-                            }
-                        }
-                    }
-
-                    episodeInfo.SeasonNumber = season;
-
-                    if (parts == (EpisodeParts.Link | EpisodeParts.Name | EpisodeParts.Number))
-                    {
-                        episodes.Add(episodeInfo);
-                    }
+                if (episodeInfo != null)
+                {
+                    episodes.Add(episodeInfo);
                 }
             }
         }
 
         return episodes;
+    }
+
+    /// <summary>
+    /// Reads one episode block of the old page layout up to its end marker.
+    /// Returns <c>null</c> if link, number or name are missing.
+    /// </summary>
+    private static EpisodeInfo ReadEpisodeOldStyle(StringReader sr
+        , string line
+        , string season)
+    {
+        var episodeInfo = new EpisodeInfo();
+
+        var parts = EpisodeParts.None;
+
+        while (!_episodeEndRegexOldStyle.Match(line).Success)
+        {
+            line = sr.ReadLine();
+
+            parts |= ReadEpisodePartOldStyle(line
+                , episodeInfo
+                , parts);
+        }
+
+        episodeInfo.SeasonNumber = season;
+
+        var isComplete = parts == (EpisodeParts.Link | EpisodeParts.Name | EpisodeParts.Number);
+
+        var result = isComplete ? episodeInfo : null;
+        return result;
+    }
+
+    /// <summary>
+    /// Fills the first still missing episode part (link, number, name) found in the line and returns it.
+    /// </summary>
+    private static EpisodeParts ReadEpisodePartOldStyle(string line
+        , EpisodeInfo episodeInfo
+        , EpisodeParts parts)
+    {
+        var foundPart = EpisodeParts.None;
+
+        if ((parts & EpisodeParts.Link) == 0 && TryGetGroup(_episodeLinkRegexOldStyle
+            , line
+            , "EpisodeLink"
+            , out var link))
+        {
+            episodeInfo.Link = link;
+
+            foundPart = EpisodeParts.Link;
+        }
+        else if ((parts & EpisodeParts.Number) == 0 && TryGetGroup(_episodeNumberRegexOldStyle
+            , line
+            , "EpisodeNumber"
+            , out var number))
+        {
+            episodeInfo.EpisodeNumber = number;
+
+            foundPart = EpisodeParts.Number;
+        }
+        else if ((parts & EpisodeParts.Name) == 0 && TryGetGroup(_episodeNameRegexOldStyle
+            , line
+            , "EpisodeName"
+            , out var name))
+        {
+            episodeInfo.EpisodeName = HttpUtility.HtmlDecode(name);
+
+            foundPart = EpisodeParts.Name;
+        }
+
+        return foundPart;
     }
 
     private static List<string> ParseSeasonsNewStyle(string webSite, ref string title)
@@ -254,72 +255,53 @@ internal static class TVShowParser
         {
             var line = sr.ReadLine();
 
-            if (string.IsNullOrEmpty(title))
+            if (string.IsNullOrEmpty(title) && TryReadTitle(line, out var pageTitle))
             {
-                var titleMatch = IMDbParser.TitleRegex.Match(line);
+                title = TrimListSuffix(pageTitle);
 
-                if (titleMatch.Success)
-                {
-                    title = HttpUtility.HtmlDecode(titleMatch.Groups["Title"].Value);
-
-                    title = title.Replace(" - IMDb", string.Empty).Replace(" - Episodes", string.Empty).Trim();
-
-                    if (title.EndsWith(" list"))
-                    {
-                        title = title.Substring(0, title.Length - 5);
-                    }
-
-                    continue;
-                }
+                continue;
             }
 
             var indexOfSeasons = line.IndexOf("\"seasons\":[{\"id\":", StringComparison.InvariantCultureIgnoreCase);
 
-            if (indexOfSeasons != -1)
+            if (indexOfSeasons == -1)
             {
-                line = line.Substring(indexOfSeasons);
+                continue;
+            }
 
-                while (!line.Contains("</script>"))
-                {
-                    line += sr.ReadLine();
-                }
+            line = ReadScriptBlock(sr
+                , line.Substring(indexOfSeasons)
+                , "\"years\":");
 
-                var indexOfScript = line.IndexOf("</script>", StringComparison.InvariantCultureIgnoreCase);
+            var matches = _seasonRegexNewStyle.Matches(line);
 
-                if (indexOfScript != -1)
-                {
-                    line = line.Substring(0, indexOfScript);
-                }
+            if (matches.Count > 0)
+            {
+                var seasons = GetDistinctSeasons(matches);
 
-                var indexOfYears = line.IndexOf("\"years\":", StringComparison.InvariantCultureIgnoreCase);
-
-                if (indexOfYears != -1)
-                {
-                    line = line.Substring(0, indexOfYears);
-                }
-
-                var matches = _seasonRegexNewStyle.Matches(line);
-
-                if (matches.Count > 0)
-                {
-                    var seasons = new List<string>();
-
-                    foreach (Match match in matches)
-                    {
-                        var season = match.Groups["SeasonNumber"].Value.ToString();
-
-                        if (!seasons.Contains(season))
-                        {
-                            seasons.Add(season);
-                        }
-                    }
-
-                    return seasons;
-                }
+                return seasons;
             }
         }
 
-        return new List<string>();
+        var result = new List<string>();
+        return result;
+    }
+
+    private static List<string> GetDistinctSeasons(MatchCollection matches)
+    {
+        var seasons = new List<string>();
+
+        foreach (Match match in matches)
+        {
+            var season = match.Groups["SeasonNumber"].Value.ToString();
+
+            if (!seasons.Contains(season))
+            {
+                seasons.Add(season);
+            }
+        }
+
+        return seasons;
     }
 
     private static List<string> ParseSeasonsOldStyle(string webSite, ref string title)
@@ -332,47 +314,112 @@ internal static class TVShowParser
             {
                 var line = sr.ReadLine();
 
-                if (string.IsNullOrEmpty(title))
+                if (string.IsNullOrEmpty(title) && TryReadTitle(line, out var pageTitle))
                 {
-                    var titleMatch = IMDbParser.TitleRegex.Match(line);
+                    title = pageTitle;
 
-                    if (titleMatch.Success)
-                    {
-                        title = HttpUtility.HtmlDecode(titleMatch.Groups["Title"].Value);
-
-                        title = title.Replace(" - IMDb", string.Empty).Replace(" - Episodes", string.Empty).Trim();
-
-                        continue;
-                    }
+                    continue;
                 }
 
-                var seasonsMatch = _seasonsBeginRegex.Match(line);
-
-                if (seasonsMatch.Success)
+                if (_seasonsBeginRegex.Match(line).Success && ReadSeasonsOldStyle(sr, seasons))
                 {
-                    while (sr.Peek() != -1)
-                    {
-                        line = sr.ReadLine();
-
-                        seasonsMatch = _seasonsEndRegex.Match(line);
-
-                        if (seasonsMatch.Success)
-                        {
-                            return seasons;
-                        }
-
-                        var seasonMatch = _seasonRegexOldStyle.Match(line);
-
-                        if (seasonMatch.Success)
-                        {
-                            seasons.Add(seasonMatch.Groups["SeasonNumber"].Value.ToString());
-                        }
-                    }
+                    return seasons;
                 }
             }
         }
 
         return seasons;
+    }
+
+    /// <summary>
+    /// Adds the season options of the old page layout up to the end of the select list.
+    /// Returns <c>true</c> if the end of the list was found.
+    /// </summary>
+    private static bool ReadSeasonsOldStyle(StringReader sr, List<string> seasons)
+    {
+        while (sr.Peek() != -1)
+        {
+            var line = sr.ReadLine();
+
+            if (_seasonsEndRegex.Match(line).Success)
+            {
+                return true;
+            }
+
+            var seasonMatch = _seasonRegexOldStyle.Match(line);
+
+            if (seasonMatch.Success)
+            {
+                seasons.Add(seasonMatch.Groups["SeasonNumber"].Value.ToString());
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Appends lines until the closing script tag and cuts the text at the script end and at <paramref name="cutOffMarker"/>.
+    /// </summary>
+    private static string ReadScriptBlock(StringReader sr
+        , string line
+        , string cutOffMarker)
+    {
+        while (!line.Contains("</script>"))
+        {
+            line += sr.ReadLine();
+        }
+
+        var indexOfScript = line.IndexOf("</script>", StringComparison.InvariantCultureIgnoreCase);
+
+        if (indexOfScript != -1)
+        {
+            line = line.Substring(0, indexOfScript);
+        }
+
+        var indexOfCutOff = line.IndexOf(cutOffMarker, StringComparison.InvariantCultureIgnoreCase);
+
+        if (indexOfCutOff != -1)
+        {
+            line = line.Substring(0, indexOfCutOff);
+        }
+
+        return line;
+    }
+
+    private static bool TryReadTitle(string line, out string title)
+    {
+        var titleMatch = IMDbParser.TitleRegex.Match(line);
+
+        title = titleMatch.Success
+            ? HttpUtility.HtmlDecode(titleMatch.Groups["Title"].Value).Replace(" - IMDb", string.Empty).Replace(" - Episodes", string.Empty).Trim()
+            : null;
+
+        var success = titleMatch.Success;
+        return success;
+    }
+
+    private static string TrimListSuffix(string title)
+    {
+        var trimmed = title.EndsWith(" list")
+            ? title.Substring(0, title.Length - 5)
+            : title;
+
+        return trimmed;
+    }
+
+    private static bool TryGetGroup(Regex regex
+        , string line
+        , string groupName
+        , out string value)
+    {
+        var match = regex.Match(line);
+
+        value = match.Success
+            ? match.Groups[groupName].Value
+            : null;
+
+        var success = match.Success;
+        return success;
     }
 
     [Flags]

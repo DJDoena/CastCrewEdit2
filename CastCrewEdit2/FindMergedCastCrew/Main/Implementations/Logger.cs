@@ -1,7 +1,7 @@
-﻿using System;
-using System.Drawing;
-using DoenaSoft.DVDProfiler.CastCrewEdit2;
+﻿using DoenaSoft.DVDProfiler.CastCrewEdit2;
 using DoenaSoft.ToolBox.Extensions;
+using System;
+using System.Drawing;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 {
@@ -21,7 +21,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             var names = Log.CreateMultiplePersonOutput(ObjectExtensions.Enumerate(oldPerson, newPerson));
 
-            if (AreIdentical(oldPerson, newPerson))
+            if (this.AreIdentical(oldPerson, newPerson))
             {
                 var log = $"These people are considered identical by IMDb. Any call to the first person will lead to the second person. But since the data is identical by DVD Profiler's standards, nothing needs to be done.{Environment.NewLine}{names}";
 
@@ -62,7 +62,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         private bool AreIdentical(PersonInfo oldPerson
             , PersonInfo newPerson)
         {
-            if (NamesAreIdentical(oldPerson, newPerson))
+            if (this.NamesAreIdentical(oldPerson, newPerson))
             {
                 if ((string.IsNullOrEmpty(oldPerson.BirthYear) == false) || (string.IsNullOrEmpty(newPerson.BirthYear) == false))
                 {

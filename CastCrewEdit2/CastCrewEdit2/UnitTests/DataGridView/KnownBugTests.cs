@@ -1,12 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Windows.Forms;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Windows.Forms;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -19,7 +18,10 @@ public sealed class KnownBugTests : GridTestBase
 {
     private const BindingFlags InstanceNonPublic = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    private static void InvokeCellContentClick(object form, object sender, int columnIndex, int rowIndex)
+    private static void InvokeCellContentClick(object form
+        , object sender
+        , int columnIndex
+        , int rowIndex)
     {
         var handler = form.GetType().GetMethod("OnDataGridViewCellContentClick", InstanceNonPublic)
             ?? typeof(Forms.CastCrewEdit2ParseBaseForm).GetMethod("OnDataGridViewCellContentClick", InstanceNonPublic);
@@ -37,11 +39,24 @@ public sealed class KnownBugTests : GridTestBase
     [TestMethod]
     public void A1_1_GetBirthYearsThrows_DataFillModeIsReset_EditsStillSync()
     {
-        var grid = this.CreateFilledCastGrid([Actor("Max", "Mustermann", "nm0000103", "Sidekick", birthYear: string.Empty, birthYearWasRetrieved: false)]);
+        var grid = this.CreateFilledCastGrid([Actor("Max"
+            , "Mustermann"
+            , "nm0000103"
+            , "Sidekick"
+            , birthYear: string.Empty
+            , birthYearWasRetrieved: false)]);
 
         grid.CellValueChanged += CastGridAdapter.OnCellValueChanged;
 
-        Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
+        Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid
+            , new Dictionary<string, PersonInfo>()
+            , Program.DefaultValues
+            , this.Log
+            , true
+            , this.AddMessage
+            , () =>
+            {
+            }));
 
         Assert.IsFalse(IsInDataFillMode(grid));
 
@@ -55,9 +70,22 @@ public sealed class KnownBugTests : GridTestBase
     {
         Program.DefaultValues.UseBrowserWindowForDownload = false;
 
-        var grid = this.CreateFilledCastGrid([Actor("Max", "Mustermann", "nm0000103", "Sidekick", birthYear: string.Empty, birthYearWasRetrieved: false)]);
+        var grid = this.CreateFilledCastGrid([Actor("Max"
+            , "Mustermann"
+            , "nm0000103"
+            , "Sidekick"
+            , birthYear: string.Empty
+            , birthYearWasRetrieved: false)]);
 
-        var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
+        var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid
+            , new Dictionary<string, PersonInfo>()
+            , Program.DefaultValues
+            , this.Log
+            , true
+            , this.AddMessage
+            , () =>
+            {
+            }));
 
         Assert.IsTrue(ex.StackTrace.Contains(nameof(BirthYearService) + "." + nameof(BirthYearService.GetBirthYear)), ex.StackTrace);
     }
@@ -69,7 +97,10 @@ public sealed class KnownBugTests : GridTestBase
     {
         using var form = new Forms.CacheForm([], "Test");
 
-        InvokeCellContentClick(form, form, columnIndex, rowIndex);
+        InvokeCellContentClick(form
+            , form
+            , columnIndex
+            , rowIndex);
     }
 
     [TestMethod]
@@ -79,7 +110,10 @@ public sealed class KnownBugTests : GridTestBase
     {
         using var form = new Forms.EpisodesForm([]);
 
-        InvokeCellContentClick(form, form, columnIndex, rowIndex);
+        InvokeCellContentClick(form
+            , form
+            , columnIndex
+            , rowIndex);
     }
 
     [TestMethod]
@@ -93,7 +127,10 @@ public sealed class KnownBugTests : GridTestBase
 
         using var form = new Forms.CastCrewEdit2ParseBaseForm();
 
-        InvokeCellContentClick(form, grid, grid.Columns[columnName].Index, -1);
+        InvokeCellContentClick(form
+            , grid
+            , grid.Columns[columnName].Index
+            , -1);
     }
 
     [TestMethod]
@@ -103,6 +140,9 @@ public sealed class KnownBugTests : GridTestBase
 
         using var form = new Forms.CastCrewEdit2ParseBaseForm();
 
-        InvokeCellContentClick(form, grid, -1, 1);
+        InvokeCellContentClick(form
+            , grid
+            , -1
+            , 1);
     }
 }

@@ -1,4 +1,5 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
@@ -14,7 +15,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
 
@@ -253,8 +253,20 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         if (!failed)
         {
-            CastGridAdapter.CopyToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
-            CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
+            CastGridAdapter.CopyToClipboard(MovieCastDataGridView
+                , _movieTitle
+                , _log
+                , Program.DefaultValues.UseFakeBirthYears
+                , Program.DefaultValues.DisableDuplicatesMessageBox
+                , AddMessage
+                , true);
+            CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView
+                , _movieTitle
+                , _log
+                , Program.DefaultValues.UseFakeBirthYears
+                , Program.DefaultValues.DisableDuplicatesMessageBox
+                , AddMessage
+                , true);
         }
     }
 
@@ -509,7 +521,11 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
         {
             if (!_skipVersionCheck)
             {
-                OnlineAccess.CheckForNewVersion("http://doena-soft.de/dvdprofiler/3.9.0/versions.xml", this, "CastCrewEdit2", this.GetType().Assembly, silently);
+                OnlineAccess.CheckForNewVersion("http://doena-soft.de/dvdprofiler/3.9.0/versions.xml"
+                    , this
+                    , "CastCrewEdit2"
+                    , this.GetType().Assembly
+                    , silently);
             }
         }
         else
@@ -715,9 +731,11 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
         CreditTypeSoundtrackCheckBox.Checked = Program.DefaultValues.CreditTypeSoundtrack;
     }
 
-    private void OnMovieCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CrewGridAdapter.OnCellValueChanged(sender, e);
+    private void OnMovieCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
+        => CrewGridAdapter.OnCellValueChanged(sender, e);
 
-    private void OnMovieCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e) => CastGridAdapter.OnCellValueChanged(sender, e);
+    private void OnMovieCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
+        => CastGridAdapter.OnCellValueChanged(sender, e);
 
     private void OnMovieCastGenerateButtonClick(object sender, EventArgs e) => this.GenerateCastXml(true);
 
@@ -815,7 +833,11 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
     {
         if (TVShowSeasonsDataGridView.SelectedRows == null || TVShowSeasonsDataGridView.SelectedRows.Count == 0)
         {
-            MessageBox.Show(this, MessageBoxTexts.NoSeasonSelected, MessageBoxTexts.NoSeasonSelectedHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this
+                , MessageBoxTexts.NoSeasonSelected
+                , MessageBoxTexts.NoSeasonSelectedHeader
+                , MessageBoxButtons.OK
+                , MessageBoxIcon.Warning);
 
             return;
         }
@@ -1019,8 +1041,20 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
-        CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage, true);
+        CastGridAdapter.CopyToClipboard(MovieCastDataGridView
+            , _movieTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , true);
+        CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView
+            , _movieTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage
+            , true);
     }
 
     private DefaultValues GetDefaultValues()
@@ -1219,7 +1253,10 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
     {
         try
         {
-            Clipboard.SetDataObject(GoofsTextBox.Text, true, 4, 250);
+            Clipboard.SetDataObject(GoofsTextBox.Text
+                , true
+                , 4
+                , 250);
         }
         catch
         { }
@@ -1249,7 +1286,12 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         HasAgreed = true;
 
-        CastGridAdapter.CopyExtendedToClipboard(MovieCastDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage);
+        CastGridAdapter.CopyExtendedToClipboard(MovieCastDataGridView
+            , _movieTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage);
 
         _log.Show(LogWebBrowser);
 
@@ -1273,7 +1315,12 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         HasAgreed = true;
 
-        CrewGridAdapter.CopyExtendedToClipboard(MovieCrewDataGridView, _movieTitle, _log, Program.DefaultValues.UseFakeBirthYears, Program.DefaultValues.DisableDuplicatesMessageBox, AddMessage);
+        CrewGridAdapter.CopyExtendedToClipboard(MovieCrewDataGridView
+            , _movieTitle
+            , _log
+            , Program.DefaultValues.UseFakeBirthYears
+            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AddMessage);
 
         _log.Show(LogWebBrowser);
 

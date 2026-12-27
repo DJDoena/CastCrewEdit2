@@ -1,10 +1,10 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -24,7 +24,9 @@ public sealed class FillCastRowsTests : GridTestBase
 
         for (var rowIndex = 0; rowIndex < castList.Count; rowIndex++)
         {
-            Assert.AreSame(castList[rowIndex], grid.Rows[rowIndex].Tag, $"row {rowIndex}");
+            Assert.AreSame(castList[rowIndex]
+                , grid.Rows[rowIndex].Tag
+                , $"row {rowIndex}");
         }
     }
 
@@ -33,7 +35,13 @@ public sealed class FillCastRowsTests : GridTestBase
     {
         var grid = this.CreateFilledCastGrid([CastTitle()]);
 
-        CastGridAdapter.FillRows(grid, [Actor("John", "Doe", "nm0000101", "Hero")], false, false);
+        CastGridAdapter.FillRows(grid
+            , [Actor("John"
+                , "Doe"
+                , "nm0000101"
+                , "Hero")]
+            , false
+            , false);
 
         Assert.AreEqual(2, grid.Rows.Count);
         Assert.AreEqual(FirstNames.Title, grid.Rows[0].Cells[ColumnNames.FirstName].Value);
@@ -43,7 +51,16 @@ public sealed class FillCastRowsTests : GridTestBase
     [TestMethod]
     public void Fill_MapsEveryCellValue()
     {
-        var actor = Actor("Jane", "Roe", "nm0000102", "Villain", birthYear: "1960", middleName: "Q.", voice: "True", uncredited: "True", creditedAs: "Janie Roe", originalCredit: "Jane Roe ... Villain");
+        var actor = Actor("Jane"
+            , "Roe"
+            , "nm0000102"
+            , "Villain"
+            , birthYear: "1960"
+            , middleName: "Q."
+            , voice: "True"
+            , uncredited: "True"
+            , creditedAs: "Janie Roe"
+            , originalCredit: "Jane Roe ... Villain");
 
         var grid = this.CreateFilledCastGrid([actor]);
 
@@ -100,7 +117,12 @@ public sealed class FillCastRowsTests : GridTestBase
     [DataRow(true, true)]
     public void DividerRow_IsLightBlue_EntirelyReadOnly_UpDownFollowFlags(bool isFirstDivider, bool isLastDivider)
     {
-        var grid = this.CreateFilledCastGrid([CastDivider(1, "1", "Pilot", "tt0000011")], isFirstDivider, isLastDivider);
+        var grid = this.CreateFilledCastGrid([CastDivider(1
+            , "1"
+            , "Pilot"
+            , "tt0000011")]
+            , isFirstDivider
+            , isLastDivider);
 
         var row = grid.Rows[0];
 
@@ -155,9 +177,17 @@ public sealed class FillCastRowsTests : GridTestBase
     [TestMethod]
     public void AdditionalRow_IsLightGreen_AndBirthYearCellIsNotGrayed()
     {
-        var additional = Actor("John", "Doe", "nm0000101", "Hero (older)", birthYearWasRetrieved: false, isAdditionalRow: true);
+        var additional = Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero (older)"
+            , birthYearWasRetrieved: false
+            , isAdditionalRow: true);
 
-        var grid = this.CreateFilledCastGrid([Actor("Jane", "Roe", "nm0000102", "Villain"), additional]);
+        var grid = this.CreateFilledCastGrid([Actor("Jane"
+            , "Roe"
+            , "nm0000102"
+            , "Villain"), additional]);
 
         var row = grid.Rows[1];
 
@@ -182,7 +212,13 @@ public sealed class FillCastRowsTests : GridTestBase
     [TestMethod]
     public void MoveButtons_WithoutTitle_FirstRowCannotMoveUp()
     {
-        var grid = this.CreateFilledCastGrid([Actor("John", "Doe", "nm0000101", "Hero"), Actor("Jane", "Roe", "nm0000102", "Villain")]);
+        var grid = this.CreateFilledCastGrid([Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero"), Actor("Jane"
+                , "Roe"
+                , "nm0000102"
+                , "Villain")]);
 
         Assert.IsFalse(ButtonCell(grid.Rows[0], ColumnNames.MoveUp).Enabled);
         Assert.IsTrue(ButtonCell(grid.Rows[0], ColumnNames.MoveDown).Enabled);
@@ -196,7 +232,9 @@ public sealed class FillCastRowsTests : GridTestBase
     [TestMethod]
     public void MoveButtons_TvCast_DividersDoNotShiftTheUpOffset()
     {
-        var grid = this.CreateFilledCastGrid(TvCast(), isFirstDivider: true, isLastDivider: false);
+        var grid = this.CreateFilledCastGrid(TvCast()
+            , isFirstDivider: true
+            , isLastDivider: false);
 
         Assert.IsTrue(ButtonCell(grid.Rows[2], ColumnNames.MoveUp).Enabled);
         Assert.IsFalse(ButtonCell(grid.Rows[6], ColumnNames.MoveDown).Enabled);

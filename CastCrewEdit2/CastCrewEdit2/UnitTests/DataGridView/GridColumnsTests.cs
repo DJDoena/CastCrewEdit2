@@ -1,8 +1,8 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
 using System.Linq;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -11,36 +11,43 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 [TestCategory(Category)]
 public sealed class GridColumnsTests : GridTestBase
 {
-    private static readonly string[] _castColumnNames =
-    [
-        ColumnNames.FirstName,
-        ColumnNames.MiddleName,
-        ColumnNames.LastName,
-        ColumnNames.BirthYear,
-        ColumnNames.Role,
-        ColumnNames.Voice,
-        ColumnNames.Uncredited,
-        ColumnNames.CreditedAs,
-        ColumnNames.Link,
-        ColumnNames.MoveUp,
-        ColumnNames.MoveDown,
-        ColumnNames.RemoveRow,
-        ColumnNames.OriginalCredit,
-    ];
+    private static readonly string[] _castColumnNames;
 
-    private static readonly string[] _crewColumnNames =
-    [
-        ColumnNames.FirstName,
-        ColumnNames.MiddleName,
-        ColumnNames.LastName,
-        ColumnNames.BirthYear,
-        ColumnNames.CreditType,
-        ColumnNames.CreditSubtype,
-        ColumnNames.CustomRole,
-        ColumnNames.CreditedAs,
-        ColumnNames.Link,
-        ColumnNames.OriginalCredit,
-    ];
+    private static readonly string[] _crewColumnNames;
+
+    static GridColumnsTests()
+    {
+        _castColumnNames =
+        [
+            ColumnNames.FirstName,
+            ColumnNames.MiddleName,
+            ColumnNames.LastName,
+            ColumnNames.BirthYear,
+            ColumnNames.Role,
+            ColumnNames.Voice,
+            ColumnNames.Uncredited,
+            ColumnNames.CreditedAs,
+            ColumnNames.Link,
+            ColumnNames.MoveUp,
+            ColumnNames.MoveDown,
+            ColumnNames.RemoveRow,
+            ColumnNames.OriginalCredit,
+        ];
+
+        _crewColumnNames =
+        [
+            ColumnNames.FirstName,
+            ColumnNames.MiddleName,
+            ColumnNames.LastName,
+            ColumnNames.BirthYear,
+            ColumnNames.CreditType,
+            ColumnNames.CreditSubtype,
+            ColumnNames.CustomRole,
+            ColumnNames.CreditedAs,
+            ColumnNames.Link,
+            ColumnNames.OriginalCredit,
+        ];
+    }
 
     [TestMethod]
     public void CastColumns_HaveExpectedOrderAndNames()
@@ -74,18 +81,28 @@ public sealed class GridColumnsTests : GridTestBase
 
         for (var columnIndex = 0; columnIndex < expected.Length; columnIndex++)
         {
-            var column = grid.Columns[columnIndex];
+            AssertColumnType(expected[columnIndex], grid.Columns[columnIndex]);
+        }
+    }
 
-            if (expected[columnIndex] == null)
-            {
-                Assert.IsInstanceOfType<DataGridViewButtonColumn>(column, column.Name);
-                Assert.AreEqual("DataGridViewDisableButtonColumn", column.GetType().Name, column.Name);
-                Assert.IsInstanceOfType<DataGridViewDisableButtonCell>(column.CellTemplate, column.Name);
-            }
-            else
-            {
-                Assert.AreEqual(expected[columnIndex], column.GetType(), column.Name);
-            }
+    /// <summary>
+    /// A <c>null</c> expected type stands for the internal disable-button column type.
+    /// </summary>
+    private static void AssertColumnType(Type expected, DataGridViewColumn column)
+    {
+        if (expected == null)
+        {
+            Assert.IsInstanceOfType<DataGridViewButtonColumn>(column, column.Name);
+            Assert.AreEqual("DataGridViewDisableButtonColumn"
+                , column.GetType().Name
+                , column.Name);
+            Assert.IsInstanceOfType<DataGridViewDisableButtonCell>(column.CellTemplate, column.Name);
+        }
+        else
+        {
+            Assert.AreEqual(expected
+                , column.GetType()
+                , column.Name);
         }
     }
 
@@ -106,7 +123,9 @@ public sealed class GridColumnsTests : GridTestBase
 
         foreach (DataGridViewColumn column in grid.Columns)
         {
-            Assert.AreEqual(DataGridViewColumnSortMode.NotSortable, column.SortMode, column.Name);
+            Assert.AreEqual(DataGridViewColumnSortMode.NotSortable
+                , column.SortMode
+                , column.Name);
         }
     }
 
@@ -188,7 +207,9 @@ public sealed class GridColumnsTests : GridTestBase
 
         foreach (DataGridViewColumn column in grid.Columns)
         {
-            Assert.AreEqual(DataGridViewColumnSortMode.NotSortable, column.SortMode, column.Name);
+            Assert.AreEqual(DataGridViewColumnSortMode.NotSortable
+                , column.SortMode
+                , column.Name);
         }
     }
 

@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

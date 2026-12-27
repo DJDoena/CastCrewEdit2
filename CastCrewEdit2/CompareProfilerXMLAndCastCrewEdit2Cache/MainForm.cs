@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2;
 using DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache.Properties;
 using DoenaSoft.DVDProfiler.DVDProfilerHelper;
 using DoenaSoft.DVDProfiler.DVDProfilerXML;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using DoenaSoft.ToolBox.Generics;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache
 {
@@ -19,8 +19,8 @@ namespace DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache
         public MainForm(bool skipVersionCheck)
         {
             SkipVersionCheck = skipVersionCheck;
-            InitializeComponent();
-            Icon = Properties.Resource.djdsoft;
+            this.InitializeComponent();
+            this.Icon = Properties.Resource.djdsoft;
             if ((string.IsNullOrEmpty(Settings.Default.CacheFile) == false) && (File.Exists(Settings.Default.CacheFile)))
             {
                 CacheFileTextBox.Text = Settings.Default.CacheFile;
@@ -38,7 +38,7 @@ namespace DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache
             {
                 OnlineAccess.Init("Doena Soft.", "CompareProfilerXMLAndCastCrewEdit2Cache");
                 OnlineAccess.CheckForNewVersion("http://doena-soft.de/dvdprofiler/3.9.0/versions.xml", this, "CompareProfilerXMLAndCastCrewEdit2Cache"
-                    , GetType().Assembly, true);
+                    , this.GetType().Assembly, true);
             }
         }
 
@@ -306,7 +306,7 @@ namespace DoenaSoft.DVDProfiler.CompareProfilerXMLAndCastCrewEdit2Cache
 
         private void OnMainFormLoad(object sender, EventArgs e)
         {
-            CheckForNewVersion();
+            this.CheckForNewVersion();
         }
 
         private void OnCollectionDataGridViewCellContentClick(object sender, DataGridViewCellEventArgs e)

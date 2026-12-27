@@ -1,12 +1,12 @@
 ﻿namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Implementations
 {
+    using AbstractionLayer.IOServices;
+    using CastCrewEdit2;
     using System;
     using System.Collections.Generic;
     using System.Drawing;
     using System.IO;
     using System.Text;
-    using AbstractionLayer.IOServices;
-    using CastCrewEdit2;
 
     public sealed class Log : ILog
     {
@@ -70,7 +70,7 @@
 
             foreach (var item in persons)
             {
-                var name = CreatePersonOutput(item, persons);
+                var name = this.CreatePersonOutput(item, persons);
 
                 nameList.Append(name);
             }
@@ -79,7 +79,7 @@
         }
 
         public string CreatePersonOutput(PersonInfo person)
-            => (CreatePersonOutput(person, null));
+            => (this.CreatePersonOutput(person, null));
 
         public string CreatePersonLinkHtml(string personLink)
             => ($"<a href=\"{PersonUrl}{personLink}/\" target=\"_blank\">{personLink}</a>");
@@ -90,7 +90,7 @@
             {
                 using (var sr = new StreamWriter(fs, Encoding.UTF8))
                 {
-                    var text = ToString();
+                    var text = this.ToString();
 
                     sr.Write(text);
                 }
@@ -114,7 +114,7 @@
         {
             var name = new StringBuilder();
 
-            name.Append(CreatePersonLinkHtml(person));
+            name.Append(this.CreatePersonLinkHtml(person));
             name.Append(": ");
             name.AppendLine(person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, true, others));
 
@@ -122,7 +122,7 @@
         }
 
         private string CreatePersonLinkHtml(PersonInfo person)
-            => (CreatePersonLinkHtml(person.PersonLink));
+            => (this.CreatePersonLinkHtml(person.PersonLink));
 
         public override string ToString()
         {

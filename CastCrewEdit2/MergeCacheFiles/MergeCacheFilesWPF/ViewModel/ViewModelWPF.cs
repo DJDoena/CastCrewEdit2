@@ -1,9 +1,9 @@
-﻿using System;
+﻿using DoenaSoft.AbstractionLayer.IOServices;
+using DoenaSoft.AbstractionLayer.UIServices;
+using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-using DoenaSoft.AbstractionLayer.IOServices;
-using DoenaSoft.AbstractionLayer.UIServices;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 {
@@ -23,8 +23,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             , IModel model)
             : base(uiServices, ioServices, model)
         {
-            model.ProgressMaxChanged += OnModelProgressMaxChanged;
-            model.ProgressValueChanged += OnModelProgressValueChanged;
+            model.ProgressMaxChanged += this.OnModelProgressMaxChanged;
+            model.ProgressValueChanged += this.OnModelProgressValueChanged;
             m_TaskIsRunning = false;
             m_ProgressValue = 0;
             m_ProgressMax = int.MaxValue;
@@ -47,7 +47,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             protected set
             {
                 base.LeftFileName = value;
-                OnPropertyChanged("LeftFileName");
+                this.OnPropertyChanged("LeftFileName");
             }
         }
 
@@ -60,7 +60,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             protected set
             {
                 base.RightFileName = value;
-                OnPropertyChanged("RightFileName");
+                this.OnPropertyChanged("RightFileName");
             }
         }
 
@@ -73,37 +73,37 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             protected set
             {
                 base.TargetFileName = value;
-                OnPropertyChanged("TargetFileName");
+                this.OnPropertyChanged("TargetFileName");
             }
         }
 
         public override void Merge()
         {
-            SetTaskIsRunning();
+            this.SetTaskIsRunning();
             base.Merge();
-            UnsetTaskIsRunning();
+            this.UnsetTaskIsRunning();
         }
 
         public override void MergeThirdFile()
         {
-            SetTaskIsRunning();
+            this.SetTaskIsRunning();
             base.MergeThirdFile();
-            UnsetTaskIsRunning();
+            this.UnsetTaskIsRunning();
         }
 
         public override bool CanExecuteMerge()
         {
-            return ((CanExecute()) && (base.CanExecuteMerge()));
+            return ((this.CanExecute()) && (base.CanExecuteMerge()));
         }
 
         public override bool CanExecuteMergeIntoThirdFile()
         {
-            return ((CanExecute()) && (base.CanExecuteMergeIntoThirdFile()));
+            return ((this.CanExecute()) && (base.CanExecuteMergeIntoThirdFile()));
         }
 
         public override bool CanExecuteClearFileNames()
         {
-            return ((CanExecute()) && (base.CanExecuteClearFileNames()));
+            return ((this.CanExecute()) && (base.CanExecuteClearFileNames()));
         }
         #endregion
 
@@ -113,7 +113,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         {
             get
             {
-                return (new RelayCommand(SelectLeftFileName, CanExecute));
+                return (new RelayCommand(this.SelectLeftFileName, this.CanExecute));
             }
         }
 
@@ -121,7 +121,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         {
             get
             {
-                return (new RelayCommand(SelectRightFileName, CanExecute));
+                return (new RelayCommand(this.SelectRightFileName, this.CanExecute));
             }
         }
 
@@ -129,7 +129,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         {
             get
             {
-                return (new RelayCommand(SelectTargetFileName, CanExecute));
+                return (new RelayCommand(this.SelectTargetFileName, this.CanExecute));
             }
         }
 
@@ -137,7 +137,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         {
             get
             {
-                return (new RelayCommandAsync(Merge, CanExecuteMerge));
+                return (new RelayCommandAsync(this.Merge, this.CanExecuteMerge));
             }
         }
 
@@ -145,7 +145,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         {
             get
             {
-                return (new RelayCommandAsync(MergeThirdFile, CanExecuteMergeIntoThirdFile));
+                return (new RelayCommandAsync(this.MergeThirdFile, this.CanExecuteMergeIntoThirdFile));
             }
         }
 
@@ -153,7 +153,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         {
             get
             {
-                return (new RelayCommand(ClearFileNames, CanExecuteClearFileNames));
+                return (new RelayCommand(this.ClearFileNames, this.CanExecuteClearFileNames));
             }
         }
 
@@ -183,7 +183,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
                 action = delegate ()
                     {
                         m_TaskIsRunning = value;
-                        OnPropertyChanged("TaskIsRunning");
+                        this.OnPropertyChanged("TaskIsRunning");
                     };
                 if (Application.Current.Dispatcher.CheckAccess())
                 {
@@ -222,8 +222,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
                 action = delegate ()
                     {
                         m_ProgressMax = value;
-                        OnPropertyChanged("ProgressMax");
-                        OnPropertyChanged("ProgressInfinity");
+                        this.OnPropertyChanged("ProgressMax");
+                        this.OnPropertyChanged("ProgressInfinity");
                     };
                 if (Application.Current.Dispatcher.CheckAccess())
                 {
@@ -262,7 +262,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
                 action = delegate ()
                     {
                         m_ProgressValue = value;
-                        OnPropertyChanged("ProgressValue");
+                        this.OnPropertyChanged("ProgressValue");
                     };
                 if (Application.Current.Dispatcher.CheckAccess())
                 {
@@ -300,18 +300,18 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         private void OnModelProgressValueChanged(object sender, EventArgs<int> e)
         {
-            ProgressValue = e.Value;
+            this.ProgressValue = e.Value;
         }
 
         private void OnModelProgressMaxChanged(object sender, EventArgs<int> e)
         {
             if (e.Value >= 0)
             {
-                ProgressMax = e.Value;
+                this.ProgressMax = e.Value;
             }
             else
             {
-                ProgressMax = int.MaxValue;
+                this.ProgressMax = int.MaxValue;
             }
         }
 
@@ -325,17 +325,17 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         private void SetTaskIsRunning()
         {
-            TaskIsRunning = true;
+            this.TaskIsRunning = true;
         }
 
         public void UnsetTaskIsRunning()
         {
-            TaskIsRunning = false;
+            this.TaskIsRunning = false;
         }
 
         private bool CanExecute()
         {
-            return (TaskIsRunning == false);
+            return (this.TaskIsRunning == false);
         }
     }
 }

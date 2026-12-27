@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
 using DoenaSoft.JsonFragmentParser;
 using System;
 using System.Collections.Generic;

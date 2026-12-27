@@ -1,6 +1,6 @@
-﻿using System;
-using DoenaSoft.AbstractionLayer.IOServices;
+﻿using DoenaSoft.AbstractionLayer.IOServices;
 using DoenaSoft.AbstractionLayer.UIServices;
+using System;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 {
@@ -97,9 +97,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         public void SelectLeftFileName()
         {
-            string fileName;
 
-            if (this.ShowOpenFileDialog(this.LeftFileName, out fileName))
+            if (this.ShowOpenFileDialog(this.LeftFileName, out var fileName))
             {
                 this.LeftFileName = fileName;
             }
@@ -107,9 +106,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         public void SelectRightFileName()
         {
-            string fileName;
 
-            if (this.ShowOpenFileDialog(this.RightFileName, out fileName))
+            if (this.ShowOpenFileDialog(this.RightFileName, out var fileName))
             {
                 this.RightFileName = fileName;
             }
@@ -117,9 +115,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         public void SelectTargetFileName()
         {
-            string fileName;
 
-            if (this.ShowSaveFileDialog(this.TargetFileName, out fileName))
+            if (this.ShowSaveFileDialog(this.TargetFileName, out var fileName))
             {
                 this.TargetFileName = fileName;
             }

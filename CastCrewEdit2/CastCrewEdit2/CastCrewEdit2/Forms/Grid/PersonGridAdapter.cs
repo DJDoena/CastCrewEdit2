@@ -18,20 +18,44 @@ internal static class PersonGridAdapter
 {
     #region Services
 
-    public static void GetBirthYears(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
+    public static void GetBirthYears(DataGridView dataGridView
+        , Dictionary<string, PersonInfo> persons
+        , DefaultValues defaultValues
+        , Log log
+        , bool isCast
+        , Action<MessageEntry> addMessage
+        , SetProgress setProgress)
         => GridFillMode.Run(dataGridView, () =>
         {
             var rows = dataGridView.Rows;
 
-            BirthYearService.GetBirthYears(GetRowModels<PersonInfo>(dataGridView), persons, defaultValues, log, isCast, addMessage, setProgress
-                , (rowIndex, birthYear) => SetBirthYearCell(rows[rowIndex], birthYear, isCast)
+            BirthYearService.GetBirthYears(GetRowModels<PersonInfo>(dataGridView)
+                , persons
+                , defaultValues
+                , log
+                , isCast
+                , addMessage
+                , setProgress
+                , (rowIndex, birthYear) => SetBirthYearCell(rows[rowIndex]
+                    , birthYear
+                    , isCast)
                 , (rowIndex, firstRowIndex) => CopyBirthYearCell(rows[firstRowIndex], rows[rowIndex]));
         });
 
-    public static void GetHeadshots(DataGridView dataGridView, DefaultValues defaultValues, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => GridFillMode.Run(dataGridView, () => HeadshotService.GetHeadshots(GetRowModels<PersonInfo>(dataGridView), defaultValues, isCast, addMessage, setProgress));
+    public static void GetHeadshots(DataGridView dataGridView
+        , DefaultValues defaultValues
+        , bool isCast
+        , Action<MessageEntry> addMessage
+        , SetProgress setProgress)
+        => GridFillMode.Run(dataGridView, () => HeadshotService.GetHeadshots(GetRowModels<PersonInfo>(dataGridView)
+            , defaultValues
+            , isCast
+            , addMessage
+            , setProgress));
 
-    private static void SetBirthYearCell(DataGridViewRow row, string birthYear, bool isCast)
+    private static void SetBirthYearCell(DataGridViewRow row
+        , string birthYear
+        , bool isCast)
     {
         var cell = row.Cells[ColumnNames.BirthYear];
 
@@ -61,7 +85,9 @@ internal static class PersonGridAdapter
 
     #region Columns and rows
 
-    internal static T CreateColumn<T>(string name, string headerText, bool readOnly = false)
+    internal static T CreateColumn<T>(string name
+        , string headerText
+        , bool readOnly = false)
         where T : DataGridViewColumn, new()
         => new()
         {
@@ -103,10 +129,15 @@ internal static class PersonGridAdapter
         return row;
     }
 
-    internal static void SetCellValue(DataGridView dataGridView, DataGridViewRow row, string columnName, object value)
+    internal static void SetCellValue(DataGridView dataGridView
+        , DataGridViewRow row
+        , string columnName
+        , object value)
         => row.Cells[dataGridView.Columns[columnName].Index].Value = value;
 
-    internal static DataGridViewCell GetCell(DataGridView dataGridView, DataGridViewRow row, string columnName)
+    internal static DataGridViewCell GetCell(DataGridView dataGridView
+        , DataGridViewRow row
+        , string columnName)
         => row.Cells[dataGridView.Columns[columnName].Index];
 
     internal static List<T> GetRowModels<T>(DataGridView dataGridView)
@@ -120,5 +151,8 @@ internal static class PersonGridAdapter
     #endregion
 
     internal static void ShowCopyToClipboardFailed()
-        => MessageBox.Show(MessageBoxTexts.CopyToClipboardFailed, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+        => MessageBox.Show(MessageBoxTexts.CopyToClipboardFailed
+            , MessageBoxTexts.ErrorHeader
+            , MessageBoxButtons.OK
+            , MessageBoxIcon.Exclamation);
 }

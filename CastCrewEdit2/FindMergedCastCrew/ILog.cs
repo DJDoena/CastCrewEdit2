@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using DoenaSoft.DVDProfiler.CastCrewEdit2;
+using System.Collections.Generic;
 using System.Drawing;
-using DoenaSoft.DVDProfiler.CastCrewEdit2;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew
 {

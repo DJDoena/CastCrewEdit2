@@ -13,7 +13,12 @@ internal static class GridFillMode
     /// <summary>
     /// Per-grid nesting depth of programmatic fills. While a grid's depth is > 0, its cell-changed handlers do not sync back into the model.
     /// </summary>
-    private static readonly ConditionalWeakTable<DataGridView, StrongBox<int>> _dataFillDepths = new();
+    private static readonly ConditionalWeakTable<DataGridView, StrongBox<int>> _dataFillDepths;
+
+    static GridFillMode()
+    {
+        _dataFillDepths = new ConditionalWeakTable<DataGridView, StrongBox<int>>();
+    }
 
     internal static void Run(DataGridView dataGridView, Action action)
     {

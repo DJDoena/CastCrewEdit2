@@ -1,6 +1,6 @@
-using System.IO;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.IO;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests;
 
@@ -19,7 +19,8 @@ public class FileServiceTests
     }
 
     [TestCleanup]
-    public void TestCleanup() => Directory.Delete(_root, true);
+    public void TestCleanup()
+        => Directory.Delete(_root, true);
 
     [TestMethod]
     public void PrepareImageFolders_CreatesMissingFolders()
@@ -64,8 +65,12 @@ public class FileServiceTests
     {
         this.CreateFile(@"Images\DVD Profiler\a.jpg");
 
-        Assert.IsFalse(HeadshotFileService.CopyToCreditPhotosFolder(_root, Path.Combine(_root, "Missing"), false));
-        Assert.IsFalse(HeadshotFileService.CopyToCreditPhotosFolder(_root, null, false));
+        Assert.IsFalse(HeadshotFileService.CopyToCreditPhotosFolder(_root
+            , Path.Combine(_root, "Missing")
+            , false));
+        Assert.IsFalse(HeadshotFileService.CopyToCreditPhotosFolder(_root
+            , null
+            , false));
     }
 
     [TestMethod]
@@ -76,7 +81,9 @@ public class FileServiceTests
         var target = Path.Combine(_root, "CreditPhotos");
         this.CreateFile(@"CreditPhotos\existing.jpg", "target");
 
-        Assert.IsTrue(HeadshotFileService.CopyToCreditPhotosFolder(_root, target, false));
+        Assert.IsTrue(HeadshotFileService.CopyToCreditPhotosFolder(_root
+            , target
+            , false));
 
         Assert.AreEqual("new", File.ReadAllText(Path.Combine(target, "new.jpg")));
         Assert.AreEqual("target", File.ReadAllText(Path.Combine(target, "existing.jpg")));
@@ -89,7 +96,9 @@ public class FileServiceTests
         var target = Path.Combine(_root, "CreditPhotos");
         this.CreateFile(@"CreditPhotos\existing.jpg", "target");
 
-        Assert.IsTrue(HeadshotFileService.CopyToCreditPhotosFolder(_root, target, true));
+        Assert.IsTrue(HeadshotFileService.CopyToCreditPhotosFolder(_root
+            , target
+            , true));
 
         Assert.AreEqual("source", File.ReadAllText(Path.Combine(target, "existing.jpg")));
     }

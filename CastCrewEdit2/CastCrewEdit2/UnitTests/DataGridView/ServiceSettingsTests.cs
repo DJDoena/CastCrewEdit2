@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using System.Threading;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
+using System.Threading;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
@@ -17,7 +17,10 @@ public sealed class ServiceSettingsTests : GridTestBase
 {
     private const string MaxLink = "nm0000103";
 
-    private static PersonInfo Cached(string link, string birthYear, bool birthYearWasRetrieved, string fakeBirthYear = null)
+    private static PersonInfo Cached(string link
+        , string birthYear
+        , bool birthYearWasRetrieved
+        , string fakeBirthYear = null)
         => new()
         {
             FirstName = "Max",
@@ -30,7 +33,12 @@ public sealed class ServiceSettingsTests : GridTestBase
         };
 
     private static CastInfo Max()
-        => Actor("Max", "Mustermann", MaxLink, "Sidekick", birthYear: string.Empty, birthYearWasRetrieved: false);
+        => Actor("Max"
+            , "Mustermann"
+            , MaxLink
+            , "Sidekick"
+            , birthYear: string.Empty
+            , birthYearWasRetrieved: false);
 
     [TestMethod]
     public void BirthYear_RetrieveWhenLocalCacheEmpty_ComesFromTheParameter()
@@ -40,11 +48,18 @@ public sealed class ServiceSettingsTests : GridTestBase
 
         var defaultValues = new DefaultValues() { TakeBirthYearFromLocalCache = true, RetrieveBirthYearWhenLocalCacheEmpty = true };
 
-        var persons = new Dictionary<string, PersonInfo>() { { MaxLink, Cached(MaxLink, string.Empty, birthYearWasRetrieved: true) } };
+        var persons = new Dictionary<string, PersonInfo>() { { MaxLink, Cached(MaxLink
+            , string.Empty
+            , birthYearWasRetrieved: true) } };
 
         this.SeedBirthYearCache(MaxLink, "1985");
 
-        var birthYear = BirthYearService.GetBirthYear(persons, defaultValues, this.Log, true, this.AddMessage, Max());
+        var birthYear = BirthYearService.GetBirthYear(persons
+            , defaultValues
+            , this.Log
+            , true
+            , this.AddMessage
+            , Max());
 
         Assert.AreEqual("1985", birthYear);
         Assert.AreEqual("1985", persons[MaxLink].BirthYear);
@@ -59,12 +74,22 @@ public sealed class ServiceSettingsTests : GridTestBase
 
         var defaultValues = new DefaultValues() { TakeBirthYearFromLocalCache = true, UseFakeBirthYears = useFakeBirthYears };
 
-        var persons = new Dictionary<string, PersonInfo>() { { MaxLink, Cached(MaxLink, "1980", birthYearWasRetrieved: true, fakeBirthYear: "12345") } };
+        var persons = new Dictionary<string, PersonInfo>() { { MaxLink, Cached(MaxLink
+            , "1980"
+            , birthYearWasRetrieved: true
+            , fakeBirthYear: "12345") } };
 
-        _ = BirthYearService.GetBirthYear(persons, defaultValues, this.Log, true, this.AddMessage, Max());
+        _ = BirthYearService.GetBirthYear(persons
+            , defaultValues
+            , this.Log
+            , true
+            , this.AddMessage
+            , Max());
 
         Assert.AreEqual(1, this.Messages.Count);
-        Assert.AreEqual(useFakeBirthYears, this.Messages[0].Message.Contains("(12345)"), this.Messages[0].Message);
+        Assert.AreEqual(useFakeBirthYears
+            , this.Messages[0].Message.Contains("(12345)")
+            , this.Messages[0].Message);
     }
 
     [TestMethod]
@@ -78,7 +103,18 @@ public sealed class ServiceSettingsTests : GridTestBase
 
         var threadIds = new List<int>();
 
-        HeadshotService.GetHeadshots(new List<PersonInfo>() { Max() }, useBrowserWindow, _ => { lock (threadIds) { threadIds.Add(Thread.CurrentThread.ManagedThreadId); } }, () => { });
+        HeadshotService.GetHeadshots(new List<PersonInfo>() { Max() }
+            , useBrowserWindow
+            , _ =>
+            {
+                lock (threadIds)
+                {
+                    threadIds.Add(Thread.CurrentThread.ManagedThreadId);
+                }
+            }
+            , () =>
+            {
+            });
 
         Assert.AreEqual(1, threadIds.Count);
         Assert.AreEqual(useBrowserWindow, threadIds[0] == callingThreadId);
@@ -89,13 +125,24 @@ public sealed class ServiceSettingsTests : GridTestBase
     {
         Program.DefaultValues.UseFakeBirthYears = false;
 
-        SeedSameNamePersons(Program.CastCache, Program.PossibleCastDuplicateCache
-            , Cached("nm0012345", string.Empty, birthYearWasRetrieved: true)
-            , Cached("nm0054321", string.Empty, birthYearWasRetrieved: true));
+        SeedSameNamePersons(Program.CastCache
+            , Program.PossibleCastDuplicateCache
+            , Cached("nm0012345"
+                , string.Empty
+                , birthYearWasRetrieved: true)
+            , Cached("nm0054321"
+                , string.Empty
+                , birthYearWasRetrieved: true));
 
-        var grid = this.CreateFilledCastGrid([Actor("Max", "Mustermann", "nm0012345", "Hero", birthYear: string.Empty)]);
+        var grid = this.CreateFilledCastGrid([Actor("Max"
+            , "Mustermann"
+            , "nm0012345"
+            , "Hero"
+            , birthYear: string.Empty)]);
 
-        _ = this.ExportCast(grid, embedded: false, useFakeBirthYears: true);
+        _ = this.ExportCast(grid
+            , embedded: false
+            , useFakeBirthYears: true);
 
         Assert.AreEqual(1, this.Messages.Count);
         Assert.IsTrue(this.Messages[0].Message.Contains("(12345)"), this.Messages[0].Message);
@@ -107,13 +154,24 @@ public sealed class ServiceSettingsTests : GridTestBase
     {
         Program.DefaultValues.DisableDuplicatesMessageBox = true;
 
-        SeedSameNamePersons(Program.CastCache, Program.PossibleCastDuplicateCache
-            , Cached("nm0000101", "1950", birthYearWasRetrieved: true)
-            , Cached("nm0000105", "1950", birthYearWasRetrieved: true));
+        SeedSameNamePersons(Program.CastCache
+            , Program.PossibleCastDuplicateCache
+            , Cached("nm0000101"
+                , "1950"
+                , birthYearWasRetrieved: true)
+            , Cached("nm0000105"
+                , "1950"
+                , birthYearWasRetrieved: true));
 
-        var grid = this.CreateFilledCastGrid([Actor("Max", "Mustermann", "nm0000101", "Hero", birthYear: string.Empty)]);
+        var grid = this.CreateFilledCastGrid([Actor("Max"
+            , "Mustermann"
+            , "nm0000101"
+            , "Hero"
+            , birthYear: string.Empty)]);
 
-        _ = this.ExportCast(grid, embedded: false, disableDuplicatesMessageBox: false);
+        _ = this.ExportCast(grid
+            , embedded: false
+            , disableDuplicatesMessageBox: false);
 
         Assert.AreEqual(1, this.Messages.Count);
     }

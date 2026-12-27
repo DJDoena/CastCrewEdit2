@@ -8,7 +8,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
     {
         public ProcessData()
         {
-            Clear();
+            this.Clear();
         }
 
         #region IProcessDataForSerialization
@@ -27,13 +27,13 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 
         public void Clear()
         {
-            Log = null;
+            this.Log = null;
 
-            ProcessedPersons = new HashSet<string>();
+            this.ProcessedPersons = new HashSet<string>();
 
-            Removals = new HashSet<string>();
+            this.Removals = new HashSet<string>();
 
-            Updates = new Dictionary<string, string>();
+            this.Updates = new Dictionary<string, string>();
         }
 
         #endregion

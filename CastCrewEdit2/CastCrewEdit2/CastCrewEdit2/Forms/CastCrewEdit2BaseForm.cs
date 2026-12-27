@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
@@ -155,7 +155,9 @@ public class CastCrewEdit2BaseForm : Form
 
                         if (editForm.ShowDialog(this) == DialogResult.Yes)
                         {
-                            IMDbParser.InitList(fileName, fileNameType, entry => entry.Show(this));
+                            IMDbParser.InitList(fileName
+                                , fileNameType
+                                , entry => entry.Show(this));
                         }
 
                         break;
@@ -165,7 +167,9 @@ public class CastCrewEdit2BaseForm : Form
                         using var editForm = new EditConfigFileForm(fileName, name);
                         if (editForm.ShowDialog(this) == DialogResult.Yes)
                         {
-                            IMDbParser.InitList(fileName, fileNameType, entry => entry.Show(this));
+                            IMDbParser.InitList(fileName
+                                , fileNameType
+                                , entry => entry.Show(this));
                         }
 
                         break;

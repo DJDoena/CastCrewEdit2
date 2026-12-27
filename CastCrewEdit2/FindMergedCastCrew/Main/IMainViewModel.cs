@@ -1,6 +1,6 @@
-﻿using System.ComponentModel;
+﻿using DoenaSoft.AbstractionLayer.Commands;
+using System.ComponentModel;
 using System.Windows.Input;
-using DoenaSoft.AbstractionLayer.Commands;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 {

@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.ToolBox.Generics;
 using System;
 using System.Collections.Generic;
@@ -97,25 +97,34 @@ internal static class IMDbParser
         {
             try
             {
-                return XmlSerializer<IMDbToDVDProfilerCrewRoleTransformation>.Deserialize(fileName);
+                var result = XmlSerializer<IMDbToDVDProfilerCrewRoleTransformation>.Deserialize(fileName);
+                return result;
             }
             catch
             {
-                report(new MessageEntry(string.Format(MessageBoxTexts.FileCantBeRead, fileName), MessageBoxTexts.ErrorHeader, MessageSeverity.Error));
+                report(new MessageEntry(string.Format(MessageBoxTexts.FileCantBeRead, fileName)
+                    , MessageBoxTexts.ErrorHeader
+                    , MessageSeverity.Error));
             }
         }
         else
         {
-            report(new MessageEntry(string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+            report(new MessageEntry(string.Format(MessageBoxTexts.FileDoesNotExist, fileName)
+                , MessageBoxTexts.WarningHeader
+                , MessageSeverity.Warning));
         }
 
-        return new IMDbToDVDProfilerCrewRoleTransformation()
+        var emptyTransformation = new IMDbToDVDProfilerCrewRoleTransformation()
         {
             CreditTypeList = [],
         };
+
+        return emptyTransformation;
     }
 
-    internal static void InitList(string fileName, FileNameType fileNameType, Action<MessageEntry> report)
+    internal static void InitList(string fileName
+        , FileNameType fileNameType
+        , Action<MessageEntry> report)
     {
         switch (fileNameType)
         {
@@ -124,27 +133,38 @@ internal static class IMDbParser
             case FileNameType.LastnameSuffixes:
             case FileNameType.KnownNames:
                 {
-                    NameParser.InitList(fileName, fileNameType, report);
+                    NameParser.InitList(fileName
+                        , fileNameType
+                        , report);
 
                     break;
                 }
             case FileNameType.IgnoreCustomInIMDbCreditType:
                 {
-                    InitList(fileName, out var list, report, false);
+                    InitList(fileName
+                        , out var list
+                        , report
+                        , false);
                     CrewParser.IgnoreCustomInIMDbCreditType = list;
 
                     break;
                 }
             case FileNameType.IgnoreIMDbCreditTypeInOther:
                 {
-                    InitList(fileName, out var list, report, false);
+                    InitList(fileName
+                        , out var list
+                        , report
+                        , false);
                     CrewParser.IgnoreIMDbCreditTypeInOther = list;
 
                     break;
                 }
             case FileNameType.ForcedFakeBirthYears:
                 {
-                    InitList(fileName, out var forcedFakeBirthYears, report, false);
+                    InitList(fileName
+                        , out var forcedFakeBirthYears
+                        , report
+                        , false);
 
                     BirthYearParser.ProcessForcedFakeBirthYears(forcedFakeBirthYears);
 
@@ -153,11 +173,16 @@ internal static class IMDbParser
         }
     }
 
-    internal static void InitList(string fileName, out List<string> list, Action<MessageEntry> report, bool toLower)
+    internal static void InitList(string fileName
+        , out List<string> list
+        , Action<MessageEntry> report
+        , bool toLower)
     {
         if (!InitList(fileName, out list, toLower))
         {
-            report(new MessageEntry(string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+            report(new MessageEntry(string.Format(MessageBoxTexts.FileDoesNotExist, fileName)
+                , MessageBoxTexts.WarningHeader
+                , MessageSeverity.Warning));
         }
     }
 

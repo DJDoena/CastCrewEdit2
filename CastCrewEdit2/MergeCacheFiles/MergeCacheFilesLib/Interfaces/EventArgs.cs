@@ -8,7 +8,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         internal EventArgs(T value)
         {
-            Value = value;
+            this.Value = value;
         }
     }
 }

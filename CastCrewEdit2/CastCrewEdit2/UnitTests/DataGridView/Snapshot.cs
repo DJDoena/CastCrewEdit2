@@ -1,7 +1,7 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -11,7 +11,9 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 /// </summary>
 internal static class Snapshot
 {
-    internal static void Verify(string actual, string name, [CallerFilePath] string callerFilePath = "")
+    internal static void Verify(string actual
+        , string name
+        , [CallerFilePath] string callerFilePath = "")
     {
         var folder = Path.Combine(Path.GetDirectoryName(callerFilePath), "Approved");
 
@@ -33,7 +35,9 @@ internal static class Snapshot
 
         Directory.CreateDirectory(folder);
 
-        File.WriteAllText(receivedFile, actual, new UTF8Encoding(false));
+        File.WriteAllText(receivedFile
+            , actual
+            , new UTF8Encoding(false));
 
         Assert.Fail($"Snapshot '{name}' does not match. Compare '{receivedFile}' with '{approvedFile}' and rename the received file to approve it.");
     }

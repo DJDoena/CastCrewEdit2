@@ -45,7 +45,17 @@ internal static class BirthYearService
 
             try
             {
-                progress = TryGetBirthYearsInTasks(rows, groupedRows, keys, persons, defaultValues, log, isCast, addMessage, onBirthYearDetermined, maxCount, ref keyIndex);
+                progress = TryGetBirthYearsInTasks(rows
+                    , groupedRows
+                    , keys
+                    , persons
+                    , defaultValues
+                    , log
+                    , isCast
+                    , addMessage
+                    , onBirthYearDetermined
+                    , maxCount
+                    , ref keyIndex);
             }
             catch (AggregateException aggrEx)
             {
@@ -60,7 +70,10 @@ internal static class BirthYearService
             }
         }
 
-        AdaptDuplicateRows(rows, groupedRows, setProgress, onDuplicateAdapted);
+        AdaptDuplicateRows(rows
+            , groupedRows
+            , setProgress
+            , onDuplicateAdapted);
     }
 
     /// <summary>
@@ -103,48 +116,99 @@ internal static class BirthYearService
             ? IMDbParser.MaxTasks
             : maxCount - keyIndex;
 
+        var rowIndices = new List<int>(maxTasks);
+
+        for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, keyIndex++)
+        {
+            rowIndices.Add(groupedRows[keys[keyIndex]].First());
+        }
+
         if (!defaultValues.UseBrowserWindowForDownload)
         {
-            var rowIndices = new List<int>(maxTasks);
-
-            var tasks = new List<Task<string>>(maxTasks);
-
-            for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, keyIndex++)
-            {
-                var rowIndex = groupedRows[keys[keyIndex]].First();
-
-                var person = rows[rowIndex];
-
-                var task = Task.Run(() => GetBirthYear(persons, defaultValues, log, isCast, addMessage, person));
-
-                rowIndices.Add(rowIndex);
-
-                tasks.Add(task);
-            }
-
-            Task.WaitAll([.. tasks]);
-
-            for (var taskIndex = 0; taskIndex < tasks.Count; taskIndex++)
-            {
-                NotifyBirthYearDetermined(rowIndices[taskIndex], tasks[taskIndex].Result, onBirthYearDetermined);
-            }
+            GetBirthYearsInParallel(rows
+                , rowIndices
+                , persons
+                , defaultValues
+                , log
+                , isCast
+                , addMessage
+                , onBirthYearDetermined);
         }
         else
         {
-            for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, keyIndex++)
-            {
-                var rowIndex = groupedRows[keys[keyIndex]].First();
-
-                var birthYear = GetBirthYear(persons, defaultValues, log, isCast, addMessage, rows[rowIndex]);
-
-                NotifyBirthYearDetermined(rowIndex, birthYear, onBirthYearDetermined);
-            }
+            GetBirthYearsSequentially(rows
+                , rowIndices
+                , persons
+                , defaultValues
+                , log
+                , isCast
+                , addMessage
+                , onBirthYearDetermined);
         }
 
         return maxTasks;
     }
 
-    private static void NotifyBirthYearDetermined(int rowIndex, string birthYear, Action<int, string> onBirthYearDetermined)
+    private static void GetBirthYearsInParallel(IReadOnlyList<PersonInfo> rows
+        , List<int> rowIndices
+        , Dictionary<string, PersonInfo> persons
+        , DefaultValues defaultValues
+        , Log log
+        , bool isCast
+        , Action<MessageEntry> addMessage
+        , Action<int, string> onBirthYearDetermined)
+    {
+        var tasks = new List<Task<string>>(rowIndices.Count);
+
+        foreach (var rowIndex in rowIndices)
+        {
+            var person = rows[rowIndex];
+
+            tasks.Add(Task.Run(() => GetBirthYear(persons
+                , defaultValues
+                , log
+                , isCast
+                , addMessage
+                , person)));
+        }
+
+        Task.WaitAll([.. tasks]);
+
+        for (var taskIndex = 0; taskIndex < tasks.Count; taskIndex++)
+        {
+            NotifyBirthYearDetermined(rowIndices[taskIndex]
+                , tasks[taskIndex].Result
+                , onBirthYearDetermined);
+        }
+    }
+
+    private static void GetBirthYearsSequentially(IReadOnlyList<PersonInfo> rows
+        , List<int> rowIndices
+        , Dictionary<string, PersonInfo> persons
+        , DefaultValues defaultValues
+        , Log log
+        , bool isCast
+        , Action<MessageEntry> addMessage
+        , Action<int, string> onBirthYearDetermined)
+    {
+        foreach (var rowIndex in rowIndices)
+        {
+            var birthYear = GetBirthYear(persons
+                , defaultValues
+                , log
+                , isCast
+                , addMessage
+                , rows[rowIndex]);
+
+            NotifyBirthYearDetermined(rowIndex
+                , birthYear
+                , onBirthYearDetermined);
+        }
+    }
+
+    private static void NotifyBirthYearDetermined(int rowIndex
+        , string birthYear
+        , Action<int, string> onBirthYearDetermined)
     {
         if (birthYear != null)
         {
@@ -152,32 +216,46 @@ internal static class BirthYearService
         }
     }
 
-    private static void AdaptDuplicateRows(IReadOnlyList<PersonInfo> rows, Dictionary<string, List<int>> groupedRows, SetProgress setProgress, Action<int, int> onDuplicateAdapted)
+    private static void AdaptDuplicateRows(IReadOnlyList<PersonInfo> rows
+        , Dictionary<string, List<int>> groupedRows
+        , SetProgress setProgress
+        , Action<int, int> onDuplicateAdapted)
     {
         foreach (var rowIndices in groupedRows.Values)
         {
             if (rowIndices.Count > 1)
             {
-                var firstRowIndex = rowIndices[0];
-
-                var firstPerson = rows[firstRowIndex];
-
-                for (var index = 1; index < rowIndices.Count; index++)
-                {
-                    if (!string.IsNullOrEmpty(firstPerson.PersonLink))
-                    {
-                        var person = rows[rowIndices[index]];
-
-                        person.BirthYear = firstPerson.BirthYear;
-                        person.FakeBirthYear = firstPerson.FakeBirthYear;
-                        person.BirthYearWasRetrieved = firstPerson.BirthYearWasRetrieved;
-
-                        onDuplicateAdapted(rowIndices[index], firstRowIndex);
-                    }
-
-                    setProgress();
-                }
+                AdaptDuplicateRowGroup(rows
+                    , rowIndices
+                    , setProgress
+                    , onDuplicateAdapted);
             }
+        }
+    }
+
+    private static void AdaptDuplicateRowGroup(IReadOnlyList<PersonInfo> rows
+        , List<int> rowIndices
+        , SetProgress setProgress
+        , Action<int, int> onDuplicateAdapted)
+    {
+        var firstRowIndex = rowIndices[0];
+
+        var firstPerson = rows[firstRowIndex];
+
+        for (var index = 1; index < rowIndices.Count; index++)
+        {
+            if (!string.IsNullOrEmpty(firstPerson.PersonLink))
+            {
+                var person = rows[rowIndices[index]];
+
+                person.BirthYear = firstPerson.BirthYear;
+                person.FakeBirthYear = firstPerson.FakeBirthYear;
+                person.BirthYearWasRetrieved = firstPerson.BirthYearWasRetrieved;
+
+                onDuplicateAdapted(rowIndices[index], firstRowIndex);
+            }
+
+            setProgress();
         }
     }
 
@@ -206,23 +284,45 @@ internal static class BirthYearService
 
         if (BirthYearParser.ForcedFakeBirthYears.ContainsKey(person.PersonLink))
         {
-            UseForcedFakeBirthYear(person, other, defaultValues, log, castMember, addMessage);
+            UseForcedFakeBirthYear(person
+                , other
+                , defaultValues
+                , log
+                , castMember
+                , addMessage);
 
-            return other.FakeBirthYear;
+            var result = other.FakeBirthYear;
+            return result;
         }
         else if (defaultValues.TakeBirthYearFromLocalCache)
         {
-            UseBirthYearFromLocalCache(person, other, defaultValues, log, castMember, addMessage);
+            UseBirthYearFromLocalCache(person
+                , other
+                , defaultValues
+                , log
+                , castMember
+                , addMessage);
         }
         else
         {
-            DownloadBirthYear(person, other, defaultValues, log, castMember, addMessage);
+            DownloadBirthYear(person
+                , other
+                , defaultValues
+                , log
+                , castMember
+                , addMessage);
         }
 
-        return person.BirthYear;
+        var birthYear = person.BirthYear;
+        return birthYear;
     }
 
-    private static void UseForcedFakeBirthYear(PersonInfo person, PersonInfo other, DefaultValues defaultValues, Log log, CastInfo castMember, Action<MessageEntry> addMessage)
+    private static void UseForcedFakeBirthYear(PersonInfo person
+        , PersonInfo other
+        , DefaultValues defaultValues
+        , Log log
+        , CastInfo castMember
+        , Action<MessageEntry> addMessage)
     {
         string previousBirthYear = null;
 
@@ -245,7 +345,12 @@ internal static class BirthYearService
 
         if (!string.IsNullOrEmpty(previousBirthYear) && previousBirthYear != other.FakeBirthYear)
         {
-            ShowBirthYearMessageBox(log, person, previousBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
+            ShowBirthYearMessageBox(log
+                , person
+                , previousBirthYear
+                , defaultValues.UseFakeBirthYears
+                , castMember
+                , addMessage);
         }
     }
 
@@ -256,37 +361,55 @@ internal static class BirthYearService
         , CastInfo castMember
         , Action<MessageEntry> addMessage)
     {
-        if (other.BirthYearWasRetrieved)
+        var cacheEntryIsEmpty = string.IsNullOrEmpty(other.BirthYear);
+
+        if (!other.BirthYearWasRetrieved
+            || (cacheEntryIsEmpty && defaultValues.RetrieveBirthYearWhenLocalCacheEmpty))
         {
-            if (string.IsNullOrEmpty(other.BirthYear))
-            {
-                if (defaultValues.RetrieveBirthYearWhenLocalCacheEmpty)
-                {
-                    RetrieveBirthYear(person, other, defaultValues.UseFakeBirthYears, log, castMember, addMessage);
-                }
-                else
-                {
-                    person.BirthYear = other.BirthYear;
-                    person.BirthYearWasRetrieved = other.BirthYearWasRetrieved;
-                }
-            }
-            else
-            {
-                person.BirthYear = other.BirthYear;
-                person.BirthYearWasRetrieved = other.BirthYearWasRetrieved;
-
-                if (!string.IsNullOrEmpty(other.FakeBirthYear))
-                {
-                    ShowBirthYearMessageBox(log, other, person.FakeBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
-
-                    person.FakeBirthYear = null;
-                    other.FakeBirthYear = null;
-                }
-            }
+            RetrieveBirthYear(person
+                , other
+                , defaultValues.UseFakeBirthYears
+                , log
+                , castMember
+                , addMessage);
+        }
+        else if (cacheEntryIsEmpty)
+        {
+            person.BirthYear = other.BirthYear;
+            person.BirthYearWasRetrieved = other.BirthYearWasRetrieved;
         }
         else
         {
-            RetrieveBirthYear(person, other, defaultValues.UseFakeBirthYears, log, castMember, addMessage);
+            TakeCachedBirthYear(person
+                , other
+                , defaultValues
+                , log
+                , castMember
+                , addMessage);
+        }
+    }
+
+    private static void TakeCachedBirthYear(PersonInfo person
+        , PersonInfo other
+        , DefaultValues defaultValues
+        , Log log
+        , CastInfo castMember
+        , Action<MessageEntry> addMessage)
+    {
+        person.BirthYear = other.BirthYear;
+        person.BirthYearWasRetrieved = other.BirthYearWasRetrieved;
+
+        if (!string.IsNullOrEmpty(other.FakeBirthYear))
+        {
+            ShowBirthYearMessageBox(log
+                , other
+                , person.FakeBirthYear
+                , defaultValues.UseFakeBirthYears
+                , castMember
+                , addMessage);
+
+            person.FakeBirthYear = null;
+            other.FakeBirthYear = null;
         }
     }
 
@@ -299,18 +422,33 @@ internal static class BirthYearService
     {
         var previousBirthYear = other.BirthYear;
 
-        RetrieveBirthYear(person, other, defaultValues.UseFakeBirthYears, log, castMember, addMessage);
+        RetrieveBirthYear(person
+            , other
+            , defaultValues.UseFakeBirthYears
+            , log
+            , castMember
+            , addMessage);
 
         if (!string.IsNullOrEmpty(person.BirthYear) && !string.IsNullOrEmpty(previousBirthYear))
         {
             if (person.BirthYear != previousBirthYear)
             {
-                ShowBirthYearMessageBox(log, person, previousBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
+                ShowBirthYearMessageBox(log
+                    , person
+                    , previousBirthYear
+                    , defaultValues.UseFakeBirthYears
+                    , castMember
+                    , addMessage);
             }
         }
         else if (string.IsNullOrEmpty(person.BirthYear) && !string.IsNullOrEmpty(previousBirthYear))
         {
-            ShowBirthYearMessageBox(log, person, previousBirthYear, defaultValues.UseFakeBirthYears, castMember, addMessage);
+            ShowBirthYearMessageBox(log
+                , person
+                , previousBirthYear
+                , defaultValues.UseFakeBirthYears
+                , castMember
+                , addMessage);
         }
     }
 
@@ -329,14 +467,24 @@ internal static class BirthYearService
 
         if (!string.IsNullOrEmpty(other.BirthYear) && !string.IsNullOrEmpty(other.FakeBirthYear))
         {
-            ShowBirthYearMessageBox(log, other, person.FakeBirthYear, useFakeBirthYears, castMember, addMessage);
+            ShowBirthYearMessageBox(log
+                , other
+                , person.FakeBirthYear
+                , useFakeBirthYears
+                , castMember
+                , addMessage);
 
             person.FakeBirthYear = null;
             other.FakeBirthYear = null;
         }
     }
 
-    private static void ShowBirthYearMessageBox(Log log, PersonInfo person, string previousBirthYear, bool useFakeBirthYears, CastInfo castMember, Action<MessageEntry> addMessage)
+    private static void ShowBirthYearMessageBox(Log log
+        , PersonInfo person
+        , string previousBirthYear
+        , bool useFakeBirthYears
+        , CastInfo castMember
+        , Action<MessageEntry> addMessage)
     {
         var old = new PersonInfo(person)
         {
@@ -344,16 +492,34 @@ internal static class BirthYearService
         };
 
         var text = castMember != null
-            ? string.Format(MessageBoxTexts.BirthYearCastHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), person.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), old.PersonLink)
-            : string.Format(MessageBoxTexts.BirthYearCrewHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), person.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), old.PersonLink);
+            ? string.Format(MessageBoxTexts.BirthYearCastHasChanged
+                , old.FormatPersonNameWithoutMarkers()
+                , old.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears)
+                , person.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears)
+                , old.PersonLink)
+            : string.Format(MessageBoxTexts.BirthYearCrewHasChanged
+                , old.FormatPersonNameWithoutMarkers()
+                , old.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears)
+                , person.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears)
+                , old.PersonLink);
 
         var logText = castMember != null
-            ? string.Format(MessageBoxTexts.BirthYearCastHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person }), person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old }), PersonInfoHelper.CreatePersonLinkHtml(old))
-            : string.Format(MessageBoxTexts.BirthYearCrewHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person }), person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old }), PersonInfoHelper.CreatePersonLinkHtml(old));
+            ? string.Format(MessageBoxTexts.BirthYearCastHasChanged
+                , old.FormatPersonNameWithoutMarkers()
+                , old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person })
+                , person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old })
+                , PersonInfoHelper.CreatePersonLinkHtml(old))
+            : string.Format(MessageBoxTexts.BirthYearCrewHasChanged
+                , old.FormatPersonNameWithoutMarkers()
+                , old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person })
+                , person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old })
+                , PersonInfoHelper.CreatePersonLinkHtml(old));
 
         log.AppendParagraph(logText);
 
-        addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
+        addMessage(new MessageEntry(text
+            , MessageBoxTexts.WarningHeader
+            , MessageSeverity.Warning));
     }
 
     #endregion

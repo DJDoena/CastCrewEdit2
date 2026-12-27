@@ -1,6 +1,6 @@
-﻿using System;
+﻿using DoenaSoft.DVDProfiler.FindMergedCastCrew.Implementations;
+using System;
 using System.Windows;
-using DoenaSoft.DVDProfiler.FindMergedCastCrew.Implementations;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew
 {
@@ -14,7 +14,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew
         [STAThread]
         protected override void OnStartup(StartupEventArgs e)
         {
-            PreviousExecutionState = NativeMethods.SetThreadExecutionState(NativeMethods.ES_CONTINUOUS | NativeMethods.ES_SYSTEM_REQUIRED);
+            this.PreviousExecutionState = NativeMethods.SetThreadExecutionState(NativeMethods.ES_CONTINUOUS | NativeMethods.ES_SYSTEM_REQUIRED);
 
             IWindowFactory windowFactory = new WindowFactory();
 
@@ -23,9 +23,9 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew
 
         protected override void OnExit(ExitEventArgs e)
         {
-            if (PreviousExecutionState != 0)
+            if (this.PreviousExecutionState != 0)
             {
-                NativeMethods.SetThreadExecutionState(PreviousExecutionState);
+                NativeMethods.SetThreadExecutionState(this.PreviousExecutionState);
             }
 
             base.OnExit(e);

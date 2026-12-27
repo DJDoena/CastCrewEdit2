@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Collections.Generic;
@@ -240,10 +240,18 @@ internal partial class EditKnownNamesConfigFileForm : Form
                 {
                     var row = KnownNamesDataGridView.CreateDetachedRow();
 
-                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.FullName, split[0]);
-                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.FirstName, split[1]);
-                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.MiddleName, split[2]);
-                    row.SetValue(KnownNamesDataGridView, SecondaryColumnNames.LastName, split[3]);
+                    row.SetValue(KnownNamesDataGridView
+                        , SecondaryColumnNames.FullName
+                        , split[0]);
+                    row.SetValue(KnownNamesDataGridView
+                        , SecondaryColumnNames.FirstName
+                        , split[1]);
+                    row.SetValue(KnownNamesDataGridView
+                        , SecondaryColumnNames.MiddleName
+                        , split[2]);
+                    row.SetValue(KnownNamesDataGridView
+                        , SecondaryColumnNames.LastName
+                        , split[3]);
 
                     rows.Add(row);
                 }

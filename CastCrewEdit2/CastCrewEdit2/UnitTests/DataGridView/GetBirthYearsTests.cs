@@ -1,10 +1,10 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -29,9 +29,13 @@ public sealed class GetBirthYearsTests : GridTestBase
         _persons = new Dictionary<string, PersonInfo>();
     }
 
-    private void SetProgress() => _progress++;
+    private void SetProgress()
+        => _progress++;
 
-    private static PersonInfo Other(string link, string birthYear = "", bool birthYearWasRetrieved = false, string fakeBirthYear = null)
+    private static PersonInfo Other(string link
+        , string birthYear = ""
+        , bool birthYearWasRetrieved = false
+        , string fakeBirthYear = null)
         => new()
         {
             FirstName = "Max",
@@ -44,19 +48,36 @@ public sealed class GetBirthYearsTests : GridTestBase
         };
 
     private static CastInfo Max(bool isAdditionalRow = false)
-        => Actor("Max", "Mustermann", MaxLink, "Sidekick", birthYear: string.Empty, birthYearWasRetrieved: false, isAdditionalRow: isAdditionalRow);
+        => Actor("Max"
+            , "Mustermann"
+            , MaxLink
+            , "Sidekick"
+            , birthYear: string.Empty
+            , birthYearWasRetrieved: false
+            , isAdditionalRow: isAdditionalRow);
 
     private System.Windows.Forms.DataGridView MaxGrid(params CastInfo[] extraRows)
     {
-        var castList = new List<CastInfo>() { CastTitle(), Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950"), Max() };
+        var castList = new List<CastInfo>() { CastTitle(), Actor("John"
+            , "Doe"
+            , "nm0000101"
+            , "Hero"
+            , birthYear: "1950"), Max() };
 
         castList.AddRange(extraRows);
 
-        return this.CreateFilledCastGrid(castList);
+        var result = this.CreateFilledCastGrid(castList);
+        return result;
     }
 
     private void GetBirthYears(System.Windows.Forms.DataGridView grid, bool isCast = true)
-        => PersonGridAdapter.GetBirthYears(grid, _persons, Program.DefaultValues, this.Log, isCast, this.AddMessage, this.SetProgress);
+        => PersonGridAdapter.GetBirthYears(grid
+            , _persons
+            , Program.DefaultValues
+            , this.Log
+            , isCast
+            , this.AddMessage
+            , this.SetProgress);
 
     private static DataGridViewCell BirthYearCell(System.Windows.Forms.DataGridView grid, int rowIndex)
         => grid.Rows[rowIndex].Cells[ColumnNames.BirthYear];
@@ -64,7 +85,14 @@ public sealed class GetBirthYearsTests : GridTestBase
     [TestMethod]
     public void RowsWithBirthYearAndMarkerRows_AreSkipped_NoLookupNeeded()
     {
-        var grid = this.CreateFilledCastGrid([CastTitle(), CastDivider(1, "1", "Pilot", "tt0000011"), Actor("John", "Doe", "nm0000101", "Hero", birthYear: "1950")]);
+        var grid = this.CreateFilledCastGrid([CastTitle(), CastDivider(1
+            , "1"
+            , "Pilot"
+            , "tt0000011"), Actor("John"
+                , "Doe"
+                , "nm0000101"
+                , "Hero"
+                , birthYear: "1950")]);
 
         this.GetBirthYears(grid);
 
@@ -77,7 +105,12 @@ public sealed class GetBirthYearsTests : GridTestBase
     [TestMethod]
     public void Crew_RowsWithBirthYearAndMarkerRows_AreSkipped()
     {
-        var grid = this.CreateFilledCrewGrid([CrewTitle(), GroupStart("Theme Song", CreditTypes.Music), Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director", birthYear: "1899"), GroupEnd(CreditTypes.Music)]);
+        var grid = this.CreateFilledCrewGrid([CrewTitle(), GroupStart("Theme Song", CreditTypes.Music), Crew("Alfred"
+            , "Director"
+            , "nm0000201"
+            , CreditTypes.Direction
+            , "Director"
+            , birthYear: "1899"), GroupEnd(CreditTypes.Music)]);
 
         this.GetBirthYears(grid, isCast: false);
 
@@ -88,7 +121,9 @@ public sealed class GetBirthYearsTests : GridTestBase
     [TestMethod]
     public void ProgressIsReportedOncePerRow_IncludingDuplicateRows()
     {
-        _persons[MaxLink] = Other(MaxLink, "1980", birthYearWasRetrieved: true);
+        _persons[MaxLink] = Other(MaxLink
+            , "1980"
+            , birthYearWasRetrieved: true);
         Program.DefaultValues.TakeBirthYearFromLocalCache = true;
 
         var grid = this.MaxGrid(Max(isAdditionalRow: true), Max());
@@ -130,7 +165,9 @@ public sealed class GetBirthYearsTests : GridTestBase
     {
         SetForcedFakeBirthYears(new Dictionary<string, ushort>() { { MaxLink, 1234 } });
 
-        _persons[MaxLink] = Other(MaxLink, previousBirthYear, fakeBirthYear: previousFakeBirthYear);
+        _persons[MaxLink] = Other(MaxLink
+            , previousBirthYear
+            , fakeBirthYear: previousFakeBirthYear);
 
         this.GetBirthYears(this.MaxGrid());
 
@@ -155,7 +192,9 @@ public sealed class GetBirthYearsTests : GridTestBase
     {
         Program.DefaultValues.TakeBirthYearFromLocalCache = true;
 
-        _persons[MaxLink] = Other(MaxLink, "1980", birthYearWasRetrieved: true);
+        _persons[MaxLink] = Other(MaxLink
+            , "1980"
+            , birthYearWasRetrieved: true);
 
         var grid = this.MaxGrid();
 
@@ -176,7 +215,9 @@ public sealed class GetBirthYearsTests : GridTestBase
         Program.DefaultValues.TakeBirthYearFromLocalCache = true;
         Program.DefaultValues.RetrieveBirthYearWhenLocalCacheEmpty = false;
 
-        _persons[MaxLink] = Other(MaxLink, string.Empty, birthYearWasRetrieved: true);
+        _persons[MaxLink] = Other(MaxLink
+            , string.Empty
+            , birthYearWasRetrieved: true);
 
         var grid = this.MaxGrid();
 
@@ -195,7 +236,10 @@ public sealed class GetBirthYearsTests : GridTestBase
     {
         Program.DefaultValues.TakeBirthYearFromLocalCache = true;
 
-        var other = Other(MaxLink, "1980", birthYearWasRetrieved: true, fakeBirthYear: "12345");
+        var other = Other(MaxLink
+            , "1980"
+            , birthYearWasRetrieved: true
+            , fakeBirthYear: "12345");
 
         _persons[MaxLink] = other;
 
@@ -259,7 +303,9 @@ public sealed class GetBirthYearsTests : GridTestBase
     {
         this.SeedBirthYearCache(MaxLink, "1985");
 
-        _persons[MaxLink] = Other(MaxLink, previousBirthYear, birthYearWasRetrieved: true);
+        _persons[MaxLink] = Other(MaxLink
+            , previousBirthYear
+            , birthYearWasRetrieved: true);
 
         this.GetBirthYears(this.MaxGrid());
 
@@ -271,7 +317,9 @@ public sealed class GetBirthYearsTests : GridTestBase
     {
         this.SeedBirthYearCache(MaxLink, string.Empty);
 
-        _persons[MaxLink] = Other(MaxLink, "1980", birthYearWasRetrieved: true);
+        _persons[MaxLink] = Other(MaxLink
+            , "1980"
+            , birthYearWasRetrieved: true);
 
         this.GetBirthYears(this.MaxGrid());
 
@@ -310,8 +358,12 @@ public sealed class GetBirthYearsTests : GridTestBase
 
         for (var rowIndex = 2; rowIndex <= 4; rowIndex++)
         {
-            Assert.AreEqual("1985", BirthYearCell(grid, rowIndex).Value, $"row {rowIndex}");
-            Assert.AreEqual("1985", ((PersonInfo)grid.Rows[rowIndex].Tag).BirthYear, $"row {rowIndex}");
+            Assert.AreEqual("1985"
+                , BirthYearCell(grid, rowIndex).Value
+                , $"row {rowIndex}");
+            Assert.AreEqual("1985"
+                , ((PersonInfo)grid.Rows[rowIndex].Tag).BirthYear
+                , $"row {rowIndex}");
         }
 
         Assert.AreEqual(Color.White, BirthYearCell(grid, 2).Style.BackColor);
@@ -334,7 +386,12 @@ public sealed class GetBirthYearsTests : GridTestBase
         _persons[MaxLink] = Other(MaxLink);
         _persons["nm0000104"] = Other("nm0000104");
 
-        var grid = this.MaxGrid(Actor("Erika", "Musterfrau", "nm0000104", "Mother", birthYear: string.Empty, birthYearWasRetrieved: false), Max());
+        var grid = this.MaxGrid(Actor("Erika"
+            , "Musterfrau"
+            , "nm0000104"
+            , "Mother"
+            , birthYear: string.Empty
+            , birthYearWasRetrieved: false), Max());
 
         if (withHandle)
         {

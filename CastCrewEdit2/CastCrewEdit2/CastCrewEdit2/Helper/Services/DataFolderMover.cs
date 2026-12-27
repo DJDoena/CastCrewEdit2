@@ -18,23 +18,31 @@ internal static class DataFolderMover
         CreateIfMissing(targetRoot + @"\Images\CCViewer");
         CreateIfMissing(targetRoot + @"\Images\DVD Profiler");
 
-        var files = Directory.GetFiles(sourceRoot + @"\Data", "*.*", SearchOption.AllDirectories);
+        var files = Directory.GetFiles(sourceRoot + @"\Data"
+            , "*.*"
+            , SearchOption.AllDirectories);
 
         foreach (var file in files)
         {
             var newFile = file.Replace(sourceRoot + @"\Data", targetRoot + @"\Data");
 
-            File.Copy(file, newFile, true);
+            File.Copy(file
+                , newFile
+                , true);
             File.Delete(file);
         }
 
-        files = Directory.GetFiles(sourceRoot + @"\Images", "*.*", SearchOption.AllDirectories);
+        files = Directory.GetFiles(sourceRoot + @"\Images"
+            , "*.*"
+            , SearchOption.AllDirectories);
 
         foreach (var file in files)
         {
             var newFile = file.Replace(sourceRoot + @"\Images", targetRoot + @"\Images");
 
-            File.Copy(file, newFile, true);
+            File.Copy(file
+                , newFile
+                , true);
         }
     }
 

@@ -1,10 +1,10 @@
-﻿using System;
+﻿using DoenaSoft.AbstractionLayer.WebServices;
+using DoenaSoft.DVDProfiler.CastCrewEdit2;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DoenaSoft.AbstractionLayer.WebServices;
-using DoenaSoft.DVDProfiler.CastCrewEdit2;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 {
@@ -63,15 +63,15 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         public PersonInfos Process(PersonInfos persons)
         {
-            Initialize(persons);
+            this.Initialize(persons);
 
-            Process();
+            this.Process();
 
-            RemoveOldDuplicates();
+            this.RemoveOldDuplicates();
 
-            UpdateNewLinks();
+            this.UpdateNewLinks();
 
-            var personInfos = GetOutput();
+            var personInfos = this.GetOutput();
 
             return (personInfos);
         }
@@ -82,13 +82,13 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         private void Initialize(PersonInfos persons)
         {
-            PersonInfos = GetDictionary(persons);
+            this.PersonInfos = this.GetDictionary(persons);
 
-            ProgressMax = PersonInfos.Count;
+            this.ProgressMax = this.PersonInfos.Count;
 
-            FireProgressMaxChanged();
+            this.FireProgressMaxChanged();
 
-            FireProgressValueChanged(0);
+            this.FireProgressValueChanged(0);
         }
 
         private Dictionary<string, PersonInfo> GetDictionary(PersonInfos list)
@@ -109,15 +109,15 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         private int GetStep()
         {
-            var maxSteps = (ProgressMax > 10000) ? 1000 : 100;
+            var maxSteps = (this.ProgressMax > 10000) ? 1000 : 100;
 
             var step = 1;
 
-            if (ProgressMax > maxSteps)
+            if (this.ProgressMax > maxSteps)
             {
-                step = ProgressMax / maxSteps;
+                step = this.ProgressMax / maxSteps;
 
-                if ((ProgressMax % maxSteps) != 0)
+                if ((this.ProgressMax % maxSteps) != 0)
                 {
                     step++;
                 }
@@ -132,7 +132,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         private void Process()
         {
-            var personInfos = PersonInfos.Values.ToList();
+            var personInfos = this.PersonInfos.Values.ToList();
 
             var progress = 0;
 
@@ -142,7 +142,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
                 try
                 {
-                    progress += RunTasks(personInfos, ref personIndex);
+                    progress += this.RunTasks(personInfos, ref personIndex);
                 }
                 catch (AggregateException aggrEx)
                 {
@@ -153,7 +153,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
                 for (var i = previousProgress; i < progress; i++)
                 {
-                    FireProgressValueChanged(i);
+                    this.FireProgressValueChanged(i);
                 }
 
                 if (CancellationToken.IsCancellationRequested)
@@ -174,7 +174,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
             for (var taskIndex = 0; taskIndex < maxTasks; taskIndex++, personIndex++)
             {
-                TryRunTask(personInfos[personIndex], tasks);
+                this.TryRunTask(personInfos[personIndex], tasks);
             }
 
             Task.WaitAll(tasks.ToArray());
@@ -185,28 +185,28 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         private void TryRunTask(PersonInfo personInfo
             , List<Task> tasks)
         {
-            if (ProcessedPersons.Contains(personInfo.PersonLink) == false)
+            if (this.ProcessedPersons.Contains(personInfo.PersonLink) == false)
             {
-                var task = ProcessPerson(personInfo);
+                var task = this.ProcessPerson(personInfo);
 
                 tasks.Add(task);
 
-                ProcessedPersons.Add(personInfo.PersonLink);
+                this.ProcessedPersons.Add(personInfo.PersonLink);
             }
             else
             {
-                ProgressMax--;
+                this.ProgressMax--;
 
-                FireProgressMaxChanged();
+                this.FireProgressMaxChanged();
             }
         }
 
         private Task ProcessPerson(PersonInfo person)
-            => (Task.Run(() => ProcessPersonInTask(person)));
+            => (Task.Run(() => this.ProcessPersonInTask(person)));
 
         private void ProcessPersonInTask(PersonInfo person)
         {
-            IPersonProcessor processor = new PersonProcessor(PersonInfos.TryGetValue, AddRemoval, AddUpdate, Log, WebServices);
+            IPersonProcessor processor = new PersonProcessor(this.PersonInfos.TryGetValue, this.AddRemoval, this.AddUpdate, Log, WebServices);
 
             processor.Process(person);
         }
@@ -215,39 +215,38 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         private void RemoveOldDuplicates()
         {
-            foreach (var key in Removals)
+            foreach (var key in this.Removals)
             {
-                PersonInfos.Remove(key);
+                this.PersonInfos.Remove(key);
             }
         }
 
         private void UpdateNewLinks()
         {
-            foreach (var kvp in Updates)
+            foreach (var kvp in this.Updates)
             {
-                TryUpdateNewLink(kvp);
+                this.TryUpdateNewLink(kvp);
             }
         }
 
         private void TryUpdateNewLink(KeyValuePair<string, string> update)
         {
-            PersonInfo personInfo;
-            if (PersonInfos.TryGetValue(update.Key, out personInfo))
+            if (this.PersonInfos.TryGetValue(update.Key, out var personInfo))
             {
-                UpdateNewLink(update, personInfo);
+                this.UpdateNewLink(update, personInfo);
             }
         }
 
         private void UpdateNewLink(KeyValuePair<string, string> update
             , PersonInfo personInfo)
         {
-            PersonInfos.Remove(update.Key);
+            this.PersonInfos.Remove(update.Key);
 
-            if (PersonInfos.ContainsKey(update.Value) == false) //multiple old entries could map to one new entry
+            if (this.PersonInfos.ContainsKey(update.Value) == false) //multiple old entries could map to one new entry
             {
                 personInfo.PersonLink = update.Value;
 
-                PersonInfos.Add(update.Value, personInfo);
+                this.PersonInfos.Add(update.Value, personInfo);
             }
         }
 
@@ -255,7 +254,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             var personInfos = new PersonInfos();
 
-            var list = PersonInfos.Values.ToList();
+            var list = this.PersonInfos.Values.ToList();
 
             list.Sort(PersonInfo.CompareForSorting);
 
@@ -266,7 +265,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         private void FireProgressValueChanged(int value)
         {
-            if ((value % Step) == 0)
+            if ((value % this.Step) == 0)
             {
                 ProgressValueChanged?.Invoke(this, new EventArgs<int>(value));
             }
@@ -274,9 +273,9 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         private void FireProgressMaxChanged()
         {
-            Step = GetStep();
+            this.Step = this.GetStep();
 
-            ProgressMaxChanged?.Invoke(this, new EventArgs<int>(ProgressMax));
+            ProgressMaxChanged?.Invoke(this, new EventArgs<int>(this.ProgressMax));
         }
 
         #region Delegates
@@ -285,7 +284,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             lock (RemovalLock)
             {
-                Removals.Add(link);
+                this.Removals.Add(link);
             }
         }
 
@@ -294,11 +293,11 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             lock (UpdateLock)
             {
-                var otherOldLink = Updates.Where(item => item.Value == newLink).FirstOrDefault().Key;
+                var otherOldLink = this.Updates.Where(item => item.Value == newLink).FirstOrDefault().Key;
 
                 if (string.IsNullOrEmpty(otherOldLink))
                 {
-                    Updates.Add(oldLink, newLink);
+                    this.Updates.Add(oldLink, newLink);
                 }
 
                 return (otherOldLink);

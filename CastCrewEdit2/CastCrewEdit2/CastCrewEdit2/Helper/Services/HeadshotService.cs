@@ -16,10 +16,24 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 /// </remarks>
 internal static class HeadshotService
 {
-    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows, DefaultValues defaultValues, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => GetHeadshots(rows, defaultValues.UseBrowserWindowForDownload, person => HeadshotGetter.Get(defaultValues.UseFakeBirthYears, defaultValues.OverwriteExistingImages, isCast, addMessage, person), setProgress);
+    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows
+        , DefaultValues defaultValues
+        , bool isCast
+        , Action<MessageEntry> addMessage
+        , SetProgress setProgress)
+        => GetHeadshots(rows
+            , defaultValues.UseBrowserWindowForDownload
+            , person => HeadshotGetter.Get(defaultValues.UseFakeBirthYears
+                , defaultValues.OverwriteExistingImages
+                , isCast
+                , addMessage
+                , person)
+            , setProgress);
 
-    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows, bool useBrowserWindow, Action<PersonInfo> getHeadshot, SetProgress setProgress)
+    internal static void GetHeadshots(IReadOnlyList<PersonInfo> rows
+        , bool useBrowserWindow
+        , Action<PersonInfo> getHeadshot
+        , SetProgress setProgress)
     {
         var maxCount = rows.Count;
 
@@ -31,7 +45,12 @@ internal static class HeadshotService
 
             try
             {
-                progress = TryGetHeadshotsInTask(rows, useBrowserWindow, getHeadshot, maxCount, processedItems, ref rowIndex);
+                progress = TryGetHeadshotsInTask(rows
+                    , useBrowserWindow
+                    , getHeadshot
+                    , maxCount
+                    , processedItems
+                    , ref rowIndex);
             }
             catch (AggregateException aggrEx)
             {
@@ -68,9 +87,7 @@ internal static class HeadshotService
 
                 if (processedItems.Add(person.PersonLink))
                 {
-                    var task = Task.Run(() => getHeadshot(person));
-
-                    tasks.Add(task);
+                    tasks.Add(Task.Run(() => getHeadshot(person)));
                 }
             }
 

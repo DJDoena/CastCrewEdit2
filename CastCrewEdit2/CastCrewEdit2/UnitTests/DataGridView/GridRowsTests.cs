@@ -1,8 +1,8 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -18,7 +18,11 @@ public sealed class GridRowsTests
     {
         using var grid = CreateGrid(allowUserToAddRows: true);
 
-        grid.Rows.AddRange(new[] { CreateRow(grid, "a", "1"), CreateRow(grid, "b", "2") });
+        grid.Rows.AddRange(new[] { CreateRow(grid
+            , "a"
+            , "1"), CreateRow(grid
+                , "b"
+                , "2") });
 
         Assert.AreEqual(3, grid.Rows.Count);
         Assert.AreEqual(2, grid.NewRowIndex);
@@ -50,7 +54,9 @@ public sealed class GridRowsTests
 
         var row = grid.CreateDetachedRow();
 
-        row.SetValue(grid, "LastName", "Doe");
+        row.SetValue(grid
+            , "LastName"
+            , "Doe");
 
         Assert.AreEqual("Doe", row.Cells[grid.Columns["LastName"].Index].Value);
         Assert.IsNull(row.Cells[grid.Columns["FullName"].Index].Value);
@@ -67,12 +73,18 @@ public sealed class GridRowsTests
         return grid;
     }
 
-    private static DataGridViewRow CreateRow(DataGridView grid, string fullName, string lastName)
+    private static DataGridViewRow CreateRow(DataGridView grid
+        , string fullName
+        , string lastName)
     {
         var row = grid.CreateDetachedRow();
 
-        row.SetValue(grid, "FullName", fullName);
-        row.SetValue(grid, "LastName", lastName);
+        row.SetValue(grid
+            , "FullName"
+            , fullName);
+        row.SetValue(grid
+            , "LastName"
+            , lastName);
 
         return row;
     }

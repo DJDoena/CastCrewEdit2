@@ -1,11 +1,11 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using System.Xml.Serialization;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests;
 
@@ -21,17 +21,30 @@ public sealed class WindowSettingsTests
     /// </summary>
     public sealed class LegacySizableForm
     {
-        public int Top = 50;
+        public int Top;
 
-        public int Left = 50;
+        public int Left;
 
-        public int Height = 500;
+        public int Height;
 
-        public int Width = 900;
+        public int Width;
 
-        public FormWindowState WindowState = FormWindowState.Normal;
+        public FormWindowState WindowState;
 
         public Rectangle RestoreBounds;
+
+        public LegacySizableForm()
+        {
+            this.Top = 50;
+
+            this.Left = 50;
+
+            this.Height = 500;
+
+            this.Width = 900;
+
+            this.WindowState = FormWindowState.Normal;
+        }
     }
 
     private static string Serialize<T>(T value)
@@ -40,20 +53,25 @@ public sealed class WindowSettingsTests
 
         new XmlSerializer(typeof(T), new XmlRootAttribute(nameof(SizableForm))).Serialize(writer, value);
 
-        return writer.ToString();
+        var result = writer.ToString();
+        return result;
     }
 
     private static T Deserialize<T>(string xml)
     {
         using var reader = new StringReader(xml);
 
-        return (T)new XmlSerializer(typeof(T), new XmlRootAttribute(nameof(SizableForm))).Deserialize(reader);
+        var result = (T)new XmlSerializer(typeof(T), new XmlRootAttribute(nameof(SizableForm))).Deserialize(reader);
+        return result;
     }
 
     [TestMethod]
     public void OldSettingsXml_LoadsIntoTheNewTypes()
     {
-        var legacy = new LegacySizableForm() { Top = 1, Left = 2, Height = 3, Width = 4, WindowState = FormWindowState.Maximized, RestoreBounds = new Rectangle(5, 6, 7, 8) };
+        var legacy = new LegacySizableForm() { Top = 1, Left = 2, Height = 3, Width = 4, WindowState = FormWindowState.Maximized, RestoreBounds = new Rectangle(5
+            , 6
+            , 7
+            , 8) };
 
         var xml = Serialize(legacy);
 
@@ -79,7 +97,10 @@ public sealed class WindowSettingsTests
 
         Assert.AreEqual((1, 2, 3, 4), (legacy.Top, legacy.Left, legacy.Height, legacy.Width));
         Assert.AreEqual(FormWindowState.Minimized, legacy.WindowState);
-        Assert.AreEqual(new Rectangle(5, 6, 7, 8), legacy.RestoreBounds);
+        Assert.AreEqual(new Rectangle(5
+            , 6
+            , 7
+            , 8), legacy.RestoreBounds);
     }
 
     [TestMethod]
@@ -114,7 +135,10 @@ public sealed class WindowSettingsTests
     [TestMethod]
     public void Rectangle_ToWindowBounds()
     {
-        var bounds = new Rectangle(-5, 6, 700, 800).ToWindowBounds();
+        var bounds = new Rectangle(-5
+            , 6
+            , 700
+            , 800).ToWindowBounds();
 
         Assert.AreEqual((-5, 6, 700, 800), (bounds.X, bounds.Y, bounds.Width, bounds.Height));
     }

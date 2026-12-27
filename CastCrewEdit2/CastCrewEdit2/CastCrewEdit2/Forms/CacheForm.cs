@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
@@ -86,22 +86,38 @@ internal partial class CacheForm : Form
         {
             var row = DataGridView.CreateDetachedRow();
 
-            row.SetValue(DataGridView, ColumnNames.Link, person.PersonLink);
-            row.SetValue(DataGridView, SecondaryColumnNames.LastName, person.LastName);
-            row.SetValue(DataGridView, SecondaryColumnNames.MiddleName, person.MiddleName);
-            row.SetValue(DataGridView, SecondaryColumnNames.FirstName, person.FirstName);
+            row.SetValue(DataGridView
+                , ColumnNames.Link
+                , person.PersonLink);
+            row.SetValue(DataGridView
+                , SecondaryColumnNames.LastName
+                , person.LastName);
+            row.SetValue(DataGridView
+                , SecondaryColumnNames.MiddleName
+                , person.MiddleName);
+            row.SetValue(DataGridView
+                , SecondaryColumnNames.FirstName
+                , person.FirstName);
 
             if (person.BirthYearWasRetrieved)
             {
-                row.SetValue(DataGridView, SecondaryColumnNames.BirthYear, person.BirthYear);
+                row.SetValue(DataGridView
+                    , SecondaryColumnNames.BirthYear
+                    , person.BirthYear);
             }
             else
             {
-                row.SetValue(DataGridView, SecondaryColumnNames.BirthYear, DataGridViewTexts.NotRetrievedYet);
+                row.SetValue(DataGridView
+                    , SecondaryColumnNames.BirthYear
+                    , DataGridViewTexts.NotRetrievedYet);
             }
 
-            row.SetValue(DataGridView, SecondaryColumnNames.FakeBirthYear, person.FakeBirthYear);
-            row.SetValue(DataGridView, SecondaryColumnNames.PersonType, person.Type);
+            row.SetValue(DataGridView
+                , SecondaryColumnNames.FakeBirthYear
+                , person.FakeBirthYear);
+            row.SetValue(DataGridView
+                , SecondaryColumnNames.PersonType
+                , person.Type);
 
             rows.Add(row);
         }

@@ -5,10 +5,10 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
     internal sealed class WindowsProgressBarHandler : IWindowsProgressBarHandler
     {
         private bool Indeterminate
-            => (Max == int.MaxValue);
+            => (this.Max == int.MaxValue);
 
         private bool IsRunning
-            => (Value >= 0);
+            => (this.Value >= 0);
 
         private int Value { get; set; }
 
@@ -16,8 +16,8 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 
         public WindowsProgressBarHandler()
         {
-            Value = -1;
-            Max = int.MaxValue;
+            this.Value = -1;
+            this.Max = int.MaxValue;
         }
 
         #region IWindowsProgressBarHandler
@@ -25,12 +25,12 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
         public void Set(int value
             , int max)
         {
-            Value = value;
-            Max = max;
+            this.Value = value;
+            this.Max = max;
 
             if (TaskbarManager.IsPlatformSupported)
             {
-                CommenceSet();
+                this.CommenceSet();
             }
         }
 
@@ -38,9 +38,9 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 
         private void CommenceSet()
         {
-            if (IsRunning)
+            if (this.IsRunning)
             {
-                SetValue();
+                this.SetValue();
             }
             else
             {
@@ -50,14 +50,14 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 
         private void SetValue()
         {
-            if (Indeterminate)
+            if (this.Indeterminate)
             {
                 TaskbarManager.Instance.SetProgressState(TaskbarProgressBarState.Indeterminate);
             }
             else
             {
                 TaskbarManager.Instance.SetProgressState(TaskbarProgressBarState.Normal);
-                TaskbarManager.Instance.SetProgressValue(Value, Max);
+                TaskbarManager.Instance.SetProgressValue(this.Value, this.Max);
             }
         }
     }

@@ -1,8 +1,8 @@
-﻿using System;
+﻿using DoenaSoft.AbstractionLayer.WebServices;
+using DoenaSoft.DVDProfiler.CastCrewEdit2;
+using System;
 using System.Text.RegularExpressions;
 using System.Threading;
-using DoenaSoft.AbstractionLayer.WebServices;
-using DoenaSoft.DVDProfiler.CastCrewEdit2;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 {
@@ -45,7 +45,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             var counter = 0;
 
-            ProcessPerson(pi, counter);
+            this.ProcessPerson(pi, counter);
         }
 
         private void ProcessPerson(PersonInfo person
@@ -53,11 +53,11 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             try
             {
-                TryProcessPerson(person);
+                this.TryProcessPerson(person);
             }
             catch (Exception ex)
             {
-                HandleWebException(ex, person, counter);
+                this.HandleWebException(ex, person, counter);
             }
         }
 
@@ -69,11 +69,11 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             if (ImdbIsBlocking(exception))
             {
-                HandleDeniedException(person, counter);
+                this.HandleDeniedException(person, counter);
             }
             else
             {
-                HandleException(exception, person, counter);
+                this.HandleException(exception, person, counter);
             }
         }
 
@@ -95,7 +95,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             Thread.Sleep(5000);
 
-            ProcessPerson(person, counter);
+            this.ProcessPerson(person, counter);
         }
 
         private void HandleException(Exception exception
@@ -112,7 +112,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
             {
                 Thread.Sleep(20000);
 
-                ProcessPerson(person, counter);
+                this.ProcessPerson(person, counter);
             }
         }
 
@@ -127,7 +127,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
             using (var response = request.GetResponseAsync().GetAwaiter().GetResult())
             {
-                ProcessResponse(response, person);
+                this.ProcessResponse(response, person);
             }
         }
 
@@ -142,30 +142,29 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
             {
                 var newLink = match.Groups["NameLink"].Value;
 
-                TryProcessLink(oldPerson, newLink);
+                this.TryProcessLink(oldPerson, newLink);
             }
         }
 
         private void TryProcessLink(PersonInfo oldPerson
             , string newLink)
         {
-            if (LinkHasChanged(oldPerson.PersonLink, newLink))
+            if (this.LinkHasChanged(oldPerson.PersonLink, newLink))
             {
-                ProcessLink(oldPerson, newLink);
+                this.ProcessLink(oldPerson, newLink);
             }
         }
 
         private void ProcessLink(PersonInfo oldPerson
             , string newLink)
         {
-            PersonInfo newPerson;
-            if (TryGetValue(newLink, out newPerson))
+            if (TryGetValue(newLink, out var newPerson))
             {
-                AddRemovalAndLogChange(oldPerson, newPerson);
+                this.AddRemovalAndLogChange(oldPerson, newPerson);
             }
             else
             {
-                TryAddUpdate(oldPerson, newLink);
+                this.TryAddUpdate(oldPerson, newLink);
             }
         }
 
@@ -187,14 +186,13 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
             }
             else
             {
-                PersonInfo otherOldPerson;
-                TryGetValue(otherOldLink, out otherOldPerson);
+                TryGetValue(otherOldLink, out var otherOldPerson);
 
                 var newPerson = new PersonInfo(otherOldPerson);
 
                 newPerson.PersonLink = newLink;
 
-                AddRemovalAndLogChange(oldPerson, newPerson);
+                this.AddRemovalAndLogChange(oldPerson, newPerson);
             }
         }
 

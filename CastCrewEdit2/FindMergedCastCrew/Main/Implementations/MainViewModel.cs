@@ -1,13 +1,13 @@
-﻿using System;
-using System.ComponentModel;
-using System.Threading;
-using System.Windows;
-using System.Windows.Input;
-using DoenaSoft.AbstractionLayer.Commands;
+﻿using DoenaSoft.AbstractionLayer.Commands;
 using DoenaSoft.AbstractionLayer.IOServices;
 using DoenaSoft.AbstractionLayer.Threading;
 using DoenaSoft.AbstractionLayer.UI.Contracts;
 using DoenaSoft.AbstractionLayer.UIServices;
+using System;
+using System.ComponentModel;
+using System.Threading;
+using System.Windows;
+using System.Windows.Input;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 {
@@ -298,8 +298,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
             const string title = "Please select source cache file";
 
-            string fileName;
-            if (FileHelper.ShowOpenFileDialog(this.SourceFileName, filter, title, out fileName))
+            if (FileHelper.ShowOpenFileDialog(this.SourceFileName, filter, title, out var fileName))
             {
                 this.SourceFileName = fileName;
             }
@@ -311,8 +310,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
             const string title = "Please select target cache file.";
 
-            string fileName;
-            if (FileHelper.ShowSaveFileDialog(this.TargetFileName, filter, title, out fileName))
+            if (FileHelper.ShowSaveFileDialog(this.TargetFileName, filter, title, out var fileName))
             {
                 this.TargetFileName = fileName;
             }

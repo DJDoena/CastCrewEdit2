@@ -8,14 +8,14 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 
         public RemainingTimeCalculator()
         {
-            StartTime = new DateTime(0);
+            this.StartTime = new DateTime(0);
         }
 
         #region IRemainingTimeCalculator
 
         public void Start()
         {
-            StartTime = DateTime.Now;
+            this.StartTime = DateTime.Now;
         }
 
         public string Get(int value
@@ -26,7 +26,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
                 return (string.Empty);
             }
 
-            var elapsed = DateTime.Now.Subtract(StartTime);
+            var elapsed = DateTime.Now.Subtract(this.StartTime);
 
             var complete = (elapsed.TotalSeconds / value) * max;
 

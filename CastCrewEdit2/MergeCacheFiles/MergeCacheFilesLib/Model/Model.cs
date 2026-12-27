@@ -1,8 +1,8 @@
-﻿using System;
+﻿using DoenaSoft.AbstractionLayer.IOServices;
+using DoenaSoft.AbstractionLayer.UIServices;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using DoenaSoft.AbstractionLayer.IOServices;
-using DoenaSoft.AbstractionLayer.UIServices;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 {
@@ -45,21 +45,17 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         public void Merge()
         {
-            IFileInfo left;
-            IFileInfo right;
 
-            if (this.CheckPreconditions(out left, out right))
+            if (this.CheckPreconditions(out var left, out var right))
             {
-                PersonInfos leftList;
                 string fileName;
 
                 fileName = left.FullName;
-                if ((this.GetCache(fileName, out leftList)) && (this.CheckMergeEligibility(leftList, fileName)))
+                if ((this.GetCache(fileName, out var leftList)) && (this.CheckMergeEligibility(leftList, fileName)))
                 {
-                    PersonInfos rightList;
 
                     fileName = right.FullName;
-                    if ((this.GetCache(fileName, out rightList)) && (this.CheckMergeEligibility(rightList, fileName)))
+                    if ((this.GetCache(fileName, out var rightList)) && (this.CheckMergeEligibility(rightList, fileName)))
                     {
                         PersonInfos targetList;
 
@@ -78,22 +74,17 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 
         public void MergeIntoThirdFile()
         {
-            IFileInfo left;
-            IFileInfo right;
-            IFileInfo target;
 
-            if (this.CheckPreconditions(out left, out right, out target))
+            if (this.CheckPreconditions(out var left, out var right, out var target))
             {
-                PersonInfos leftList;
                 string fileName;
 
                 fileName = left.FullName;
-                if ((this.GetCache(fileName, out leftList)) && (this.CheckMergeEligibility(leftList, fileName)))
+                if ((this.GetCache(fileName, out var leftList)) && (this.CheckMergeEligibility(leftList, fileName)))
                 {
-                    PersonInfos rightList;
 
                     fileName = right.FullName;
-                    if ((this.GetCache(fileName, out rightList)) && (this.CheckMergeEligibility(rightList, fileName)))
+                    if ((this.GetCache(fileName, out var rightList)) && (this.CheckMergeEligibility(rightList, fileName)))
                     {
                         PersonInfos targetList;
 
@@ -149,9 +140,8 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             this.FireProgressValueChanged(progress, step);
             foreach (var kvp in leftDict)
             {
-                PersonInfo rightValue;
 
-                if (rightDict.TryGetValue(kvp.Key, out rightValue))
+                if (rightDict.TryGetValue(kvp.Key, out var rightValue))
                 {
                     if (kvp.Value.LastModified > rightValue.LastModified)
                     {
@@ -288,14 +278,12 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             , out IFileInfo right
             , out IFileInfo target)
         {
-            IFileInfo tempLeft;
-            IFileInfo tempRight;
             IFileInfo tempTarget;
 
             left = null;
             right = null;
             target = null;
-            if (this.CheckPreconditions(out tempLeft, out tempRight) == false)
+            if (this.CheckPreconditions(out var tempLeft, out var tempRight) == false)
             {
                 return (false);
             }

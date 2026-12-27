@@ -22,6 +22,9 @@ internal static class GridRows
     /// <summary>
     /// Sets a cell value by column name. Unattached rows can't resolve column names themselves, so the grid's column index is used.
     /// </summary>
-    internal static void SetValue(this DataGridViewRow row, DataGridView dataGridView, string columnName, object value)
+    internal static void SetValue(this DataGridViewRow row
+        , DataGridView dataGridView
+        , string columnName
+        , object value)
         => row.Cells[dataGridView.Columns[columnName].Index].Value = value;
 }

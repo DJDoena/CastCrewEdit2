@@ -9,7 +9,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
     {
         public MainWindow()
         {
-            InitializeComponent();
+            this.InitializeComponent();
         }
     }
 }

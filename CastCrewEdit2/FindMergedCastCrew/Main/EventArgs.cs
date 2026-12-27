@@ -8,7 +8,7 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 
         internal EventArgs(T value)
         {
-            Value = value;
+            this.Value = value;
         }
     }
 }

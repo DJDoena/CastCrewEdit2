@@ -1,6 +1,6 @@
-﻿using System;
-using DoenaSoft.AbstractionLayer.IOServices;
+﻿using DoenaSoft.AbstractionLayer.IOServices;
 using DoenaSoft.AbstractionLayer.UIServices;
+using System;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
 {
@@ -24,7 +24,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             protected set
             {
                 base.LeftFileName = value;
-                OnPropertyChanged(LeftFileNameChanged);
+                this.OnPropertyChanged(LeftFileNameChanged);
             }
         }
 
@@ -37,7 +37,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             protected set
             {
                 base.RightFileName = value;
-                OnPropertyChanged(RightFileNameChanged);
+                this.OnPropertyChanged(RightFileNameChanged);
             }
         }
 
@@ -50,7 +50,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
             protected set
             {
                 base.TargetFileName = value;
-                OnPropertyChanged(TargetFileNameChanged);
+                this.OnPropertyChanged(TargetFileNameChanged);
             }
         }
 

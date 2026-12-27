@@ -1,11 +1,11 @@
-﻿using System;
-using System.IO;
-using System.Threading;
-using DoenaSoft.AbstractionLayer.IOServices;
+﻿using DoenaSoft.AbstractionLayer.IOServices;
 using DoenaSoft.AbstractionLayer.UIServices;
 using DoenaSoft.AbstractionLayer.WebServices;
 using DoenaSoft.DVDProfiler.CastCrewEdit2;
 using DoenaSoft.ToolBox.Generics;
+using System;
+using System.IO;
+using System.Threading;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 {
@@ -48,19 +48,19 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
             , ILog log
             , CancellationToken cancellationToken)
         {
-            SourceFile = sourceFile;
+            this.SourceFile = sourceFile;
 
-            TargetFile = targetFile;
+            this.TargetFile = targetFile;
 
-            ProcessData = processData;
+            this.ProcessData = processData;
 
-            Log = log;
+            this.Log = log;
 
-            CancellationToken = cancellationToken;
+            this.CancellationToken = cancellationToken;
 
             try
             {
-                TryProcess();
+                this.TryProcess();
             }
             catch (Exception ex)
             {
@@ -72,30 +72,29 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
         private void TryProcess()
         {
-            PersonInfos personInfos;
-            if (ReadCache(out personInfos))
+            if (this.ReadCache(out var personInfos))
             {
-                Process(personInfos);
+                this.Process(personInfos);
             }
         }
 
         private void Process(PersonInfos personInfos)
         {
-            IPersonsProcessor processor = new PersonsProcessor(ProcessData, Log, WebServices, CancellationToken);
+            IPersonsProcessor processor = new PersonsProcessor(this.ProcessData, this.Log, WebServices, this.CancellationToken);
 
-            processor.ProgressValueChanged += OnProcessorProgressValueChanged;
+            processor.ProgressValueChanged += this.OnProcessorProgressValueChanged;
 
-            processor.ProgressMaxChanged += OnProcessorProgressMaxChanged;
+            processor.ProgressMaxChanged += this.OnProcessorProgressMaxChanged;
 
             try
             {
-                TryProcess(personInfos, processor);
+                this.TryProcess(personInfos, processor);
             }
             finally
             {
-                processor.ProgressValueChanged -= OnProcessorProgressValueChanged;
+                processor.ProgressValueChanged -= this.OnProcessorProgressValueChanged;
 
-                processor.ProgressMaxChanged -= OnProcessorProgressMaxChanged;
+                processor.ProgressMaxChanged -= this.OnProcessorProgressMaxChanged;
             }
         }
 
@@ -104,9 +103,9 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
         {
             personInfos = processor.Process(personInfos);
 
-            if (CancellationToken.IsCancellationRequested == false)
+            if (this.CancellationToken.IsCancellationRequested == false)
             {
-                WriteCache(personInfos);
+                this.WriteCache(personInfos);
             }
         }
 
@@ -118,14 +117,14 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
 
             try
             {
-                using (var stream = IOServices.GetFileStream(SourceFile, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (var stream = IOServices.GetFileStream(this.SourceFile, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     personInfoList = XmlSerializer<PersonInfos>.Deserialize(stream);
                 }
             }
             catch
             {
-                UIServices.ShowMessageBox($"Could not read '{SourceFile}'", "Error", MessageButtons.OK, MessageIcon.Error);
+                UIServices.ShowMessageBox($"Could not read '{this.SourceFile}'", "Error", MessageButtons.OK, MessageIcon.Error);
 
                 return (false);
             }
@@ -143,16 +142,16 @@ namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main.Implementations
             {
                 try
                 {
-                    BackupHelper.BackupFile(TargetFile, IOServices);
+                    BackupHelper.BackupFile(this.TargetFile, IOServices);
 
-                    using (var stream = IOServices.GetFileStream(TargetFile, FileMode.Create, FileAccess.Write, FileShare.Read))
+                    using (var stream = IOServices.GetFileStream(this.TargetFile, FileMode.Create, FileAccess.Write, FileShare.Read))
                     {
                         XmlSerializer<PersonInfos>.Serialize(stream, personInfos);
                     }
                 }
                 catch
                 {
-                    UIServices.ShowMessageBox($"Could not write '{TargetFile}'", "Error", MessageButtons.OK, MessageIcon.Error);
+                    UIServices.ShowMessageBox($"Could not write '{this.TargetFile}'", "Error", MessageButtons.OK, MessageIcon.Error);
                 }
             }
         }

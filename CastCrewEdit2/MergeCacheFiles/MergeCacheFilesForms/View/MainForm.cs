@@ -10,29 +10,29 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         public MainForm(IViewModelForms vieModel)
         {
             m_ViewModel = vieModel;
-            m_ViewModel.LeftFileNameChanged += OnLeftFileNameChanged;
-            m_ViewModel.RightFileNameChanged += OnRightFileNameChanged;
-            m_ViewModel.TargetFileNameChanged += OnTargetFileNameChanged;
-            InitializeComponent();
-            Icon = Properties.Resource.djdsoft;
+            m_ViewModel.LeftFileNameChanged += this.OnLeftFileNameChanged;
+            m_ViewModel.RightFileNameChanged += this.OnRightFileNameChanged;
+            m_ViewModel.TargetFileNameChanged += this.OnTargetFileNameChanged;
+            this.InitializeComponent();
+            this.Icon = Properties.Resource.djdsoft;
         }
 
         private void OnLeftFileNameChanged(object sender, EventArgs e)
         {
             LeftFileTextBox.Text = m_ViewModel.LeftFileName;
-            ValidateButtons();
+            this.ValidateButtons();
         }
 
         private void OnRightFileNameChanged(object sender, EventArgs e)
         {
             RightFileTextBox.Text = m_ViewModel.RightFileName;
-            ValidateButtons();
+            this.ValidateButtons();
         }
 
         private void OnTargetFileNameChanged(object sender, EventArgs e)
         {
             TargetFileTextBox.Text = m_ViewModel.TargetFileName;
-            ValidateButtons();
+            this.ValidateButtons();
         }
 
         private void ValidateButtons()
@@ -45,9 +45,9 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.MergeCacheFiles
         private void OnMainFormLoad(object sender
             , EventArgs e)
         {
-            OnLeftFileNameChanged(this, EventArgs.Empty);
-            OnRightFileNameChanged(this, EventArgs.Empty);
-            OnTargetFileNameChanged(this, EventArgs.Empty);
+            this.OnLeftFileNameChanged(this, EventArgs.Empty);
+            this.OnRightFileNameChanged(this, EventArgs.Empty);
+            this.OnTargetFileNameChanged(this, EventArgs.Empty);
         }
 
         private void OnSelectLeftFileButtonClick(object sender

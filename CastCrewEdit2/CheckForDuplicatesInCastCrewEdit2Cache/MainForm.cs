@@ -1,12 +1,12 @@
-﻿using System;
+using DoenaSoft.DVDProfiler.CastCrewEdit2;
+using DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache.Properties;
+using DoenaSoft.DVDProfiler.DVDProfilerHelper;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2;
-using DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache.Properties;
-using DoenaSoft.DVDProfiler.DVDProfilerHelper;
 
 namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
 {
@@ -21,8 +21,8 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
         public MainForm(bool skipVersionCheck)
         {
             SkipVersionCheck = skipVersionCheck;
-            InitializeComponent();
-            Icon = Properties.Resource.djdsoft;
+            this.InitializeComponent();
+            this.Icon = Properties.Resource.djdsoft;
             if ((string.IsNullOrEmpty(Settings.Default.CacheFile) == false) && (File.Exists(Settings.Default.CacheFile)))
             {
                 CacheFileTextBox.Text = Settings.Default.CacheFile;
@@ -32,7 +32,7 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
 
         private void OnSelectCacheFileButtonClick(object sender, EventArgs e)
         {
-            if (CheckCacheChange())
+            if (this.CheckCacheChange())
             {
                 using (var ofd = new OpenFileDialog())
                 {
@@ -64,7 +64,7 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
 
         private void OnStartButtonClick(object sender, EventArgs e)
         {
-            if (CheckCacheChange())
+            if (this.CheckCacheChange())
             {
                 if (string.IsNullOrEmpty(CacheFileTextBox.Text) == false)
                 {
@@ -103,8 +103,8 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                                 cacheHash2[key].Add(person);
                             }
                         }
-                        CheckParsingDifferences(cacheHash);
-                        CheckBirthYearDifferences(cacheHash2);
+                        this.CheckParsingDifferences(cacheHash);
+                        this.CheckBirthYearDifferences(cacheHash2);
                         MessageBox.Show("Done.", "Done", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
@@ -149,12 +149,20 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                     }
                     if (allHaveBirthYear)
                     {
-                        CreateRows(personList, oddRow1, DifferentBirthYearsAllDataGridView, false, allHaveBirthYearRows);
+                        CreateRows(personList
+                            , oddRow1
+                            , DifferentBirthYearsAllDataGridView
+                            , false
+                            , allHaveBirthYearRows);
                         oddRow1 = oddRow1 == false;
                     }
                     else if (noneHaveBirthYear == false)
                     {
-                        CreateRows(personList, oddRow2, DifferentBirthYearsDataGridView, false, someHaveBirthYearRows);
+                        CreateRows(personList
+                            , oddRow2
+                            , DifferentBirthYearsDataGridView
+                            , false
+                            , someHaveBirthYearRows);
                         oddRow2 = oddRow2 == false;
                     }
                 }
@@ -197,7 +205,8 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                 }
                 else
                 {
-                    return (-1);
+                    var result = (-1);
+                    return result;
                 }
             }
             return (left.CompareTo(right));
@@ -206,7 +215,11 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
         /// <summary>
         /// Creates unattached rows for <paramref name="dataGridView"/> and appends them to <paramref name="rows"/> (added with Rows.AddRange afterwards).
         /// </summary>
-        private static void CreateRows(List<PersonInfo> personList, bool oddRow, DataGridView dataGridView, bool isEverythingGrid, List<DataGridViewRow> rows)
+        private static void CreateRows(List<PersonInfo> personList
+            , bool oddRow
+            , DataGridView dataGridView
+            , bool isEverythingGrid
+            , List<DataGridViewRow> rows)
         {
             foreach (var person in personList)
             {
@@ -218,22 +231,46 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                 {
                     row.DefaultCellStyle.BackColor = Color.LightCyan;
                 }
-                SetCellValue(dataGridView, row, ColumnNames.FirstName, person.FirstName);
-                SetCellValue(dataGridView, row, ColumnNames.MiddleName, person.MiddleName);
-                SetCellValue(dataGridView, row, ColumnNames.LastName, person.LastName);
-                SetCellValue(dataGridView, row, ColumnNames.BirthYear, person.BirthYear);
-                SetCellValue(dataGridView, row, ColumnNames.FakeBirthYear, person.FakeBirthYear);
-                SetCellValue(dataGridView, row, ColumnNames.IMDbLink, person.PersonLink);
+                SetCellValue(dataGridView
+                    , row
+                    , ColumnNames.FirstName
+                    , person.FirstName);
+                SetCellValue(dataGridView
+                    , row
+                    , ColumnNames.MiddleName
+                    , person.MiddleName);
+                SetCellValue(dataGridView
+                    , row
+                    , ColumnNames.LastName
+                    , person.LastName);
+                SetCellValue(dataGridView
+                    , row
+                    , ColumnNames.BirthYear
+                    , person.BirthYear);
+                SetCellValue(dataGridView
+                    , row
+                    , ColumnNames.FakeBirthYear
+                    , person.FakeBirthYear);
+                SetCellValue(dataGridView
+                    , row
+                    , ColumnNames.IMDbLink
+                    , person.PersonLink);
                 if (isEverythingGrid)
                 {
-                    SetCellValue(dataGridView, row, ColumnNames.RemoveEntry, "Remove");
+                    SetCellValue(dataGridView
+                        , row
+                        , ColumnNames.RemoveEntry
+                        , "Remove");
                 }
                 rows.Add(row);
             }
         }
 
         // Unattached rows can't resolve column names themselves, so the grid's column index is used.
-        private static void SetCellValue(DataGridView dataGridView, DataGridViewRow row, string columnName, object value)
+        private static void SetCellValue(DataGridView dataGridView
+            , DataGridViewRow row
+            , string columnName
+            , object value)
             => row.Cells[dataGridView.Columns[columnName].Index].Value = value;
 
         private void CheckParsingDifferences(Dictionary<string, List<PersonInfo>> cacheHash)
@@ -273,12 +310,20 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                     }
                     if (parsingDifference)
                     {
-                        CreateRows(personList, oddRow1, DifferentInParsingDataGridView, false, parsingDifferenceRows);
+                        CreateRows(personList
+                            , oddRow1
+                            , DifferentInParsingDataGridView
+                            , false
+                            , parsingDifferenceRows);
                         oddRow1 = oddRow1 == false;
                     }
                     else
                     {
-                        CreateRows(personList, oddRow2, EverythingIdenticalgDataGridView, true, identicalRows);
+                        CreateRows(personList
+                            , oddRow2
+                            , EverythingIdenticalgDataGridView
+                            , true
+                            , identicalRows);
                         oddRow2 = oddRow2 == false;
                     }
                 }
@@ -291,7 +336,7 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
         {
             DataGridViewButtonColumn removeColumn;
 
-            CheckForNewVersion();
+            this.CheckForNewVersion();
             CreateColumns(DifferentInParsingDataGridView);
             CreateColumns(DifferentBirthYearsDataGridView);
             CreateColumns(DifferentBirthYearsAllDataGridView);
@@ -351,7 +396,7 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
             {
                 OnlineAccess.Init("Doena Soft.", "CheckForDuplicatesInCastCrewEdit2Cache");
                 OnlineAccess.CheckForNewVersion("http://doena-soft.de/dvdprofiler/3.9.0/versions.xml", this, "CheckForDuplicatesInCastCrewEdit2Cache"
-                    , GetType().Assembly, true);
+                    , this.GetType().Assembly, true);
             }
         }
 
@@ -395,7 +440,7 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
 
         private void OnMainFormClosing(object sender, FormClosingEventArgs e)
         {
-            if (CheckCacheChange() == false)
+            if (this.CheckCacheChange() == false)
             {
                 e.Cancel = true;
             }
@@ -414,11 +459,11 @@ namespace DoenaSoft.DVDProfiler.CheckForDuplicatesInCastCrewEdit2Cache
                 }
                 else if (result == DialogResult.Yes)
                 {
-                    UseWaitCursor = true;
-                    Cursor = Cursors.WaitCursor;
+                    this.UseWaitCursor = true;
+                    this.Cursor = Cursors.WaitCursor;
                     m_Cache.Serialize(CacheFileTextBox.Text);
-                    Cursor = Cursors.Default;
-                    UseWaitCursor = false;
+                    this.Cursor = Cursors.Default;
+                    this.UseWaitCursor = false;
                     m_CacheHasChanged = false;
                 }
                 else

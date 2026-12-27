@@ -1,10 +1,10 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
-using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
@@ -24,7 +24,9 @@ public sealed class FillCrewRowsTests : GridTestBase
 
         for (var rowIndex = 0; rowIndex < crewList.Count; rowIndex++)
         {
-            Assert.AreSame(crewList[rowIndex], grid.Rows[rowIndex].Tag, $"row {rowIndex}");
+            Assert.AreSame(crewList[rowIndex]
+                , grid.Rows[rowIndex].Tag
+                , $"row {rowIndex}");
         }
 
         Assert.IsFalse(IsInDataFillMode(grid));
@@ -33,7 +35,16 @@ public sealed class FillCrewRowsTests : GridTestBase
     [TestMethod]
     public void Fill_MapsEveryCellValue()
     {
-        var member = Crew("Wanda", "Writer", "nm0000202", CreditTypes.Writing, "Screenwriter", customRole: "Dialogue", creditedAs: "W. Writer", birthYear: "1940", middleName: "W.", originalCredit: "Wanda Writer ... screenplay");
+        var member = Crew("Wanda"
+            , "Writer"
+            , "nm0000202"
+            , CreditTypes.Writing
+            , "Screenwriter"
+            , customRole: "Dialogue"
+            , creditedAs: "W. Writer"
+            , birthYear: "1940"
+            , middleName: "W."
+            , originalCredit: "Wanda Writer ... screenplay");
 
         var grid = this.CreateFilledCrewGrid([member]);
 
@@ -56,7 +67,12 @@ public sealed class FillCrewRowsTests : GridTestBase
     [TestMethod]
     public void Fill_WritesBirthYearCell()
     {
-        var grid = this.CreateFilledCrewGrid([Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director", birthYear: "1899")]);
+        var grid = this.CreateFilledCrewGrid([Crew("Alfred"
+            , "Director"
+            , "nm0000201"
+            , CreditTypes.Direction
+            , "Director"
+            , birthYear: "1899")]);
 
         Assert.AreEqual("1899", grid.Rows[0].Cells[ColumnNames.BirthYear].Value);
     }
@@ -194,7 +210,7 @@ public sealed class FillCrewRowsTests : GridTestBase
 
         var subtypeCell = (DataGridViewComboBoxCell)grid.Rows[10].Cells[ColumnNames.CreditSubtype];
 
-        var expected = new object[] { CreditSubtypes.Music_Composer, CreditSubtypes.Music_SongWriter, "Theme By", CreditSubtypes.Custom };
+        var expected = new object[] { CreditSubtypes.MusicComposer, CreditSubtypes.MusicSongWriter, "Theme By", CreditSubtypes.Custom };
 
         CollectionAssert.AreEqual(expected, subtypeCell.Items.Cast<object>().ToArray());
     }

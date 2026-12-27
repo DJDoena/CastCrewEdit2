@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using System;
 using System.IO;
 using System.Text.RegularExpressions;

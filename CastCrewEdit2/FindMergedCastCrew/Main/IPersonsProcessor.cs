@@ -1,5 +1,5 @@
-﻿using System;
-using DoenaSoft.DVDProfiler.CastCrewEdit2;
+﻿using DoenaSoft.DVDProfiler.CastCrewEdit2;
+using System;
 
 namespace DoenaSoft.DVDProfiler.FindMergedCastCrew.Main
 {

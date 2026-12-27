@@ -1,4 +1,4 @@
-﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.DVDProfilerHelper;
 using System;
 using System.IO;
@@ -39,7 +39,9 @@ internal static class HeadshotGetter
             }
             else if (useFakeBirthYears)
             {
-                var fakeBirthYear = PersonInfoHelper.CreateFakeBirthYearAsString(person, isCast, addMessage);
+                var fakeBirthYear = PersonInfoHelper.CreateFakeBirthYearAsString(person
+                    , isCast
+                    , addMessage);
 
                 if (!string.IsNullOrEmpty(fakeBirthYear))
                 {
@@ -49,7 +51,9 @@ internal static class HeadshotGetter
                 }
             }
 
-            FileInfo source = CanGetPhoto(overwriteExistingImages, person.PersonLink, out source)
+            FileInfo source = CanGetPhoto(overwriteExistingImages
+                , person.PersonLink
+                , out source)
                 ? HeadshotParser.GetHeadshot(person)
                 : source;
 
@@ -87,11 +91,14 @@ internal static class HeadshotGetter
                 }
             }
             catch (IOException)
-            { }
+            {
+            }
         }
     }
 
-    private static bool CanGetPhoto(bool overwriteExistingImages, string personLink, out FileInfo existingFile)
+    private static bool CanGetPhoto(bool overwriteExistingImages
+        , string personLink
+        , out FileInfo existingFile)
     {
         if (overwriteExistingImages)
         {

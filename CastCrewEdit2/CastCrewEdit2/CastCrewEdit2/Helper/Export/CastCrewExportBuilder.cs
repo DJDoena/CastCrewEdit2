@@ -14,16 +14,36 @@ internal static class CastCrewExportBuilder
 {
     #region Cast
 
-    internal static CastInformation BuildCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage, bool embedded)
+    internal static CastInformation BuildCast(IReadOnlyList<CastInfo> rows
+        , string fallbackTitle
+        , Log log
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , Action<MessageEntry> addMessage
+        , bool embedded)
     {
         var ci = new CastInformation();
 
-        FillCast(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, embedded, _ => new CastMember(), _ => new Divider());
+        FillCast(ci
+            , rows
+            , fallbackTitle
+            , log
+            , useFakeBirthYears
+            , disableDuplicatesMessageBox
+            , addMessage
+            , embedded
+            , _ => new CastMember()
+            , _ => new Divider());
 
         return ci;
     }
 
-    internal static ExtendedCastInformation BuildExtendedCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
+    internal static ExtendedCastInformation BuildExtendedCast(IReadOnlyList<CastInfo> rows
+        , string fallbackTitle
+        , Log log
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , Action<MessageEntry> addMessage)
     {
         var ci = new ExtendedCastInformation();
 
@@ -32,7 +52,14 @@ internal static class CastCrewExportBuilder
             ci.ImdbLink = rows[0].PersonLink;
         }
 
-        FillCast(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, false
+        FillCast(ci
+            , rows
+            , fallbackTitle
+            , log
+            , useFakeBirthYears
+            , disableDuplicatesMessageBox
+            , addMessage
+            , false
             , row => new ExtendedCastMember() { ImdbLink = row.PersonLink, }
             , row => new ExtendedCastDivider() { ImdbLink = row.PersonLink, });
 
@@ -50,7 +77,9 @@ internal static class CastCrewExportBuilder
         , Func<CastInfo, CastMember> createCastMember
         , Func<CastInfo, Divider> createCastDivider)
     {
-        var offset = SetTitle(rows, fallbackTitle, title => ci.Title = title);
+        var offset = SetTitle(rows
+            , fallbackTitle
+            , title => ci.Title = title);
 
         ci.CastList = new object[rows.Count + offset];
 
@@ -63,48 +92,79 @@ internal static class CastCrewExportBuilder
             if (row.FirstName == FirstNames.Title)
             {
                 offset = -1;
+
+                continue;
             }
-            else if (row.FirstName == FirstNames.Divider)
+
+            FillCastEntry(ci.CastList
+                , rowIndex + offset
+                , row
+                , log
+                , useFakeBirthYears
+                , disableDuplicatesMessageBox
+                , addMessage
+                , embedded
+                , createCastMember
+                , createCastDivider);
+        }
+    }
+
+    private static void FillCastEntry(object[] castList
+        , int index
+        , CastInfo row
+        , Log log
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , Action<MessageEntry> addMessage
+        , bool embedded
+        , Func<CastInfo, CastMember> createCastMember
+        , Func<CastInfo, Divider> createCastDivider)
+    {
+        if (row.FirstName == FirstNames.Divider)
+        {
+            var divider = createCastDivider(row);
+
+            castList[index] = divider;
+
+            divider.Caption = GetEpisodeCaption(row);
+            divider.Type = DividerType.Episode;
+        }
+        else
+        {
+            var castMember = createCastMember(row);
+
+            castList[index] = castMember;
+
+            SetName(castMember, row);
+
+            if (row.Role != null)
             {
-                var divider = createCastDivider(row);
-
-                ci.CastList[rowIndex + offset] = divider;
-
-                divider.Caption = GetEpisodeCaption(row);
-                divider.Type = DividerType.Episode;
+                castMember.Role = row.Role;
             }
-            else
+
+            if (row.Voice != null)
             {
-                var castMember = createCastMember(row);
+                castMember.Voice = bool.Parse(row.Voice);
+            }
 
-                ci.CastList[rowIndex + offset] = castMember;
+            if (row.Uncredited != null)
+            {
+                castMember.Uncredited = bool.Parse(row.Uncredited);
+            }
 
-                SetName(castMember, row);
+            if (row.CreditedAs != null)
+            {
+                castMember.CreditedAs = row.CreditedAs;
+            }
 
-                if (row.Role != null)
-                {
-                    castMember.Role = row.Role;
-                }
-
-                if (row.Voice != null)
-                {
-                    castMember.Voice = bool.Parse(row.Voice);
-                }
-
-                if (row.Uncredited != null)
-                {
-                    castMember.Uncredited = bool.Parse(row.Uncredited);
-                }
-
-                if (row.CreditedAs != null)
-                {
-                    castMember.CreditedAs = row.CreditedAs;
-                }
-
-                if (!embedded)
-                {
-                    DuplicateChecker.Cast.Check(log, row, useFakeBirthYears, disableDuplicatesMessageBox, castMember, addMessage);
-                }
+            if (!embedded)
+            {
+                DuplicateChecker.Cast.Check(log
+                    , row
+                    , useFakeBirthYears
+                    , disableDuplicatesMessageBox
+                    , castMember
+                    , addMessage);
             }
         }
     }
@@ -113,16 +173,36 @@ internal static class CastCrewExportBuilder
 
     #region Crew
 
-    internal static CrewInformation BuildCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage, bool embedded)
+    internal static CrewInformation BuildCrew(IReadOnlyList<CrewInfo> rows
+        , string fallbackTitle
+        , Log log
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , Action<MessageEntry> addMessage
+        , bool embedded)
     {
         var ci = new CrewInformation();
 
-        FillCrew(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, embedded, _ => new CrewMember(), _ => new CrewDivider());
+        FillCrew(ci
+            , rows
+            , fallbackTitle
+            , log
+            , useFakeBirthYears
+            , disableDuplicatesMessageBox
+            , addMessage
+            , embedded
+            , _ => new CrewMember()
+            , _ => new CrewDivider());
 
         return ci;
     }
 
-    internal static ExtendedCrewInformation BuildExtendedCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, Log log, bool useFakeBirthYears, bool disableDuplicatesMessageBox, Action<MessageEntry> addMessage)
+    internal static ExtendedCrewInformation BuildExtendedCrew(IReadOnlyList<CrewInfo> rows
+        , string fallbackTitle
+        , Log log
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , Action<MessageEntry> addMessage)
     {
         var ci = new ExtendedCrewInformation();
 
@@ -131,7 +211,14 @@ internal static class CastCrewExportBuilder
             ci.ImdbLink = rows[0].PersonLink;
         }
 
-        FillCrew(ci, rows, fallbackTitle, log, useFakeBirthYears, disableDuplicatesMessageBox, addMessage, false
+        FillCrew(ci
+            , rows
+            , fallbackTitle
+            , log
+            , useFakeBirthYears
+            , disableDuplicatesMessageBox
+            , addMessage
+            , false
             , row => new ExtendedCrewMember() { ImdbLink = row.PersonLink, }
             , row => new ExtendedCrewDivider() { ImdbLink = row.PersonLink, });
 
@@ -149,7 +236,9 @@ internal static class CastCrewExportBuilder
         , Func<CrewInfo, CrewMember> createCrewMember
         , Func<CrewInfo, CrewDivider> createCrewDivider)
     {
-        var offset = SetTitle(rows, fallbackTitle, title => ci.Title = title);
+        var offset = SetTitle(rows
+            , fallbackTitle
+            , title => ci.Title = title);
 
         ci.CrewList = new object[rows.Count + offset];
 
@@ -162,83 +251,114 @@ internal static class CastCrewExportBuilder
             if (row.FirstName == FirstNames.Title)
             {
                 offset = -1;
+
+                continue;
             }
-            else if (row.FirstName == FirstNames.Divider)
+
+            FillCrewEntry(ci.CrewList
+                , rowIndex + offset
+                , row
+                , log
+                , useFakeBirthYears
+                , disableDuplicatesMessageBox
+                , addMessage
+                , embedded
+                , createCrewMember
+                , createCrewDivider);
+        }
+    }
+
+    private static void FillCrewEntry(object[] crewList
+        , int index
+        , CrewInfo row
+        , Log log
+        , bool useFakeBirthYears
+        , bool disableDuplicatesMessageBox
+        , Action<MessageEntry> addMessage
+        , bool embedded
+        , Func<CrewInfo, CrewMember> createCrewMember
+        , Func<CrewInfo, CrewDivider> createCrewDivider)
+    {
+        if (row.FirstName == FirstNames.Divider)
+        {
+            var divider = createCrewDivider(row);
+
+            crewList[index] = divider;
+
+            divider.Caption = GetEpisodeCaption(row);
+            divider.Type = DividerType.Episode;
+        }
+        else if (row.FirstName == FirstNames.GroupDividerStart)
+        {
+            var divider = createCrewDivider(row);
+
+            crewList[index] = divider;
+
+            divider.Caption = row.MiddleName != null
+                ? (row.MiddleName.Trim() + " ").Trim()
+                : string.Empty;
+
+            if (row.CreditType != null)
             {
-                var divider = createCrewDivider(row);
-
-                ci.CrewList[rowIndex + offset] = divider;
-
-                divider.Caption = GetEpisodeCaption(row);
-                divider.Type = DividerType.Episode;
+                divider.CreditType = row.CreditType;
             }
-            else if (row.FirstName == FirstNames.GroupDividerStart)
+
+            divider.Type = DividerType.Group;
+        }
+        else if (row.FirstName == FirstNames.GroupDividerEnd)
+        {
+            var divider = createCrewDivider(row);
+
+            crewList[index] = divider;
+
+            if (row.CreditType != null)
             {
-                var divider = createCrewDivider(row);
-
-                ci.CrewList[rowIndex + offset] = divider;
-
-                divider.Caption = row.MiddleName != null
-                    ? (row.MiddleName.Trim() + " ").Trim()
-                    : string.Empty;
-
-                if (row.CreditType != null)
-                {
-                    divider.CreditType = row.CreditType;
-                }
-
-                divider.Type = DividerType.Group;
+                divider.CreditType = row.CreditType;
             }
-            else if (row.FirstName == FirstNames.GroupDividerEnd)
+
+            divider.Type = DividerType.EndDiv;
+        }
+        else
+        {
+            var crewMember = createCrewMember(row);
+
+            crewList[index] = crewMember;
+
+            SetName(crewMember, row);
+
+            if (row.CreditType != null)
             {
-                var divider = createCrewDivider(row);
-
-                ci.CrewList[rowIndex + offset] = divider;
-
-                if (row.CreditType != null)
-                {
-                    divider.CreditType = row.CreditType;
-                }
-
-                divider.Type = DividerType.EndDiv;
+                crewMember.CreditType = row.CreditType;
             }
-            else
+
+            if (row.CreditSubtype != null)
             {
-                var crewMember = createCrewMember(row);
+                crewMember.CreditSubtype = row.CreditSubtype;
+            }
 
-                ci.CrewList[rowIndex + offset] = crewMember;
+            if (row.CustomRole != null)
+            {
+                crewMember.CustomRole = row.CustomRole;
 
-                SetName(crewMember, row);
-
-                if (row.CreditType != null)
+                if (!string.IsNullOrEmpty(crewMember.CustomRole))
                 {
-                    crewMember.CreditType = row.CreditType;
+                    crewMember.CustomRoleSpecified = true;
                 }
+            }
 
-                if (row.CreditSubtype != null)
-                {
-                    crewMember.CreditSubtype = row.CreditSubtype;
-                }
+            if (row.CreditedAs != null)
+            {
+                crewMember.CreditedAs = row.CreditedAs;
+            }
 
-                if (row.CustomRole != null)
-                {
-                    crewMember.CustomRole = row.CustomRole;
-
-                    if (!string.IsNullOrEmpty(crewMember.CustomRole))
-                    {
-                        crewMember.CustomRoleSpecified = true;
-                    }
-                }
-
-                if (row.CreditedAs != null)
-                {
-                    crewMember.CreditedAs = row.CreditedAs;
-                }
-
-                if (!embedded)
-                {
-                    DuplicateChecker.Crew.Check(log, row, useFakeBirthYears, disableDuplicatesMessageBox, crewMember, addMessage);
-                }
+            if (!embedded)
+            {
+                DuplicateChecker.Crew.Check(log
+                    , row
+                    , useFakeBirthYears
+                    , disableDuplicatesMessageBox
+                    , crewMember
+                    , addMessage);
             }
         }
     }
@@ -249,7 +369,9 @@ internal static class CastCrewExportBuilder
     /// Sets the title from a leading title row (or the fallback) and returns the list size offset.
     /// An empty list leaves the title untouched.
     /// </summary>
-    private static int SetTitle<T>(IReadOnlyList<T> rows, string fallbackTitle, Action<string> setTitle)
+    private static int SetTitle<T>(IReadOnlyList<T> rows
+        , string fallbackTitle
+        , Action<string> setTitle)
         where T : PersonInfo
     {
         if (rows.Count == 0)
@@ -285,7 +407,8 @@ internal static class CastCrewExportBuilder
             name += row.LastName.Trim();
         }
 
-        return name.Trim();
+        var result = name.Trim();
+        return result;
     }
 
     private static void SetName(IPerson exported, PersonInfo row)
