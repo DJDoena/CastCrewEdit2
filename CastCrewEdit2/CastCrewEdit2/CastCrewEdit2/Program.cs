@@ -235,7 +235,7 @@ public static class Program
 
             CreateCache(_crewCacheFile, ref CrewCache, ref PossibleCrewDuplicateCache, Helper.PersonTypes.Crew);
 
-            IMDbParser.Initialize(_windowHandle);
+            IMDbParser.Initialize(entry => entry.Show(_windowHandle));
 
 #if !UnitTest
 

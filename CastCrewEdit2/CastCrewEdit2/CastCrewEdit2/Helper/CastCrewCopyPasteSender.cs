@@ -7,7 +7,6 @@ using System.Net.Http;
 using System.Net.Sockets;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 internal static class CastCrewCopyPasteSender
 {
@@ -26,19 +25,19 @@ internal static class CastCrewCopyPasteSender
         }
     }
 
-    internal static Task Send(string xml)
+    internal static Task Send(string xml, Action<MessageEntry> report)
     {
         if (string.IsNullOrWhiteSpace(xml))
         {
             return Task.CompletedTask;
         }
 
-        TrySend(xml);
+        TrySend(xml, report);
 
         return Task.CompletedTask;
     }
 
-    private static void TrySend(string xml)
+    private static void TrySend(string xml, Action<MessageEntry> report)
     {
         try
         {
@@ -46,20 +45,22 @@ internal static class CastCrewCopyPasteSender
         }
         catch (Exception ex)
         {
-            while (ex.InnerException != null)
-            {
-                ex = ex.InnerException;
-            }
-
-            if (ex is SocketException socketEx && socketEx.SocketErrorCode == SocketError.ConnectionRefused)
-            {
-                MessageBox.Show(MessageBoxTexts.CastCrewCopyPasteUnreachable, MessageBoxTexts.CastCrewCopyPasteUnreachableHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            else
-            {
-                MessageBox.Show(ex.Message, MessageBoxTexts.CastCrewCopyPasteUnreachableHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            report(CreateFailureMessage(ex));
         }
+    }
+
+    internal static MessageEntry CreateFailureMessage(Exception ex)
+    {
+        while (ex.InnerException != null)
+        {
+            ex = ex.InnerException;
+        }
+
+        var message = ex is SocketException socketEx && socketEx.SocketErrorCode == SocketError.ConnectionRefused
+            ? MessageBoxTexts.CastCrewCopyPasteUnreachable
+            : ex.Message;
+
+        return new MessageEntry(message, MessageBoxTexts.CastCrewCopyPasteUnreachableHeader, MessageSeverity.Warning);
     }
 
     private static void ExecuteSend(string xml)

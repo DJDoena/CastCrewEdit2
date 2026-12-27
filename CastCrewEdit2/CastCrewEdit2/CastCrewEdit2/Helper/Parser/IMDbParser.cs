@@ -1,9 +1,9 @@
 ﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.ToolBox.Generics;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
-using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 
@@ -62,11 +62,11 @@ internal static class IMDbParser
         IsInitialized = false;
     }
 
-    internal static void Initialize(IWin32Window windowHandle)
+    internal static void Initialize(Action<MessageEntry> report)
     {
         var path = Program.RootPath + @"\Data\";
 
-        NameParser.Initialize(windowHandle, path);
+        NameParser.Initialize(report, path);
 
         InitList(path + @"IgnoreCustomInIMDbCategory.txt", out var list, false);
         CrewParser.IgnoreCustomInIMDbCreditType = list;
@@ -77,45 +77,45 @@ internal static class IMDbParser
         InitList(path + @"ForcedFakeBirthYears.txt", out list, false);
         BirthYearParser.ProcessForcedFakeBirthYears(list);
 
-        InitIMDbToDVDProfilerCrewRoleTransformation(windowHandle);
+        InitIMDbToDVDProfilerCrewRoleTransformation(report);
 
         IsInitialized = true;
     }
 
-    internal static void InitIMDbToDVDProfilerCrewRoleTransformation(IWin32Window windowHandle)
+    internal static void InitIMDbToDVDProfilerCrewRoleTransformation(Action<MessageEntry> report)
     {
         var path = Program.RootPath + @"\Data\";
 
         var fileName = path + @"IMDbToDVDProfilerCrewRoleTransformation.xml";
 
+        TransformationData = ReadTransformationData(fileName, report);
+    }
+
+    internal static IMDbToDVDProfilerCrewRoleTransformation ReadTransformationData(string fileName, Action<MessageEntry> report)
+    {
         if (File.Exists(fileName))
         {
             try
             {
-                TransformationData = XmlSerializer<IMDbToDVDProfilerCrewRoleTransformation>.Deserialize(fileName);
+                return XmlSerializer<IMDbToDVDProfilerCrewRoleTransformation>.Deserialize(fileName);
             }
             catch
             {
-                TransformationData = new IMDbToDVDProfilerCrewRoleTransformation()
-                {
-                    CreditTypeList = [],
-                };
-
-                MessageBox.Show(windowHandle, string.Format(MessageBoxTexts.FileCantBeRead, fileName), MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                report(new MessageEntry(string.Format(MessageBoxTexts.FileCantBeRead, fileName), MessageBoxTexts.ErrorHeader, MessageSeverity.Error));
             }
         }
         else
         {
-            TransformationData = new IMDbToDVDProfilerCrewRoleTransformation()
-            {
-                CreditTypeList = [],
-            };
-
-            MessageBox.Show(windowHandle, string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            report(new MessageEntry(string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
         }
+
+        return new IMDbToDVDProfilerCrewRoleTransformation()
+        {
+            CreditTypeList = [],
+        };
     }
 
-    internal static void InitList(string fileName, FileNameType fileNameType, IWin32Window windowHandle)
+    internal static void InitList(string fileName, FileNameType fileNameType, Action<MessageEntry> report)
     {
         switch (fileNameType)
         {
@@ -124,27 +124,27 @@ internal static class IMDbParser
             case FileNameType.LastnameSuffixes:
             case FileNameType.KnownNames:
                 {
-                    NameParser.InitList(fileName, fileNameType, windowHandle);
+                    NameParser.InitList(fileName, fileNameType, report);
 
                     break;
                 }
             case FileNameType.IgnoreCustomInIMDbCreditType:
                 {
-                    InitList(fileName, out var list, windowHandle, false);
+                    InitList(fileName, out var list, report, false);
                     CrewParser.IgnoreCustomInIMDbCreditType = list;
 
                     break;
                 }
             case FileNameType.IgnoreIMDbCreditTypeInOther:
                 {
-                    InitList(fileName, out var list, windowHandle, false);
+                    InitList(fileName, out var list, report, false);
                     CrewParser.IgnoreIMDbCreditTypeInOther = list;
 
                     break;
                 }
             case FileNameType.ForcedFakeBirthYears:
                 {
-                    InitList(fileName, out var forcedFakeBirthYears, windowHandle, false);
+                    InitList(fileName, out var forcedFakeBirthYears, report, false);
 
                     BirthYearParser.ProcessForcedFakeBirthYears(forcedFakeBirthYears);
 
@@ -153,11 +153,11 @@ internal static class IMDbParser
         }
     }
 
-    internal static void InitList(string fileName, out List<string> list, IWin32Window windowHandle, bool toLower)
+    internal static void InitList(string fileName, out List<string> list, Action<MessageEntry> report, bool toLower)
     {
         if (!InitList(fileName, out list, toLower))
         {
-            MessageBox.Show(windowHandle, string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            report(new MessageEntry(string.Format(MessageBoxTexts.FileDoesNotExist, fileName), MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
         }
     }
 

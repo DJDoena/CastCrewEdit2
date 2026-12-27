@@ -410,11 +410,18 @@ C3 results (217 tests green, 6 new `MessageEntryTests`):
   a message box; `ProcessMessageQueue` uses it. Equality/hash (used to collapse duplicates in the queue) now use message, header and severity.
 - `PersonInfoHelper`, `BirthYearService` and `DuplicateChecker` no longer reference `System.Windows.Forms`.
 
-### C4. Parsers and sender without `MessageBox` (coupling items 2, 3)
+### C4. Parsers and sender without `MessageBox` (coupling items 2, 3) ✅
 - `IMDbParser.Initialize`/`InitIMDbToDVDProfilerCrewRoleTransformation`/`InitList` and `NameParser` report problems through an
   `Action<MessageEntry>` instead of taking an `IWin32Window`; `Program`/`CastCrewEdit2BaseForm` show them.
 - `CastCrewCopyPasteSender.Send` reports the failure through a callback; the forms show it.
 - Tests: missing list file and unreadable transformation file report the same text/severity as before.
+
+C4 results (228 tests green, 8 new `ParserMessageTests`):
+- `IMDbParser`, `NameParser` and `CastCrewCopyPasteSender` no longer reference `System.Windows.Forms`. Callers pass `entry => entry.Show(owner)`.
+- Severities match the old icons: unreadable transformation file → `Error`/`ErrorHeader`, missing files → `Warning`/`WarningHeader`.
+- New seam `IMDbParser.ReadTransformationData(fileName, report)` (the init method still reads from `Data\`), so it can be tested with temp files.
+- New `CastCrewCopyPasteSender.CreateFailureMessage(Exception)`: an innermost `SocketException` with `ConnectionRefused` → "unreachable" text,
+  anything else → innermost message. The forms still show it without an owner window (`entry.Show(null)`), as before.
 
 ### C5. Browser fallback and log viewer (coupling items 1, 5)
 - `WebSiteReader` gets a `BrowserFallback` hook (`Func<string, string>`), set by `Program` to the `BrowserForm` implementation; the reader no longer references forms.

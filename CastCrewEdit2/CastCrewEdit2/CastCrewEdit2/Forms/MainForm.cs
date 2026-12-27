@@ -1345,13 +1345,13 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
                     {
                         var xml = this.GenerateCastXml(false);
 
-                        await CastCrewCopyPasteSender.Send(xml);
+                        await CastCrewCopyPasteSender.Send(xml, entry => entry.Show(null));
                     }
                     else if (MovieCastCrewTabControl.SelectedIndex == 1 && ParseCrewCheckBox.Checked)
                     {
                         var xml = this.GenerateCrewXml(false);
 
-                        await CastCrewCopyPasteSender.Send(xml);
+                        await CastCrewCopyPasteSender.Send(xml, entry => entry.Show(null));
                     }
                 }
             }

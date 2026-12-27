@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Web;
-using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 
@@ -18,41 +17,41 @@ internal static class NameParser
 
     private static Dictionary<string, Name> _knownNames;
 
-    public static void Initialize(IWin32Window windowHandle, string path)
+    public static void Initialize(Action<MessageEntry> report, string path)
     {
-        IMDbParser.InitList(path + @"KnownFirstnamePrefixes.txt", out _knownFirstnamePrefixes, windowHandle, true);
-        IMDbParser.InitList(path + @"KnownLastnamePrefixes.txt", out _knownLastnamePrefixes, windowHandle, true);
-        IMDbParser.InitList(path + @"KnownLastnameSuffixes.txt", out _knownLastnameSuffixes, windowHandle, true);
+        IMDbParser.InitList(path + @"KnownFirstnamePrefixes.txt", out _knownFirstnamePrefixes, report, true);
+        IMDbParser.InitList(path + @"KnownLastnamePrefixes.txt", out _knownLastnamePrefixes, report, true);
+        IMDbParser.InitList(path + @"KnownLastnameSuffixes.txt", out _knownLastnameSuffixes, report, true);
 
-        IMDbParser.InitList(path + @"KnownNames.txt", out var knownNames, windowHandle, false);
+        IMDbParser.InitList(path + @"KnownNames.txt", out var knownNames, report, false);
         ProcessKnownNames(knownNames);
     }
 
-    public static void InitList(string fileName, FileNameType fileNameType, IWin32Window windowHandle)
+    public static void InitList(string fileName, FileNameType fileNameType, Action<MessageEntry> report)
     {
         switch (fileNameType)
         {
             case FileNameType.FirstnamePrefixes:
                 {
-                    IMDbParser.InitList(fileName, out _knownFirstnamePrefixes, windowHandle, true);
+                    IMDbParser.InitList(fileName, out _knownFirstnamePrefixes, report, true);
 
                     break;
                 }
             case FileNameType.LastnamePrefixes:
                 {
-                    IMDbParser.InitList(fileName, out _knownLastnamePrefixes, windowHandle, true);
+                    IMDbParser.InitList(fileName, out _knownLastnamePrefixes, report, true);
 
                     break;
                 }
             case FileNameType.LastnameSuffixes:
                 {
-                    IMDbParser.InitList(fileName, out _knownLastnameSuffixes, windowHandle, true);
+                    IMDbParser.InitList(fileName, out _knownLastnameSuffixes, report, true);
 
                     break;
                 }
             case FileNameType.KnownNames:
                 {
-                    IMDbParser.InitList(fileName, out var knownNames, windowHandle, false);
+                    IMDbParser.InitList(fileName, out var knownNames, report, false);
 
                     ProcessKnownNames(knownNames);
 

@@ -155,7 +155,7 @@ public class CastCrewEdit2BaseForm : Form
 
                         if (editForm.ShowDialog(this) == DialogResult.Yes)
                         {
-                            IMDbParser.InitList(fileName, fileNameType, this);
+                            IMDbParser.InitList(fileName, fileNameType, entry => entry.Show(this));
                         }
 
                         break;
@@ -165,7 +165,7 @@ public class CastCrewEdit2BaseForm : Form
                         using var editForm = new EditConfigFileForm(fileName, name);
                         if (editForm.ShowDialog(this) == DialogResult.Yes)
                         {
-                            IMDbParser.InitList(fileName, fileNameType, this);
+                            IMDbParser.InitList(fileName, fileNameType, entry => entry.Show(this));
                         }
 
                         break;
@@ -217,7 +217,7 @@ public class CastCrewEdit2BaseForm : Form
 
             if (process.ExitCode == 1)
             {
-                IMDbParser.InitIMDbToDVDProfilerCrewRoleTransformation(this);
+                IMDbParser.InitIMDbToDVDProfilerCrewRoleTransformation(entry => entry.Show(this));
             }
         }
         else
