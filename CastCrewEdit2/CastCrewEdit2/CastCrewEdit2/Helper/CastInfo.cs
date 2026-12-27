@@ -1,6 +1,5 @@
 ﻿namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
-using Resources;
 using System;
 
 [Serializable]
@@ -27,12 +26,12 @@ public sealed class CastInfo : PersonInfo
         _identifier = 0;
     }
 
-    public CastInfo() : base(DataGridViewTexts.Cast)
+    public CastInfo() : base(PersonTypes.Cast)
     {
         Identifier = ++_identifier;
     }
 
-    public CastInfo(int identifier) : base(DataGridViewTexts.Cast)
+    public CastInfo(int identifier) : base(PersonTypes.Cast)
     {
         Identifier = identifier;
     }

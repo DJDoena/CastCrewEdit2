@@ -275,15 +275,15 @@ internal static class DataGridViewHelper
             SortMode = DataGridViewColumnSortMode.NotSortable,
         };
 
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Direction);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Writing);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Production);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Cinematography);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.FilmEditing);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Music);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Sound);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Art);
-        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Other);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Direction);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Writing);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Production);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Cinematography);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.FilmEditing);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Music);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Sound);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Art);
+        creditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypes.Other);
 
         var creditSubtypeDataGridViewComboBoxColumn = new DataGridViewComboBoxColumn()
         {
@@ -740,10 +740,17 @@ internal static class DataGridViewHelper
 
             creditSubtypeCell.Value = null;
 
-            CreditTypesDataGridViewHelper.FillCreditSubtypes(creditTypeCell.Value.ToString(), creditSubtypeCell.Items);
+            FillCreditSubtypes(creditSubtypeCell.Items, creditTypeCell.Value.ToString());
 
-            creditSubtypeCell.Value = CreditTypesDataGridViewHelper.CreditSubtypes.Custom;
+            creditSubtypeCell.Value = CreditSubtypes.Custom;
         }
+    }
+
+    private static void FillCreditSubtypes(DataGridViewComboBoxCell.ObjectCollection items, string creditType)
+    {
+        items.Clear();
+
+        items.AddRange(CreditSubtypeCatalog.GetSubtypes(creditType).ToArray<object>());
     }
 
     #region Nested Classes

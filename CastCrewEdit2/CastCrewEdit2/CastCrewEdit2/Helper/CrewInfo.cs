@@ -1,6 +1,5 @@
 ﻿namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
-using Resources;
 using System;
 using System.Collections.Generic;
 
@@ -15,7 +14,7 @@ public sealed class CrewInfo : PersonInfo
 
     public string CreditedAs;
 
-    public CrewInfo() : base(DataGridViewTexts.Crew)
+    public CrewInfo() : base(PersonTypes.Crew)
     {
     }
 }

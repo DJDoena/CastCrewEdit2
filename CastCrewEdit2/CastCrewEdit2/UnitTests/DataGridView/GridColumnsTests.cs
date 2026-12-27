@@ -2,7 +2,6 @@ using System.Linq;
 using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using static DoenaSoft.DVDProfiler.CastCrewEdit2.CreditTypesDataGridViewHelper;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 

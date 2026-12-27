@@ -33,7 +33,7 @@ internal sealed class DuplicateChecker
     internal Dictionary<PersonInfoWithoutBirthYear, bool> ConfirmedPossibleDuplicates { get; }
 
     private string Type
-        => _isCast ? DataGridViewTexts.Cast : DataGridViewTexts.Crew;
+        => _isCast ? PersonTypes.Cast : PersonTypes.Crew;
 
     private Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> PossibleDuplicatesCache
         => _isCast ? Program.PossibleCastDuplicateCache : Program.PossibleCrewDuplicateCache;

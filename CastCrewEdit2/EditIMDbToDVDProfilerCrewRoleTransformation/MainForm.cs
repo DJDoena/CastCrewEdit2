@@ -123,7 +123,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                         {
                             CellChangeOnNewCreditTypeRow = true;
                         }
-                        creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value = CreditTypesDataGridViewHelper.CreditTypes.Direction;
+                        creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value = CastCrewEdit2.CreditTypes.Direction;
                         CellChangeOnNewCreditTypeRow = false;
                     }
                     creditType.DVDProfilerCreditType = creditTypeRow.Cells[ColumnNames.DVDProfilerCreditType].Value.ToString();
@@ -164,7 +164,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                         DataGridViewRow creditSubtypeRow;
 
                         creditSubtypeRow = CreditSubtypeDataGridView.Rows[i];
-                        creditSubtypeRow.Cells[ColumnNames.DVDProfilerCreditSubtype].Value = CreditTypesDataGridViewHelper.CreditSubtypes.Custom;
+                        creditSubtypeRow.Cells[ColumnNames.DVDProfilerCreditSubtype].Value = CastCrewEdit2.CreditSubtypes.Custom;
                     }
                 }
             }
@@ -174,7 +174,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
         {
             NewCreditTypeRow = true;
             e.Row.Cells[ColumnNames.IMDbCreditType].Value = string.Empty;
-            e.Row.Cells[ColumnNames.DVDProfilerCreditType].Value = CreditTypesDataGridViewHelper.CreditTypes.Direction;
+            e.Row.Cells[ColumnNames.DVDProfilerCreditType].Value = CastCrewEdit2.CreditTypes.Direction;
             NewCreditTypeRow = false;
         }
 
@@ -183,7 +183,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
             e.Row.Cells[ColumnNames.IMDbCreditSubtype].Value = string.Empty;
             if (PreviousRow != -1)
             {
-                e.Row.Cells[ColumnNames.DVDProfilerCreditSubtype].Value = CreditTypesDataGridViewHelper.CreditSubtypes.Custom;
+                e.Row.Cells[ColumnNames.DVDProfilerCreditSubtype].Value = CastCrewEdit2.CreditSubtypes.Custom;
             }
             e.Row.Cells[ColumnNames.DVDProfilerCustomRole].Value = string.Empty;
         }
@@ -253,7 +253,17 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
 
             creditSubtypeColumn =
                 (DataGridViewComboBoxColumn)(CreditSubtypeDataGridView.Columns[ColumnNames.DVDProfilerCreditSubtype]);
-            CreditTypesDataGridViewHelper.FillCreditSubtypes(creditType.DVDProfilerCreditType, creditSubtypeColumn.Items);
+            FillCreditSubtypes(creditSubtypeColumn.Items, creditType.DVDProfilerCreditType);
+        }
+
+        private static void FillCreditSubtypes(DataGridViewComboBoxCell.ObjectCollection items, string creditType)
+        {
+            items.Clear();
+
+            foreach (var creditSubtype in CreditSubtypeCatalog.GetSubtypes(creditType))
+            {
+                items.Add(creditSubtype);
+            }
         }
 
         private void WriteCreditSubtypeData()
@@ -330,15 +340,15 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
             dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Name = ColumnNames.DVDProfilerCreditType;
             dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
             dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Resizable = DataGridViewTriState.True;
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Direction);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Writing);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Production);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Cinematography);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.FilmEditing);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Music);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Sound);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Art);
-            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CreditTypesDataGridViewHelper.CreditTypes.Other);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Direction);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Writing);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Production);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Cinematography);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.FilmEditing);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Music);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Sound);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Art);
+            dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn.Items.Add(CastCrewEdit2.CreditTypes.Other);
             CreditTypeDataGridView.Columns.Add(dvdProfilerCreditTypeDataGridViewComboBoxBoxColumn);
             imdbCreditSubtypeDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn();
             imdbCreditSubtypeDataGridViewTextBoxColumn.Name = ColumnNames.IMDbCreditSubtype;

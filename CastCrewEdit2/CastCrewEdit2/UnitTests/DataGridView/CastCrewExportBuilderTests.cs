@@ -5,7 +5,6 @@ using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Export;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using static DoenaSoft.DVDProfiler.CastCrewEdit2.CreditTypesDataGridViewHelper;
 using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;

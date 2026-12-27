@@ -20,8 +20,8 @@ internal static class SountrackLineProcessor
                     FirstName = FirstNames.GroupDividerStart,
                     MiddleName = song,
                     LastName = string.Empty,
-                    CreditType = CreditTypesDataGridViewHelper.CreditTypes.Music,
-                    CreditSubtype = CreditTypesDataGridViewHelper.CreditSubtypes.Custom,
+                    CreditType = CreditTypes.Music,
+                    CreditSubtype = CreditSubtypes.Custom,
                 });
             }
 
@@ -42,8 +42,8 @@ internal static class SountrackLineProcessor
                     FirstName = FirstNames.GroupDividerEnd,
                     MiddleName = string.Empty,
                     LastName = string.Empty,
-                    CreditType = CreditTypesDataGridViewHelper.CreditTypes.Music,
-                    CreditSubtype = CreditTypesDataGridViewHelper.CreditSubtypes.Custom,
+                    CreditType = CreditTypes.Music,
+                    CreditSubtype = CreditSubtypes.Custom,
                 });
             }
         }
@@ -75,7 +75,7 @@ internal static class SountrackLineProcessor
                 return null;
             }
 
-            creditSubType = CreditTypesDataGridViewHelper.CreditSubtypes.Custom;
+            creditSubType = CreditSubtypes.Custom;
         }
 
         var crewMember = new CrewInfo()
@@ -84,7 +84,7 @@ internal static class SountrackLineProcessor
             MiddleName = name.MiddleName.ToString(),
             LastName = name.LastName.ToString(),
             PersonLink = defaultValues.CheckPersonLinkForRedirect ? PersonLinkParser.GetUpdatedPersonLink(personLink) : personLink,
-            CreditType = CreditTypesDataGridViewHelper.CreditTypes.Music,
+            CreditType = CreditTypes.Music,
             CreditSubtype = creditSubType,
         };
 

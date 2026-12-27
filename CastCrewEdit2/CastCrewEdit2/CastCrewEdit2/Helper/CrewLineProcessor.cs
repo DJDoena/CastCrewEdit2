@@ -88,7 +88,7 @@ internal static class CrewLineProcessor
                     return null;
                 }
 
-                crewMember.CreditSubtype = CreditTypesDataGridViewHelper.CreditSubtypes.Custom;
+                crewMember.CreditSubtype = CreditSubtypes.Custom;
                 crewMember.CustomRole = FormatCredit(creditParts, defaultValues.CapitalizeCustomRole);
             }
         }
@@ -104,8 +104,8 @@ internal static class CrewLineProcessor
                 return null;
             }
 
-            crewMember.CreditType = CreditTypesDataGridViewHelper.CreditTypes.Other;
-            crewMember.CreditSubtype = CreditTypesDataGridViewHelper.CreditSubtypes.Custom;
+            crewMember.CreditType = CreditTypes.Other;
+            crewMember.CreditSubtype = CreditSubtypes.Custom;
 
             if (string.IsNullOrEmpty(credit))
             {
@@ -198,49 +198,49 @@ internal static class CrewLineProcessor
             {
                 switch (creditType.DVDProfilerCreditType)
                 {
-                    case CreditTypesDataGridViewHelper.CreditTypes.Direction:
+                    case CreditTypes.Direction:
                         {
                             useCredit = defaultValues.CreditTypeDirection;
 
                             break;
                         }
-                    case CreditTypesDataGridViewHelper.CreditTypes.Writing:
+                    case CreditTypes.Writing:
                         {
                             useCredit = defaultValues.CreditTypeWriting;
 
                             break;
                         }
-                    case CreditTypesDataGridViewHelper.CreditTypes.Production:
+                    case CreditTypes.Production:
                         {
                             useCredit = defaultValues.CreditTypeProduction;
 
                             break;
                         }
-                    case CreditTypesDataGridViewHelper.CreditTypes.Cinematography:
+                    case CreditTypes.Cinematography:
                         {
                             useCredit = defaultValues.CreditTypeCinematography;
 
                             break;
                         }
-                    case CreditTypesDataGridViewHelper.CreditTypes.FilmEditing:
+                    case CreditTypes.FilmEditing:
                         {
                             useCredit = defaultValues.CreditTypeFilmEditing;
 
                             break;
                         }
-                    case CreditTypesDataGridViewHelper.CreditTypes.Music:
+                    case CreditTypes.Music:
                         {
                             useCredit = defaultValues.CreditTypeMusic;
 
                             break;
                         }
-                    case CreditTypesDataGridViewHelper.CreditTypes.Sound:
+                    case CreditTypes.Sound:
                         {
                             useCredit = defaultValues.CreditTypeSound;
 
                             break;
                         }
-                    case CreditTypesDataGridViewHelper.CreditTypes.Art:
+                    case CreditTypes.Art:
                         {
                             useCredit = defaultValues.CreditTypeArt;
 

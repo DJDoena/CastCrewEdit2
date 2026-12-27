@@ -231,9 +231,9 @@ public static class Program
 
             CreateSettings();
 
-            CreateCache(_castCacheFile, ref CastCache, ref PossibleCastDuplicateCache, DataGridViewTexts.Cast);
+            CreateCache(_castCacheFile, ref CastCache, ref PossibleCastDuplicateCache, Helper.PersonTypes.Cast);
 
-            CreateCache(_crewCacheFile, ref CrewCache, ref PossibleCrewDuplicateCache, DataGridViewTexts.Crew);
+            CreateCache(_crewCacheFile, ref CrewCache, ref PossibleCrewDuplicateCache, Helper.PersonTypes.Crew);
 
             IMDbParser.Initialize(_windowHandle);
 

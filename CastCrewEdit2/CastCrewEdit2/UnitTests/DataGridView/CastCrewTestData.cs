@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
-using static DoenaSoft.DVDProfiler.CastCrewEdit2.CreditTypesDataGridViewHelper;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 

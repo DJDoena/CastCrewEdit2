@@ -368,7 +368,7 @@ internal static class SoundtrackParser
     private static bool TryGetSoundtrackSubtypeMatch(string line, out string subType)
     {
         var musicSubTypes = IMDbParser.TransformationData.CreditTypeList
-            .Where(ct => ct.DVDProfilerCreditType == CreditTypesDataGridViewHelper.CreditTypes.Music)
+            .Where(ct => ct.DVDProfilerCreditType == CreditTypes.Music)
             .SelectMany(ct => ct.CreditSubtypeList)
             .Where(cst => !string.IsNullOrEmpty(cst.IMDbCreditSubtype.Value));
 

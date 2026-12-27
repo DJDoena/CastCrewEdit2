@@ -14,9 +14,9 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 
 | Part | State |
 |------|-------|
-| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (170 after Phase 4) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
+| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (183 after Phase 5) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app). All T8 tests are enabled and green. Optional A2 for the secondary tools is not done. |
-| Part B | Phases 1–4 done (see below). Phases 5–7 not started. |
+| Part B | Phases 1–5 done (see below). Phases 6–7 not started. |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -72,6 +72,24 @@ Phase 4 results (170 tests green, no snapshot changes):
   synchronously on the UI thread. Making them asynchronous needs a re-entrancy review of the forms (disable all
   buttons and menus that touch the grids or the caches while running) and is a UI change, not a decoupling step.
   The services are ready for it: only the wrappers would have to move the service call into `Task.Run`.
+
+Phase 5 results (183 tests green, no snapshot changes):
+- New library file `CreditTypes.cs` with `CreditTypes` (constants + `All`), `CreditSubtypes` and
+  `CreditSubtypeCatalog.GetSubtypes(creditType)` (always ends with `Custom`; unknown/`null` types only get `Custom`).
+  Before the old helper was deleted, a temporary test proved the catalog returns exactly what
+  `FillCreditSubtypes` put into the combo box for every type, an unknown type and `null`.
+- `CreditTypesDataGridViewHelper` was **deleted** instead of being kept as an `[Obsolete]` facade: all consumers are in
+  this solution and were migrated (parsers, `DataGridViewHelper`, the `EditIMDbToDVDProfilerCrewRoleTransformation`
+  tool, the tests). Each UI fills its combo box from the catalog with a small private `FillCreditSubtypes` helper.
+  This is a public API removal from `CastCrewEdit2Library`; external consumers (if any) must switch to the new types.
+- `ColumnNames` moved from the library to the main app (`Forms\Grid\ColumnNames.cs`, same namespace); it was only used there.
+  `CastCrewEdit2Library` no longer references any `DataGridView*` type.
+- `PersonTypes.Cast/Crew` (main app) replace `DataGridViewTexts.Cast/Crew` in `CastInfo`, `CrewInfo`, `Program` and
+  `DuplicateChecker`. The values were deliberately **not** turned into constants: `PersonInfo.Type` is `[XmlIgnore]`
+  (never persisted) but it is a localized display label (German: `Darsteller`/`Crew`, shown in the cache viewer),
+  so `PersonTypes` forwards to the resource to keep behavior identical.
+- Search check: in the main app, `DataGridView*` types are only used in `Forms\` and in `Helper\DataGridViewHelper.cs`
+  (moved in Phase 6). `Resources\DataGridViewTexts` is a resource name, not a grid type.
 
 Findings while characterizing (current behavior is pinned by tests and was **not** changed):
 - Title, divider and group-divider-start rows are **entirely read-only** in the UI. `FillCastRows`/`FillCrewRows` set
@@ -254,7 +272,7 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
 - Move `CreateFakeBirthYearAsString` / `CreateFakeBirthYearAsInt` / `CreatePersonLinkHtml` to a non-UI helper (`HeadshotGetter` currently calls them via `DataGridViewHelper`).
 - Forms `await` the services instead of blocking on `Task.WaitAll`; disable the relevant buttons while running. Keep the `Program.UseBrowserWindow` sequential path as a service option. Note: `MessageEntry` queue and `Log` must be safe for calls from worker threads – verify and add locking if needed.
 
-#### Phase 5 – Clean up shared constants and the library
+#### Phase 5 – Clean up shared constants and the library ✅
 - Split `CreditTypesDataGridViewHelper` into:
   - `CreditTypes` / `CreditSubtypes` constant classes (no WinForms reference).
   - `CreditSubtypeCatalog.GetSubtypes(string creditType) : IReadOnlyList<string>` (pure logic).
