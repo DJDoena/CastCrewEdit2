@@ -7,9 +7,11 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
@@ -18,7 +20,10 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
 internal static class DataGridViewHelper
 {
-    private static bool _dataFillMode;
+    /// <summary>
+    /// Per-grid nesting depth of programmatic fills. While a grid's depth is > 0, its cell-changed handlers do not sync back into the model.
+    /// </summary>
+    private static readonly ConditionalWeakTable<DataGridView, StrongBox<int>> _dataFillDepths = new();
 
     private static readonly Dictionary<PersonInfoWithoutBirthYear, bool> _confirmedPossibleCastDuplicates;
 
@@ -26,8 +31,6 @@ internal static class DataGridViewHelper
 
     static DataGridViewHelper()
     {
-        _dataFillMode = false;
-
         _confirmedPossibleCastDuplicates = new Dictionary<PersonInfoWithoutBirthYear, bool>();
 
         _confirmedPossibleCrewDuplicates = new Dictionary<PersonInfoWithoutBirthYear, bool>();
@@ -35,11 +38,11 @@ internal static class DataGridViewHelper
 
     #region GetBirthYears
 
-    private static void RunInDataFillMode(Action action)
+    internal static void RunInDataFillMode(DataGridView dataGridView, Action action)
     {
-        var previousDataFillMode = _dataFillMode;
+        var depth = _dataFillDepths.GetValue(dataGridView, _ => new StrongBox<int>());
 
-        _dataFillMode = true;
+        Interlocked.Increment(ref depth.Value);
 
         try
         {
@@ -47,12 +50,17 @@ internal static class DataGridViewHelper
         }
         finally
         {
-            _dataFillMode = previousDataFillMode;
+            Interlocked.Decrement(ref depth.Value);
         }
     }
 
+    internal static bool IsInDataFillMode(DataGridView dataGridView)
+        => dataGridView != null
+            && _dataFillDepths.TryGetValue(dataGridView, out var depth)
+            && Volatile.Read(ref depth.Value) > 0;
+
     public static void GetBirthYears(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => RunInDataFillMode(() => GetBirthYearsCore(dataGridView, persons, defaultValues, log, isCast, addMessage, setProgress));
+        => RunInDataFillMode(dataGridView, () => GetBirthYearsCore(dataGridView, persons, defaultValues, log, isCast, addMessage, setProgress));
 
     private static void GetBirthYearsCore(DataGridView dataGridView, Dictionary<string, PersonInfo> persons, DefaultValues defaultValues, Log log, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
     {
@@ -199,7 +207,7 @@ internal static class DataGridViewHelper
     #region GetHeadshots
 
     public static void GetHeadshots(DataGridView dataGridView, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
-        => RunInDataFillMode(() => GetHeadshotsCore(dataGridView, useFakeBirthYears, isCast, addMessage, setProgress));
+        => RunInDataFillMode(dataGridView, () => GetHeadshotsCore(dataGridView, useFakeBirthYears, isCast, addMessage, setProgress));
 
     private static void GetHeadshotsCore(DataGridView dataGridView, bool useFakeBirthYears, bool isCast, Action<MessageEntry> addMessage, SetProgress setProgress)
     {
@@ -1254,7 +1262,7 @@ internal static class DataGridViewHelper
 
     public static void FillCastRows(DataGridView dataGridView, List<CastInfo> castList, bool isFirstDivider, bool isLastDivider)
     {
-        RunInDataFillMode(() => AddCastRows(dataGridView, castList, isFirstDivider, isLastDivider));
+        RunInDataFillMode(dataGridView, () => AddCastRows(dataGridView, castList, isFirstDivider, isLastDivider));
 
         dataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.AllCells);
     }
@@ -1354,6 +1362,13 @@ internal static class DataGridViewHelper
 
     public static void FillCrewRows(DataGridView dataGridView, List<CrewInfo> crewList)
     {
+        RunInDataFillMode(dataGridView, () => AddCrewRows(dataGridView, crewList));
+
+        dataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.AllCells);
+    }
+
+    private static void AddCrewRows(DataGridView dataGridView, List<CrewInfo> crewList)
+    {
         var rows = new List<DataGridViewRow>(crewList.Count + crewList.Count / 10);
 
         foreach (var crewMember in crewList)
@@ -1424,15 +1439,18 @@ internal static class DataGridViewHelper
         }
 
         dataGridView.Rows.AddRange(rows.ToArray());
-        dataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.AllCells);
     }
+
+    // Cell values are read like the export does (value?.ToString()), so a cleared cell (DBNull) becomes "" instead of throwing.
+    private static string GetCellText(DataGridViewRow row, string columnName)
+        => row.Cells[columnName].Value?.ToString();
 
     public static void OnCastDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
     {
-        if (!_dataFillMode && e.RowIndex >= 0 && e.ColumnIndex >= 0)
-        {
-            var dataGridView = (DataGridView)sender;
+        var dataGridView = (DataGridView)sender;
 
+        if (!IsInDataFillMode(dataGridView) && e.RowIndex >= 0 && e.ColumnIndex >= 0)
+        {
             var row = dataGridView.Rows[e.RowIndex];
 
             var castMember = (CastInfo)row.Tag;
@@ -1441,37 +1459,37 @@ internal static class DataGridViewHelper
             {
                 case ColumnNames.MiddleName: //episode number for dividers
                     {
-                        castMember.MiddleName = (string)(row.Cells[ColumnNames.MiddleName].Value);
+                        castMember.MiddleName = GetCellText(row, ColumnNames.MiddleName);
 
                         break;
                     }
                 case ColumnNames.LastName: //title for title rows
                     {
-                        castMember.LastName = (string)(row.Cells[ColumnNames.LastName].Value);
+                        castMember.LastName = GetCellText(row, ColumnNames.LastName);
 
                         break;
                     }
                 case ColumnNames.Role:
                     {
-                        castMember.Role = (string)(row.Cells[ColumnNames.Role].Value);
+                        castMember.Role = GetCellText(row, ColumnNames.Role);
 
                         break;
                     }
                 case ColumnNames.Voice:
                     {
-                        castMember.Voice = row.Cells[ColumnNames.Voice].Value.ToString();
+                        castMember.Voice = GetCellText(row, ColumnNames.Voice);
 
                         break;
                     }
                 case ColumnNames.Uncredited:
                     {
-                        castMember.Uncredited = row.Cells[ColumnNames.Uncredited].Value.ToString();
+                        castMember.Uncredited = GetCellText(row, ColumnNames.Uncredited);
 
                         break;
                     }
                 case ColumnNames.CreditedAs:
                     {
-                        castMember.CreditedAs = (string)(row.Cells[ColumnNames.CreditedAs].Value);
+                        castMember.CreditedAs = GetCellText(row, ColumnNames.CreditedAs);
 
                         break;
                     }
@@ -1481,15 +1499,55 @@ internal static class DataGridViewHelper
 
     public static void OnCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
     {
-        if (!_dataFillMode && e.RowIndex >= 0 && e.ColumnIndex >= 0)
+        var dataGridView = (DataGridView)sender;
+
+        if (!IsInDataFillMode(dataGridView) && e.RowIndex >= 0 && e.ColumnIndex >= 0)
         {
-            var dataGridView = (DataGridView)sender;
+            var row = dataGridView.Rows[e.RowIndex];
 
-            if (dataGridView.Columns[e.ColumnIndex].Name == ColumnNames.CreditType)
+            var crewMember = (CrewInfo)row.Tag;
+
+            switch (dataGridView.Columns[e.ColumnIndex].Name)
             {
-                var row = dataGridView.Rows[e.RowIndex];
+                case ColumnNames.MiddleName: //episode number for dividers, caption for group dividers
+                    {
+                        crewMember.MiddleName = GetCellText(row, ColumnNames.MiddleName);
 
-                FillCreditSubtypeCell(dataGridView, row);
+                        break;
+                    }
+                case ColumnNames.LastName: //title for title rows, caption for dividers
+                    {
+                        crewMember.LastName = GetCellText(row, ColumnNames.LastName);
+
+                        break;
+                    }
+                case ColumnNames.CreditType:
+                    {
+                        crewMember.CreditType = GetCellText(row, ColumnNames.CreditType);
+
+                        //re-raises this handler for the subtype column, which syncs the new subtype
+                        FillCreditSubtypeCell(dataGridView, row);
+
+                        break;
+                    }
+                case ColumnNames.CreditSubtype:
+                    {
+                        crewMember.CreditSubtype = GetCellText(row, ColumnNames.CreditSubtype);
+
+                        break;
+                    }
+                case ColumnNames.CustomRole:
+                    {
+                        crewMember.CustomRole = GetCellText(row, ColumnNames.CustomRole);
+
+                        break;
+                    }
+                case ColumnNames.CreditedAs:
+                    {
+                        crewMember.CreditedAs = GetCellText(row, ColumnNames.CreditedAs);
+
+                        break;
+                    }
             }
         }
     }

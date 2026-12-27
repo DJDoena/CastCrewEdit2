@@ -41,7 +41,7 @@ public sealed class KnownBugTests : GridTestBase
 
         Assert.ThrowsExactly<KeyNotFoundException>(() => DataGridViewHelper.GetBirthYears(grid, new Dictionary<string, PersonInfo>(), Program.DefaultValues, this.Log, true, this.AddMessage, () => { }));
 
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
 
         grid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero";
 

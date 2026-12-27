@@ -253,9 +253,10 @@ public sealed class GridColumnsTests : GridTestBase
     [TestMethod]
     public void CreateColumns_DoesNotTouchDataFillMode()
     {
-        _ = this.CreateCastGrid();
-        _ = this.CreateCrewGrid();
+        var castGrid = this.CreateCastGrid();
+        var crewGrid = this.CreateCrewGrid();
 
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(castGrid));
+        Assert.IsFalse(IsInDataFillMode(crewGrid));
     }
 }

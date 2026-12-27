@@ -14,9 +14,20 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 
 | Part | State |
 |------|-------|
-| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (`TestCategory=DataGridView`, offline, about 4 s); 9 snapshots approved. |
+| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (141 after Phase 1) (`TestCategory=DataGridView`, offline, about 4 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app). All T8 tests are enabled and green. Optional A2 for the secondary tools is not done. |
-| Part B | Not started. Prerequisite: commit Part 0 + Part A. |
+| Part B | Phase 1 done (see below). Phases 2–7 not started. |
+
+Phase 1 results (141 tests green, snapshots unchanged):
+- The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
+  `RunInDataFillMode(grid, action)` is nestable and exception-safe; `IsInDataFillMode(grid)` is used by both handlers.
+  `FillCrewRows` now also runs in data-fill mode. Retrieving birth years for one grid no longer blocks edits in another.
+- Crew edits (`MiddleName`, `LastName`, `CreditType`, `CreditSubtype`, `CustomRole`, `CreditedAs`) are synced to `CrewInfo`.
+  A `CreditType` change resets the subtype to `Custom` in the grid **and** the model.
+- Both handlers read cells like the export (`value?.ToString()`). A cleared cell (`DBNull`) now syncs as `""` instead of
+  throwing `InvalidCastException` in the cast handler.
+- Audit: all programmatic cell writes (`BirthYearGetter`, `AdaptDuplicateBirthYearRow`) already update the model and
+  only touch the grid they were called for; `EndInvoke` completes inside the suppression scope.
 
 Findings while characterizing (current behavior is pinned by tests and was **not** changed):
 - Title, divider and group-divider-start rows are **entirely read-only** in the UI. `FillCastRows`/`FillCrewRows` set
@@ -167,7 +178,7 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
   stay byte-identical. When an existing test is moved from grid-based to model-based input, keep the old test until the
   new one is green against the same snapshot.
 
-#### Phase 1 – Make the model the single source of truth
+#### Phase 1 – Make the model the single source of truth ✅
 - Extend `OnCrewDataGridViewCellValueChanged` to sync **all** editable crew columns (`CreditType`, `CreditSubtype`, `CustomRole`, `CreditedAs`, divider `MiddleName`/`LastName`) into `CrewInfo`, mirroring the cast handler.
 - Ensure every programmatic cell write in logic code also updates the model (birth year, fake birth year, background color state). Most already do; audit `BirthYearGetter` and `AdaptDuplicateBirthYearRow`.
 - Replace the static `_dataFillMode` with a per-grid suppression (detach the `CellValueChanged` handler or keep a flag in the grid adapter) so concurrent forms (`MainForm` + `EpisodeForm`) cannot interfere.

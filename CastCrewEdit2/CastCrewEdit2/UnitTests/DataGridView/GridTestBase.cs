@@ -43,8 +43,6 @@ public abstract class GridTestBase
     [TestInitialize]
     public void GridTestInitialize()
     {
-        DataFillMode = false;
-
         Program.Settings ??= new Settings();
 
         _originalDefaultValues = Program.Settings.DefaultValues;
@@ -98,15 +96,10 @@ public abstract class GridTestBase
         Program.PossibleCrewDuplicateCache = _originalPossibleCrewDuplicateCache;
 
         Program.Settings.DefaultValues = _originalDefaultValues;
-
-        DataFillMode = false;
     }
 
-    internal static bool DataFillMode
-    {
-        get => (bool)typeof(DataGridViewHelper).GetField("_dataFillMode", StaticNonPublic).GetValue(null);
-        set => typeof(DataGridViewHelper).GetField("_dataFillMode", StaticNonPublic).SetValue(null, value);
-    }
+    internal static bool IsInDataFillMode(System.Windows.Forms.DataGridView grid)
+        => DataGridViewHelper.IsInDataFillMode(grid);
 
     internal static Dictionary<PersonInfoWithoutBirthYear, bool> ConfirmedPossibleDuplicates(string fieldName)
         => (Dictionary<PersonInfoWithoutBirthYear, bool>)typeof(DataGridViewHelper).GetField(fieldName, StaticNonPublic).GetValue(null);

@@ -70,7 +70,7 @@ public sealed class GetBirthYearsTests : GridTestBase
 
         Assert.AreEqual("1950", BirthYearCell(grid, 2).Value);
         Assert.AreEqual(3, _progress);
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
         Assert.AreEqual(0, this.Messages.Count);
     }
 
@@ -82,7 +82,7 @@ public sealed class GetBirthYearsTests : GridTestBase
         this.GetBirthYears(grid, isCast: false);
 
         Assert.AreEqual(4, _progress);
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
     }
 
     [TestMethod]
@@ -248,7 +248,7 @@ public sealed class GetBirthYearsTests : GridTestBase
         Assert.AreEqual("1985", other.BirthYear);
         Assert.IsTrue(other.BirthYearWasRetrieved);
         Assert.AreEqual(0, this.Messages.Count);
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
     }
 
     [TestMethod]
@@ -348,7 +348,7 @@ public sealed class GetBirthYearsTests : GridTestBase
         Assert.AreEqual("1985", BirthYearCell(grid, 4).Value);
         Assert.AreEqual(Color.White, BirthYearCell(grid, 3).Style.BackColor);
         Assert.AreEqual(grid.Rows.Count, _progress);
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
     }
 
     [TestMethod]

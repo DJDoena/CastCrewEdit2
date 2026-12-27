@@ -107,7 +107,7 @@ public sealed class CellValueChangedTests : GridTestBase
     }
 
     /// <summary>
-    /// While <c>_dataFillMode</c> is set, edits are ignored. This is the mechanism behind known bug A1.1.
+    /// While the grid is in data-fill mode, edits are ignored. This is the mechanism behind known bug A1.1.
     /// </summary>
     [TestMethod]
     public void Cast_EditWhileDataFillModeIsSet_IsIgnored()
@@ -116,11 +116,73 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var grid = this.CreateWiredCastGrid(actor);
 
-        DataFillMode = true;
-
-        grid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero";
+        DataGridViewHelper.RunInDataFillMode(grid, () => grid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero");
 
         Assert.AreEqual("Hero", actor.Role);
+        Assert.IsFalse(IsInDataFillMode(grid));
+    }
+
+    [TestMethod]
+    public void DataFillMode_IsPerGrid_OtherGridStillSyncs()
+    {
+        var suppressedActor = Actor("John", "Doe", "nm0000101", "Hero");
+        var otherActor = Actor("Jane", "Roe", "nm0000102", "Villain");
+        var crewMember = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer);
+
+        var suppressedGrid = this.CreateWiredCastGrid(suppressedActor);
+        var otherGrid = this.CreateWiredCastGrid(otherActor);
+        var crewGrid = this.CreateWiredCrewGrid(crewMember);
+
+        DataGridViewHelper.RunInDataFillMode(suppressedGrid, () =>
+        {
+            Assert.IsTrue(IsInDataFillMode(suppressedGrid));
+            Assert.IsFalse(IsInDataFillMode(otherGrid));
+            Assert.IsFalse(IsInDataFillMode(crewGrid));
+
+            suppressedGrid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero";
+            otherGrid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Villain";
+            crewGrid.Rows[0].Cells[ColumnNames.CustomRole].Value = "Orchestrator";
+        });
+
+        Assert.AreEqual("Hero", suppressedActor.Role);
+        Assert.AreEqual("Anti-Villain", otherActor.Role);
+        Assert.AreEqual("Orchestrator", crewMember.CustomRole);
+    }
+
+    [TestMethod]
+    public void DataFillMode_IsNestable_AndResetAfterException()
+    {
+        var grid = this.CreateCastGrid();
+
+        DataGridViewHelper.RunInDataFillMode(grid, () =>
+        {
+            DataGridViewHelper.RunInDataFillMode(grid, () => Assert.IsTrue(IsInDataFillMode(grid)));
+
+            Assert.IsTrue(IsInDataFillMode(grid));
+        });
+
+        Assert.IsFalse(IsInDataFillMode(grid));
+
+        Assert.ThrowsExactly<System.InvalidOperationException>(() => DataGridViewHelper.RunInDataFillMode(grid, () => throw new System.InvalidOperationException()));
+
+        Assert.IsFalse(IsInDataFillMode(grid));
+    }
+
+    /// <summary>
+    /// A cleared text cell holds <see cref="System.DBNull"/>. The model receives "" like the export does, instead of the former <see cref="System.InvalidCastException"/>.
+    /// </summary>
+    [TestMethod]
+    public void Cast_ClearedCell_SyncsAsEmptyString()
+    {
+        var actor = Actor("John", "Doe", "nm0000101", "Hero", creditedAs: "Johnny");
+
+        var grid = this.CreateWiredCastGrid(actor);
+
+        grid.Rows[0].Cells[ColumnNames.Role].Value = System.DBNull.Value;
+        grid.Rows[0].Cells[ColumnNames.CreditedAs].Value = null;
+
+        Assert.AreEqual(string.Empty, actor.Role);
+        Assert.IsNull(actor.CreditedAs);
     }
 
     [TestMethod]
@@ -155,11 +217,10 @@ public sealed class CellValueChangedTests : GridTestBase
     }
 
     /// <summary>
-    /// Current behavior: crew edits stay in the grid only and are not written back to <see cref="CrewInfo"/>.
-    /// Plan phase B1 changes this intentionally.
+    /// Plan phase B1: crew edits are written back to <see cref="CrewInfo"/> (formerly they stayed in the grid only).
     /// </summary>
     [TestMethod]
-    public void Crew_Edits_AreNotSyncedToModel()
+    public void Crew_Edits_AreSyncedToModel()
     {
         var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Direction, "Director", customRole: "", creditedAs: "");
 
@@ -172,10 +233,93 @@ public sealed class CellValueChangedTests : GridTestBase
         cells[ColumnNames.CustomRole].Value = "Orchestrator";
         cells[ColumnNames.CreditedAs].Value = "M. Composer";
 
-        Assert.AreEqual(CreditTypes.Direction, member.CreditType);
-        Assert.AreEqual("Director", member.CreditSubtype);
+        Assert.AreEqual(CreditTypes.Music, member.CreditType);
+        Assert.AreEqual(CreditSubtypes.Music_Composer, member.CreditSubtype);
+        Assert.AreEqual("Orchestrator", member.CustomRole);
+        Assert.AreEqual("M. Composer", member.CreditedAs);
+    }
+
+    [TestMethod]
+    public void Crew_CreditTypeEdit_SyncsCustomSubtypeToModel()
+    {
+        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Direction, "Director");
+
+        var grid = this.CreateWiredCrewGrid(member);
+
+        grid.Rows[0].Cells[ColumnNames.CreditType].Value = CreditTypes.Music;
+
+        Assert.AreEqual(CreditTypes.Music, member.CreditType);
+        Assert.AreEqual(CreditSubtypes.Custom, member.CreditSubtype);
+    }
+
+    [TestMethod]
+    public void Crew_MarkerRowCaptionEdits_AreSyncedToModel()
+    {
+        var title = CrewTitle();
+        var divider = CrewDivider("1", "Pilot", "tt0000011");
+        var groupStart = GroupStart("Theme Song", CreditTypes.Music);
+
+        var grid = this.CreateWiredCrewGrid(title, divider, groupStart);
+
+        grid.Rows[0].Cells[ColumnNames.LastName].Value = "Renamed Movie";
+        grid.Rows[1].Cells[ColumnNames.MiddleName].Value = "1a";
+        grid.Rows[1].Cells[ColumnNames.LastName].Value = "Pilot (Extended)";
+        grid.Rows[2].Cells[ColumnNames.MiddleName].Value = "End Theme";
+
+        Assert.AreEqual("Renamed Movie", title.LastName);
+        Assert.AreEqual("1a", divider.MiddleName);
+        Assert.AreEqual("Pilot (Extended)", divider.LastName);
+        Assert.AreEqual("End Theme", groupStart.MiddleName);
+    }
+
+    [TestMethod]
+    public void Crew_EditsOfOtherColumns_AreNotSynced()
+    {
+        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer, birthYear: "1950", originalCredit: "orig");
+
+        var grid = this.CreateWiredCrewGrid(member);
+
+        var cells = grid.Rows[0].Cells;
+
+        cells[ColumnNames.FirstName].Value = "Larry";
+        cells[ColumnNames.BirthYear].Value = "1951";
+        cells[ColumnNames.Link].Value = "nm0000999";
+        cells[ColumnNames.OriginalCredit].Value = "changed";
+
+        Assert.AreEqual("Moe", member.FirstName);
+        Assert.AreEqual("1950", member.BirthYear);
+        Assert.AreEqual("nm0000206", member.PersonLink);
+        Assert.AreEqual("orig", member.OriginalCredit);
+    }
+
+    [TestMethod]
+    public void Crew_ClearedCell_SyncsAsEmptyString()
+    {
+        var member = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer, customRole: "Orchestrator", creditedAs: "M. Composer");
+
+        var grid = this.CreateWiredCrewGrid(member);
+
+        grid.Rows[0].Cells[ColumnNames.CustomRole].Value = System.DBNull.Value;
+        grid.Rows[0].Cells[ColumnNames.CreditedAs].Value = null;
+
         Assert.AreEqual(string.Empty, member.CustomRole);
-        Assert.AreEqual(string.Empty, member.CreditedAs);
+        Assert.IsNull(member.CreditedAs);
+    }
+
+    [TestMethod]
+    public void Crew_FillDoesNotRaiseSyncForExistingWiredGrid()
+    {
+        var first = Crew("Moe", "Composer", "nm0000206", CreditTypes.Music, CreditSubtypes.Music_Composer);
+
+        var grid = this.CreateWiredCrewGrid(first);
+
+        var second = Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director");
+
+        DataGridViewHelper.FillCrewRows(grid, [second]);
+
+        Assert.AreEqual(CreditSubtypes.Music_Composer, first.CreditSubtype);
+        Assert.AreEqual("Director", second.CreditSubtype);
+        Assert.AreEqual(2, grid.Rows.Count);
     }
 
     [TestMethod]
@@ -185,13 +329,12 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var grid = this.CreateWiredCrewGrid(member);
 
-        DataFillMode = true;
-
-        grid.Rows[0].Cells[ColumnNames.CreditType].Value = CreditTypes.Music;
+        DataGridViewHelper.RunInDataFillMode(grid, () => grid.Rows[0].Cells[ColumnNames.CreditType].Value = CreditTypes.Music);
 
         var subtypeCell = (DataGridViewComboBoxCell)grid.Rows[0].Cells[ColumnNames.CreditSubtype];
 
         CollectionAssert.AreEqual(new object[] { "Director", CreditSubtypes.Custom }, subtypeCell.Items.Cast<object>().ToArray());
         Assert.AreEqual("Director", subtypeCell.Value);
+        Assert.AreEqual(CreditTypes.Direction, member.CreditType);
     }
 }

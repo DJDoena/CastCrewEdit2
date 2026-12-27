@@ -27,7 +27,7 @@ public sealed class FillCrewRowsTests : GridTestBase
             Assert.AreSame(crewList[rowIndex], grid.Rows[rowIndex].Tag, $"row {rowIndex}");
         }
 
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
     }
 
     [TestMethod]

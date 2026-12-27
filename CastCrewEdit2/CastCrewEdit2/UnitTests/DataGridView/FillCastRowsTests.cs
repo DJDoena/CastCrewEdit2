@@ -63,9 +63,9 @@ public sealed class FillCastRowsTests : GridTestBase
     [TestMethod]
     public void Fill_ResetsDataFillMode()
     {
-        _ = this.CreateFilledCastGrid(MovieCast());
+        var grid = this.CreateFilledCastGrid(MovieCast());
 
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
     }
 
     /// <remarks>
@@ -221,6 +221,6 @@ public sealed class FillCastRowsTests : GridTestBase
         var grid = this.CreateFilledCastGrid(new List<CastInfo>());
 
         Assert.AreEqual(0, grid.Rows.Count);
-        Assert.IsFalse(DataFillMode);
+        Assert.IsFalse(IsInDataFillMode(grid));
     }
 }
