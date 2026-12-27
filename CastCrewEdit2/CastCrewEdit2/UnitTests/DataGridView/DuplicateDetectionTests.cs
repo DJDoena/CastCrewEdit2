@@ -44,8 +44,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
         var message = this.Messages[0];
 
         Assert.AreEqual(MessageBoxTexts.WarningHeader, message.Header);
-        Assert.AreEqual(MessageBoxButtons.OK, message.Buttons);
-        Assert.AreEqual(MessageBoxIcon.Warning, message.Icon);
+        Assert.AreEqual(MessageSeverity.Warning, message.Severity);
 
         foreach (var link in expectedLinks)
         {

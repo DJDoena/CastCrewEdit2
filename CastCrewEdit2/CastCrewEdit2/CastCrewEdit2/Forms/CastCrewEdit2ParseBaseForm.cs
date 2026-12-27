@@ -330,7 +330,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
                         _log.AppendParagraph(logText);
 
-                        AddMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
+                        AddMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
 
                         ReorganizePossibleDuplicatesCache(castMember, piwby);
 
@@ -418,7 +418,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
                         _log.AppendParagraph(logText);
 
-                        AddMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
+                        AddMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
 
                         ReorganizePossibleDuplicatesCache(crewMember, piwby);
 
@@ -632,7 +632,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
             foreach (var entry in dict.Keys)
             {
-                MessageBox.Show(this, entry.Message, entry.Header, entry.Buttons, entry.Icon);
+                entry.Show(this);
             }
 
             if (_messageQueue.Count > 0)

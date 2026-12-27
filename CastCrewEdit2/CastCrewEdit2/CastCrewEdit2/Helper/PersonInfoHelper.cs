@@ -1,7 +1,6 @@
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Text;
-using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
@@ -59,7 +58,7 @@ internal static class PersonInfoHelper
                 text = string.Format(MessageBoxTexts.FakeBirthYearZeroCrew, item.PersonLink, item.FormatActorNameWithBirthYearWithMarkers(true));
             }
 
-            addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
+            addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
         }
         else
         {

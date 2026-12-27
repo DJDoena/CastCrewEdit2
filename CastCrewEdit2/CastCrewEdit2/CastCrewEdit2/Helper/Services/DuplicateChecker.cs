@@ -4,7 +4,6 @@ using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 
@@ -216,7 +215,7 @@ internal sealed class DuplicateChecker
 
         if (!ignoreMesssageBox)
         {
-            addMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
+            addMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
         }
     }
 
@@ -239,7 +238,7 @@ internal sealed class DuplicateChecker
 
         log.AppendParagraph(logText);
 
-        addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
+        addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageSeverity.Warning));
     }
 
     private static void ConsolidateBirthYears(Dictionary<string, List<PersonInfo>> birthYears, PersonInfo item, string birthYear)

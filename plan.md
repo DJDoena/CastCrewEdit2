@@ -400,9 +400,15 @@ C2 results (214 tests green: 203 `DataGridView`, 8 new `TVShowParserTests`, 3 `T
 - The regexes, the `EpisodeParts` flags and the four scan methods moved unchanged (the new-style season `HashSet` became an
   ordered `List` with the same first-seen order). `MainForm.ScanForSeasons` sets `_tvShowTitle` and fills the grid.
 
-### C3. `MessageEntry` without WinForms types (coupling item 4)
+### C3. `MessageEntry` without WinForms types (coupling item 4) ✅
 - `MessageEntry` gets a `MessageSeverity` (Information/Warning/Error) instead of `MessageBoxButtons`/`MessageBoxIcon`.
   The form maps severity to `MessageBoxIcon` when it shows the queue. Services, `PersonInfoHelper` and the tests no longer need `System.Windows.Forms`.
+
+C3 results (217 tests green, 6 new `MessageEntryTests`):
+- All six producers used `OK` + `Warning`; they now pass `MessageSeverity.Warning`. Buttons are always `OK`, so the field was dropped.
+- `Forms\MessageEntryExtensions` (`severity.ToMessageBoxIcon()`, `entry.Show(owner)`) is the only place that turns an entry into
+  a message box; `ProcessMessageQueue` uses it. Equality/hash (used to collapse duplicates in the queue) now use message, header and severity.
+- `PersonInfoHelper`, `BirthYearService` and `DuplicateChecker` no longer reference `System.Windows.Forms`.
 
 ### C4. Parsers and sender without `MessageBox` (coupling items 2, 3)
 - `IMDbParser.Initialize`/`InitIMDbToDVDProfilerCrewRoleTransformation`/`InitList` and `NameParser` report problems through an

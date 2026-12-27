@@ -1,30 +1,24 @@
 ﻿namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 
-using System.Windows.Forms;
-
 public sealed class MessageEntry
 {
     public readonly string Message;
 
     public readonly string Header;
 
-    public readonly MessageBoxButtons Buttons;
-
-    public readonly MessageBoxIcon Icon;
+    public readonly MessageSeverity Severity;
 
     private readonly int _hashCode;
 
-    public MessageEntry(string message, string header, MessageBoxButtons buttons, MessageBoxIcon icon)
+    public MessageEntry(string message, string header, MessageSeverity severity)
     {
         Message = message;
 
         Header = header;
 
-        Buttons = buttons;
+        Severity = severity;
 
-        Icon = icon;
-
-        _hashCode = Message.GetHashCode() ^ Header.GetHashCode() ^ Buttons.GetHashCode() ^ Icon.GetHashCode();
+        _hashCode = Message.GetHashCode() ^ Header.GetHashCode() ^ Severity.GetHashCode();
     }
 
     public override int GetHashCode() => _hashCode;
@@ -38,8 +32,7 @@ public sealed class MessageEntry
 
         var result = Message == other.Message
             && Header == other.Header
-            && Buttons == other.Buttons
-            && Icon == other.Icon;
+            && Severity == other.Severity;
 
         return result;
     }
