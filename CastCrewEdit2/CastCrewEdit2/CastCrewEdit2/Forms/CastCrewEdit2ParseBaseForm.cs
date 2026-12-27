@@ -1,11 +1,11 @@
 ﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -564,23 +564,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
             if (Program.DefaultValues.AutoCopyHeadShots)
             {
-                if (Directory.Exists(Program.DefaultValues.CreditPhotosFolder))
-                {
-                    var files = Directory.GetFiles(Program.RootPath + @"\Images\DVD Profiler", "*.*");
-
-                    foreach (var file in files)
-                    {
-                        var sourceFileInfo = new FileInfo(file);
-
-                        var targetFileInfo = new FileInfo(Path.Combine(Program.DefaultValues.CreditPhotosFolder, sourceFileInfo.Name));
-
-                        if (!targetFileInfo.Exists || Program.DefaultValues.OverwriteExistingImages)
-                        {
-                            sourceFileInfo.CopyTo(targetFileInfo.FullName, true);
-                        }
-                    }
-                }
-                else
+                if (!HeadshotFileService.CopyToCreditPhotosFolder(Program.RootPath, Program.DefaultValues.CreditPhotosFolder, Program.DefaultValues.OverwriteExistingImages))
                 {
                     MessageBox.Show(this, MessageBoxTexts.HeadShotsTargetDirectoryInvalid, MessageBoxTexts.HeadShotsTargetDirectoryInvalidHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -650,42 +634,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         try
         {
-            if (!Directory.Exists(Program.RootPath + @"\Images\CastCrewEdit2"))
-            {
-                Directory.CreateDirectory(Program.RootPath + @"\Images\CastCrewEdit2");
-            }
-
-            if (Directory.Exists(Program.RootPath + @"\Images\DVD Profiler"))
-            {
-                if (FirstRunGetHeadShots)
-                {
-                    RemoveDVDProfilerHeadShots();
-                }
-                else if (!Program.DefaultValues.StoreHeadshotsPerSession)
-                {
-                    RemoveDVDProfilerHeadShots();
-                }
-            }
-            else
-            {
-                Directory.CreateDirectory(Program.RootPath + @"\Images\DVD Profiler");
-            }
-
-            if (Directory.Exists(Program.RootPath + @"\Images\CCViewer"))
-            {
-                if (FirstRunGetHeadShots)
-                {
-                    RemoveCCViewerHeadshots();
-                }
-                else if (!Program.DefaultValues.StoreHeadshotsPerSession)
-                {
-                    RemoveCCViewerHeadshots();
-                }
-            }
-            else
-            {
-                Directory.CreateDirectory(Program.RootPath + @"\Images\CCViewer");
-            }
+            HeadshotFileService.PrepareImageFolders(Program.RootPath, FirstRunGetHeadShots || !Program.DefaultValues.StoreHeadshotsPerSession);
 
             this.GetHeadshots(castDataGridView, crewDataGridView, getHeadshotButton.Text);
         }
@@ -706,26 +655,6 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
             FirstRunGetHeadShots = false;
 
             this.EndLongAction();
-        }
-    }
-
-    private static void RemoveCCViewerHeadshots()
-    {
-        var files = Directory.GetFiles(Program.RootPath + @"\Images\CCViewer");
-
-        foreach (var file in files)
-        {
-            File.Delete(file);
-        }
-    }
-
-    private static void RemoveDVDProfilerHeadShots()
-    {
-        var files = Directory.GetFiles(Program.RootPath + @"\Images\DVD Profiler");
-
-        foreach (var file in files)
-        {
-            File.Delete(file);
         }
     }
 

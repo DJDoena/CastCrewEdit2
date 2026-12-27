@@ -1,7 +1,7 @@
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.DVDProfiler.DVDProfilerHelper;
 using System;
-using System.IO;
 using System.Windows.Forms;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
@@ -324,50 +324,7 @@ internal partial class SettingsForm : Form
                 {
                     try
                     {
-                        if (!Directory.Exists(target + @"\Data"))
-                        {
-                            Directory.CreateDirectory(target + @"\Data");
-                        }
-
-                        if (!Directory.Exists(target + @"\Images"))
-                        {
-                            Directory.CreateDirectory(target + @"\Images");
-                        }
-
-                        if (!Directory.Exists(target + @"\Images\CastCrewEdit2"))
-                        {
-                            Directory.CreateDirectory(target + @"\Images\CastCrewEdit2");
-                        }
-
-                        if (!Directory.Exists(target + @"\Images\CCViewer"))
-                        {
-                            Directory.CreateDirectory(target + @"\Images\CCViewer");
-                        }
-
-                        if (!Directory.Exists(target + @"\Images\DVD Profiler"))
-                        {
-                            Directory.CreateDirectory(target + @"\Images\DVD Profiler");
-                        }
-
-                        var files = Directory.GetFiles(Program.RootPath + @"\Data", "*.*", SearchOption.AllDirectories);
-
-                        foreach (var file in files)
-                        {
-                            var newFile = file.Replace(Program.RootPath + @"\Data", target + @"\Data");
-
-                            File.Copy(file, newFile, true);
-                            File.Delete(file);
-                        }
-
-                        files = Directory.GetFiles(Program.RootPath + @"\Images", "*.*", SearchOption.AllDirectories);
-
-                        foreach (var file in files)
-                        {
-                            var newFile = file.Replace(Program.RootPath + @"\Images", target + @"\Images");
-
-                            File.Copy(file, newFile, true);
-                            //File.Delete(file);
-                        }
+                        DataFolderMover.CopyToNewRoot(Program.RootPath, target);
                     }
                     catch (Exception ex)
                     {
@@ -378,8 +335,7 @@ internal partial class SettingsForm : Form
                         return;
                     }
 
-                    Directory.Delete(Program.RootPath + @"\Data", true);
-                    Directory.Delete(Program.RootPath + @"\Images", true);
+                    DataFolderMover.DeleteOldRoot(Program.RootPath);
 
                     RegistryAccess.DataRootPath = target;
 

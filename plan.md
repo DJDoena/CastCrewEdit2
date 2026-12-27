@@ -18,7 +18,7 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 | Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (186 after Phase 7) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app; A2 for the secondary tools in Phase 7). All T8 tests are enabled and green. |
 | Part B | Phases 1–7 done (see below). Pending: manual UI smoke test (B3). |
-| Part C | In progress (see Part C at the end). |
+| Part C | Done (C1–C6; C7 evaluated, not changed). 242 offline tests green; full suite 264/268, the 4 failures are the known live-IMDb data differences. Pending: manual UI smoke test of the crew role editor. |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -433,9 +433,17 @@ C5 results (234 tests green, 6 new `BrowserFallbackAndLogTests`; the 5 live `Dow
   or empty fallback falls back to the plain web response, as before. `WebSiteReader` and `Log` no longer reference `System.Windows.Forms`.
 - `Forms\LogExtensions.Show(log, webBrowser)` navigates to `log.WriteToFile()`, so the 14 `_log.Show(...)` call sites are unchanged.
 
-### C6. Headshot files and data folder move (coupling items 10, 11)
+### C6. Headshot files and data folder move (coupling items 10, 11) ✅
 - File work from `CastCrewEdit2ParseBaseForm.GetHeadshots` (create/clean image folders, copy to the credit photos folder) moves to a service; the form keeps the dialogs and the retry.
 - Data folder move from `SettingsForm` moves to a service with tests on a temp folder.
+
+C6 results (242 tests green, 8 new `FileServiceTests` on temp folders):
+- `Helper\Services\HeadshotFileService`: `PrepareImageFolders(rootPath, clean)` (the form passes `FirstRunGetHeadShots || !StoreHeadshotsPerSession`,
+  same as the two old branches) and `CopyToCreditPhotosFolder(rootPath, folder, overwrite)`, which returns `false` for a missing folder so the form shows its message.
+  Only top-level files are removed, as before. The 503 retry, progress and dialogs stay in the form.
+- `Helper\Services\DataFolderMover`: `CopyToNewRoot(source, target)` (inside the form's try/catch, as before) and `DeleteOldRoot(source)` (after it, as before).
+  Moved verbatim, including the existing quirks: subfolders of `Data` are not created in the target, and only the three known `Images` subfolders are.
+- `CastCrewEdit2ParseBaseForm` and `SettingsForm` no longer use `System.IO`.
 
 ### C7. Evaluated, not changed
 - `Program.DefaultValues` in services (item 7): already passed as parameters at the public service entry points where tests needed it; the remaining reads are leaf helpers. Revisit with async.
