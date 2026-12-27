@@ -14,9 +14,9 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 
 | Part | State |
 |------|-------|
-| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (141 after Phase 1) (`TestCategory=DataGridView`, offline, about 4 s); 9 snapshots approved. |
+| Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (160 after Phase 3) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app). All T8 tests are enabled and green. Optional A2 for the secondary tools is not done. |
-| Part B | Phase 1 done (see below). Phases 2–7 not started. |
+| Part B | Phases 1–3 done (see below). Phases 4–7 not started. |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -29,12 +29,34 @@ Phase 1 results (141 tests green, snapshots unchanged):
 - Audit: all programmatic cell writes (`BirthYearGetter`, `AdaptDuplicateBirthYearRow`) already update the model and
   only touch the grid they were called for; `EndInvoke` completes inside the suppression scope.
 
+Phase 2 + 3 results (160 tests green; one intentional snapshot change, see below):
+- New `Helper\Export\CastCrewExportBuilder` (`BuildCast`/`BuildCrew`/`BuildExtendedCast`/`BuildExtendedCrew`/`FillCast`/`FillCrew`)
+  works on `IReadOnlyList<CastInfo/CrewInfo>`. The `DataGridViewHelper.Copy*`/`BuildExtended*` methods are thin UI
+  wrappers: collect `row.Tag` (`GetCastRows`/`GetCrewRows`) → builder → clipboard/`MessageBox`/adapter event.
+  The cell-based `CreateCastMember`/`CreateCrewMember` are gone. Grid-free builder tests verify against the same approved snapshots.
+- Displayed and exported birth year use one rule, `PersonInfoHelper.GetDisplayBirthYear`: the real birth year, or the
+  fake birth year if there is no real one (the forced-fake path shows the fake year in the cell while `BirthYear` is `""`).
+- New `Helper\Services\DuplicateChecker` (`DuplicateChecker.Cast`/`.Crew`) takes the row model and owns the confirmed-duplicates
+  dictionaries (tests no longer use reflection). The lookup person normalizes missing names to `""` like the old row constructor.
+- `CreateFakeBirthYearAsString`/`AsInt` and `CreatePersonLinkHtml` moved to the grid-free `Helper\PersonInfoHelper`.
+- The `PersonInfo(DataGridViewRow, string)` and `PersonInfoWithoutBirthYear(DataGridViewRow, string)` constructors were
+  removed from the library; `PersonInfo.cs` no longer references `System.Windows.Forms`.
+- **Intentional change:** `FillCrewRows` now writes the birth year cell like `FillCastRows`, and the export reads the
+  birth year from the model. A crew model that already has a birth year when it is filled is now exported with it
+  instead of `0` (snapshots `Crew_MovieWithAllCreditTypes` and `Crew_Extended_Sorted`: director `BirthYear="0"` → `"1899"`).
+  In the app, parsed crew models start without a birth year, so normal flows are unchanged.
+- **Consequence of exporting from the model:** cell edits reach the export only through the cell handlers, which every
+  form wires up (`MainForm`, `EpisodeForm`). `Cast_EditedCells_AreExported` now wires the handler like the forms do.
+- Known edge case: if a forced fake birth year is removed from the config and "Get birth years" is run again on the same
+  rows without finding a real year, the row model keeps the old fake year and the export uses it (before, the cell showed
+  and exported nothing). Running the parse again resets the models.
+
 Findings while characterizing (current behavior is pinned by tests and was **not** changed):
 - Title, divider and group-divider-start rows are **entirely read-only** in the UI. `FillCastRows`/`FillCrewRows` set
   `row.ReadOnly = true` and then `cell.ReadOnly = false` on the caption cells, but WinForms ignores this on an
   already read-only row. Pinned by T2/T3 (`*_EntirelyReadOnly*`). Decide in Phase 6 whether to make them editable.
-- `FillCrewRows` never writes the BirthYear cell, so crew exports always contain `BirthYear="0"` unless
-  `GetBirthYears` ran first.
+- `FillCrewRows` never wrote the BirthYear cell, so crew exports always contained `BirthYear="0"` unless
+  `GetBirthYears` ran first. (Changed intentionally in Phase 2.)
 - An empty cast grid exports `Title = ""` (not `null`).
 
 How to run: build `UnitTests.csproj` with `-c UnitTest -p:Platform=x64` (remove the env var
@@ -186,7 +208,7 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
   in sequence do not affect each other's sync; the `_dataFillMode` reflection reset in `GridTestBase` is removed together
   with the static field.
 
-#### Phase 2 – Extract export logic
+#### Phase 2 – Extract export logic ✅
 - New `Helper\Export\CastCrewExportBuilder` with:
   - `CastInformation BuildCast(IReadOnlyList<CastInfo> rows, string fallbackTitle, …)`
   - `CrewInformation BuildCrew(IReadOnlyList<CrewInfo> rows, string fallbackTitle, …)`
@@ -195,7 +217,7 @@ Each phase is shippable on its own and must keep the exported XML byte-identical
 - Move `Clipboard.SetDataObject` and `MessageBox.Show` out to the form layer; the builder returns the object/XML. `Program.AdapterEventHandler.RaiseCastCompleted/RaiseCrewCompleted` stays with the caller.
 - `DataGridViewHelper.CopyCastToClipboard(DataGridView, …)` becomes a thin UI wrapper: collect `row.Tag` list → builder → clipboard. Golden tests must pass unchanged.
 
-#### Phase 3 – Extract duplicate detection
+#### Phase 3 – Extract duplicate detection ✅
 - New `Helper\Services\DuplicateChecker` taking `PersonInfo` (from the model) instead of `DataGridViewRow`.
 - Replace `new PersonInfo(row, type)` / `new PersonInfoWithoutBirthYear(row, type)` with model-based constructors (e.g. `new PersonInfo(castInfo)` / `new PersonInfoWithoutBirthYear(person)`).
 - Remove the `DataGridViewRow` constructors from `CastCrewEdit2Library\PersonInfo.cs` (verify no other tool uses them – currently only `DataGridViewHelper`).

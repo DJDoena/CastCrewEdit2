@@ -4,7 +4,9 @@ using System.Reflection;
 using System.Windows.Forms;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Export;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 using DoenaSoft.DVDProfiler.DVDProfilerXML.Version400;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -58,8 +60,8 @@ public abstract class GridTestBase
         Program.PossibleCastDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>();
         Program.PossibleCrewDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>();
 
-        ConfirmedPossibleDuplicates("_confirmedPossibleCastDuplicates").Clear();
-        ConfirmedPossibleDuplicates("_confirmedPossibleCrewDuplicates").Clear();
+        ConfirmedCastDuplicates.Clear();
+        ConfirmedCrewDuplicates.Clear();
 
         _originalForcedFakeBirthYears = BirthYearParser.ForcedFakeBirthYears;
         SetForcedFakeBirthYears(new Dictionary<string, ushort>());
@@ -87,8 +89,8 @@ public abstract class GridTestBase
 
         SetForcedFakeBirthYears(_originalForcedFakeBirthYears);
 
-        ConfirmedPossibleDuplicates("_confirmedPossibleCastDuplicates").Clear();
-        ConfirmedPossibleDuplicates("_confirmedPossibleCrewDuplicates").Clear();
+        ConfirmedCastDuplicates.Clear();
+        ConfirmedCrewDuplicates.Clear();
 
         Program.CastCache = _originalCastCache;
         Program.CrewCache = _originalCrewCache;
@@ -101,8 +103,11 @@ public abstract class GridTestBase
     internal static bool IsInDataFillMode(System.Windows.Forms.DataGridView grid)
         => DataGridViewHelper.IsInDataFillMode(grid);
 
-    internal static Dictionary<PersonInfoWithoutBirthYear, bool> ConfirmedPossibleDuplicates(string fieldName)
-        => (Dictionary<PersonInfoWithoutBirthYear, bool>)typeof(DataGridViewHelper).GetField(fieldName, StaticNonPublic).GetValue(null);
+    internal static Dictionary<PersonInfoWithoutBirthYear, bool> ConfirmedCastDuplicates
+        => DuplicateChecker.Cast.ConfirmedPossibleDuplicates;
+
+    internal static Dictionary<PersonInfoWithoutBirthYear, bool> ConfirmedCrewDuplicates
+        => DuplicateChecker.Crew.ConfirmedPossibleDuplicates;
 
     internal static void SetForcedFakeBirthYears(Dictionary<string, ushort> value)
         => typeof(BirthYearParser).GetProperty(nameof(BirthYearParser.ForcedFakeBirthYears), StaticNonPublic).SetValue(null, value);
@@ -230,23 +235,14 @@ public abstract class GridTestBase
     protected static string Serialize(ExtendedCrewInformation crewInformation)
         => new ExtendedSerializer<ExtendedCrewInformation>(new[] { typeof(ExtendedCrewMember), typeof(ExtendedCrewDivider) }, CrewInformation.DefaultEncoding).ToString(crewInformation);
 
+    /// <summary>
+    /// Exports the grid like <see cref="DataGridViewHelper.CopyCastToClipboard"/> does (row models in grid order → builder), without the clipboard.
+    /// </summary>
     protected CastInformation ExportCast(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false)
-    {
-        var ci = new CastInformation();
-
-        DataGridViewHelper.CreateCastMember(grid, fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded, ci, _ => new CastMember(), _ => new Divider());
-
-        return ci;
-    }
+        => CastCrewExportBuilder.BuildCast(DataGridViewHelper.GetCastRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
 
     protected CrewInformation ExportCrew(System.Windows.Forms.DataGridView grid, string fallbackTitle = CastCrewTestData.FallbackTitle, bool embedded = true, bool useFakeBirthYears = false)
-    {
-        var ci = new CrewInformation();
-
-        DataGridViewHelper.CreateCrewMember(grid, fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded, ci, _ => new CrewMember(), _ => new CrewDivider());
-
-        return ci;
-    }
+        => CastCrewExportBuilder.BuildCrew(DataGridViewHelper.GetCrewRows(grid), fallbackTitle, Log, useFakeBirthYears, this.AddMessage, embedded);
 
     private protected static DataGridViewHelper.DataGridViewDisableButtonCell ButtonCell(DataGridViewRow row, string columnName)
         => (DataGridViewHelper.DataGridViewDisableButtonCell)row.Cells[columnName];

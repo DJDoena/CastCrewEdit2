@@ -331,7 +331,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
                         var logText = string.Format(MessageBoxTexts.CommonCastNameHasChanged
                             , other.FormatPersonNameWithoutMarkers(), other.FormatPersonNameWithMarkersAsHtml(new[] { castMember })
-                            , castMember.FormatPersonNameWithMarkersAsHtml(new[] { other }), DataGridViewHelper.CreatePersonLinkHtml(castMember));
+                            , castMember.FormatPersonNameWithMarkersAsHtml(new[] { other }), PersonInfoHelper.CreatePersonLinkHtml(castMember));
 
                         _log.AppendParagraph(logText);
 
@@ -419,7 +419,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
                         var logText = string.Format(MessageBoxTexts.CommonCrewNameHasChanged
                             , other.FormatPersonNameWithoutMarkers(), other.FormatPersonNameWithMarkersAsHtml(new[] { crewMember })
-                            , crewMember.FormatPersonNameWithMarkersAsHtml(new[] { other }), DataGridViewHelper.CreatePersonLinkHtml(crewMember));
+                            , crewMember.FormatPersonNameWithMarkersAsHtml(new[] { other }), PersonInfoHelper.CreatePersonLinkHtml(crewMember));
 
                         _log.AppendParagraph(logText);
 

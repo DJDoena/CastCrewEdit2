@@ -14,8 +14,6 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 [TestCategory(Category)]
 public sealed class DuplicateDetectionTests : GridTestBase
 {
-    private const string CastConfirmed = "_confirmedPossibleCastDuplicates";
-
     private static PersonInfo CachedPerson(string link, string birthYear, string fakeBirthYear = null, string firstName = "John", string lastName = "Doe")
         => new()
         {
@@ -154,7 +152,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
         Assert.AreEqual(1950, first.BirthYear);
         this.AssertSingleWarning("nm0000101", "nm0000105");
         Assert.IsTrue(this.Log.ToString().Contains("https://www.imdb.com/name/nm0000105/"));
-        Assert.AreEqual(1, ConfirmedPossibleDuplicates(CastConfirmed).Count);
+        Assert.AreEqual(1, ConfirmedCastDuplicates.Count);
 
         var second = this.ExportSingleActor("nm0000101", string.Empty, useFakeBirthYears: false);
 
@@ -173,7 +171,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
 
         Assert.AreEqual(0, this.Messages.Count);
         Assert.IsTrue(this.Log.Length > 0);
-        Assert.AreEqual(1, ConfirmedPossibleDuplicates(CastConfirmed).Count);
+        Assert.AreEqual(1, ConfirmedCastDuplicates.Count);
     }
 
     [TestMethod]
@@ -186,7 +184,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
         Assert.AreEqual(1960, member.BirthYear);
         Assert.AreEqual(0, this.Messages.Count);
         Assert.AreEqual(0, this.Log.Length);
-        Assert.AreEqual(0, ConfirmedPossibleDuplicates(CastConfirmed).Count);
+        Assert.AreEqual(0, ConfirmedCastDuplicates.Count);
     }
 
     [TestMethod]
@@ -197,7 +195,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
         _ = this.ExportSingleActor("nm0000101", string.Empty, useFakeBirthYears: false);
 
         this.AssertSingleWarning("nm0000101", "nm0000105");
-        Assert.AreEqual(1, ConfirmedPossibleDuplicates(CastConfirmed).Count);
+        Assert.AreEqual(1, ConfirmedCastDuplicates.Count);
     }
 
     [TestMethod]
@@ -214,7 +212,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
         Assert.AreEqual("12345", a.FakeBirthYear);
         Assert.AreEqual("54321", b.FakeBirthYear);
         this.AssertSingleWarning("nm0012345", "nm0054321");
-        Assert.AreEqual(0, ConfirmedPossibleDuplicates(CastConfirmed).Count);
+        Assert.AreEqual(0, ConfirmedCastDuplicates.Count);
     }
 
     [TestMethod]
@@ -245,8 +243,8 @@ public sealed class DuplicateDetectionTests : GridTestBase
 
         _ = this.ExportCrew(grid, embedded: false);
 
-        Assert.AreEqual(1, ConfirmedPossibleDuplicates("_confirmedPossibleCrewDuplicates").Count);
-        Assert.AreEqual(0, ConfirmedPossibleDuplicates(CastConfirmed).Count);
+        Assert.AreEqual(1, ConfirmedCrewDuplicates.Count);
+        Assert.AreEqual(0, ConfirmedCastDuplicates.Count);
     }
 
     [TestMethod]
@@ -257,7 +255,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
     [DataRow("nm0000042", "42")]
     public void CreateFakeBirthYearAsString_UsesTheLastDigitsOfTheLink(string link, string expected)
     {
-        var result = DataGridViewHelper.CreateFakeBirthYearAsString(new PersonInfo() { PersonLink = link }, true, this.AddMessage);
+        var result = PersonInfoHelper.CreateFakeBirthYearAsString(new PersonInfo() { PersonLink = link }, true, this.AddMessage);
 
         Assert.AreEqual(expected, result);
         Assert.AreEqual(0, this.Messages.Count);
@@ -268,7 +266,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
     [DataRow(false)]
     public void CreateFakeBirthYearAsString_Zero_ReturnsEmptyAndWarns(bool isCast)
     {
-        var result = DataGridViewHelper.CreateFakeBirthYearAsString(new PersonInfo() { FirstName = "Zero", LastName = "Hero", PersonLink = "nm1200000" }, isCast, this.AddMessage);
+        var result = PersonInfoHelper.CreateFakeBirthYearAsString(new PersonInfo() { FirstName = "Zero", LastName = "Hero", PersonLink = "nm1200000" }, isCast, this.AddMessage);
 
         Assert.AreEqual(string.Empty, result);
         this.AssertSingleWarning("nm1200000");

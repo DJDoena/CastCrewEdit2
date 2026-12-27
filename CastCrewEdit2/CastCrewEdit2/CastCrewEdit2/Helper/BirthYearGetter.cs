@@ -329,8 +329,8 @@ internal static class BirthYearGetter
             : string.Format(MessageBoxTexts.BirthYearCrewHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), person.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears), old.PersonLink);
 
         var logText = castMember != null
-            ? string.Format(MessageBoxTexts.BirthYearCastHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person }), person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old }), DataGridViewHelper.CreatePersonLinkHtml(old))
-            : string.Format(MessageBoxTexts.BirthYearCrewHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person }), person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old }), DataGridViewHelper.CreatePersonLinkHtml(old));
+            ? string.Format(MessageBoxTexts.BirthYearCastHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person }), person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old }), PersonInfoHelper.CreatePersonLinkHtml(old))
+            : string.Format(MessageBoxTexts.BirthYearCrewHasChanged, old.FormatPersonNameWithoutMarkers(), old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person }), person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old }), PersonInfoHelper.CreatePersonLinkHtml(old));
 
         log.AppendParagraph(logText);
 

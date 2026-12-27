@@ -51,14 +51,14 @@ public sealed class FillCrewRowsTests : GridTestBase
     }
 
     /// <summary>
-    /// The crew fill never writes the birth year into the grid (only the birth year download does).
+    /// Since Phase 2 the crew fill writes the birth year like the cast fill (before, only the birth year download did).
     /// </summary>
     [TestMethod]
-    public void Fill_DoesNotWriteBirthYearCell()
+    public void Fill_WritesBirthYearCell()
     {
         var grid = this.CreateFilledCrewGrid([Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director", birthYear: "1899")]);
 
-        Assert.IsNull(grid.Rows[0].Cells[ColumnNames.BirthYear].Value);
+        Assert.AreEqual("1899", grid.Rows[0].Cells[ColumnNames.BirthYear].Value);
     }
 
     /// <remarks>

@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Windows.Forms;
 using System.Xml.Serialization;
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2
@@ -241,57 +240,6 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2
 
         public PersonInfo(string type) : this()
         {
-            Type = type;
-        }
-
-        public PersonInfo(DataGridViewRow row, string type)
-        {
-            var value = row.Cells[ColumnNames.LastName].Value;
-
-            if (value != null)
-            {
-                this.LastName = value.ToString();
-            }
-            else
-            {
-                this.LastName = string.Empty;
-            }
-
-            value = row.Cells[ColumnNames.MiddleName].Value;
-
-            if (value != null)
-            {
-                this.MiddleName = value.ToString();
-            }
-            else
-            {
-                this.MiddleName = string.Empty;
-            }
-
-            value = row.Cells[ColumnNames.FirstName].Value;
-
-            if (value != null)
-            {
-                this.FirstName = value.ToString();
-            }
-            else
-            {
-                this.FirstName = string.Empty;
-            }
-
-            value = row.Cells[ColumnNames.BirthYear].Value;
-
-            if (value != null)
-            {
-                this.BirthYear = value.ToString();
-            }
-            else
-            {
-                this.BirthYear = string.Empty;
-            }
-
-            this.PersonLink = row.Cells[ColumnNames.Link].Value.ToString();
-
             Type = type;
         }
 
@@ -666,9 +614,6 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2
 
     public class PersonInfoWithoutBirthYear : PersonInfo
     {
-        public PersonInfoWithoutBirthYear(DataGridViewRow row, string type) : base(row, type)
-        { }
-
         public PersonInfoWithoutBirthYear(PersonInfo personInfo) : base(personInfo)
         { }
 

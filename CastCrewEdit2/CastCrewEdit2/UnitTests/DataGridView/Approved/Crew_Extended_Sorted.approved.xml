@@ -2,7 +2,7 @@
 <CrewInformation ImdbLink="tt0000001">
   <Title>Test Movie</Title>
   <Credits>
-    <Credit CreditType="Direction" CreditSubtype="Director" FirstName="Alfred" MiddleName="" LastName="Director" BirthYear="0" CreditedAs="" ImdbLink="nm0000201" />
+    <Credit CreditType="Direction" CreditSubtype="Director" FirstName="Alfred" MiddleName="" LastName="Director" BirthYear="1899" CreditedAs="" ImdbLink="nm0000201" />
     <Credit CreditType="Writing" CreditSubtype="Screenwriter" FirstName="Wanda" MiddleName="" LastName="Writer" BirthYear="0" CreditedAs="W. Writer" ImdbLink="nm0000202" />
     <Credit CreditType="Production" CreditSubtype="Custom" CustomRole="Line Producer" FirstName="Peter" MiddleName="" LastName="Producer" BirthYear="0" CreditedAs="" ImdbLink="nm0000203" />
     <Credit CreditType="Cinematography" CreditSubtype="Director of Photography" FirstName="Carl" MiddleName="" LastName="Camera" BirthYear="0" CreditedAs="" ImdbLink="nm0000204" />

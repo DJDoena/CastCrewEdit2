@@ -1,4 +1,5 @@
 ﻿using DoenaSoft.DVDProfiler.CastCrewEdit2.Extended;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Export;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.DVDProfiler.DVDProfilerXML;
@@ -24,17 +25,6 @@ internal static class DataGridViewHelper
     /// Per-grid nesting depth of programmatic fills. While a grid's depth is > 0, its cell-changed handlers do not sync back into the model.
     /// </summary>
     private static readonly ConditionalWeakTable<DataGridView, StrongBox<int>> _dataFillDepths = new();
-
-    private static readonly Dictionary<PersonInfoWithoutBirthYear, bool> _confirmedPossibleCastDuplicates;
-
-    private static readonly Dictionary<PersonInfoWithoutBirthYear, bool> _confirmedPossibleCrewDuplicates;
-
-    static DataGridViewHelper()
-    {
-        _confirmedPossibleCastDuplicates = new Dictionary<PersonInfoWithoutBirthYear, bool>();
-
-        _confirmedPossibleCrewDuplicates = new Dictionary<PersonInfoWithoutBirthYear, bool>();
-    }
 
     #region GetBirthYears
 
@@ -289,28 +279,6 @@ internal static class DataGridViewHelper
 
     #endregion
 
-    private static void ShowBirthYearMessageBox(Log log, PersonInfo person, bool isCast, Action<MessageEntry> addMessage)
-    {
-        string text;
-        string logText;
-        if (isCast)
-        {
-            text = string.Format(MessageBoxTexts.BirthYearCastHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkers(true), person.FormatActorNameWithBirthYearWithMarkers(false), person.PersonLink);
-
-            logText = string.Format(MessageBoxTexts.BirthYearCastHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null), person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null), CreatePersonLinkHtml(person));
-        }
-        else
-        {
-            text = string.Format(MessageBoxTexts.BirthYearCrewHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkers(true), person.FormatActorNameWithBirthYearWithMarkers(false), person.PersonLink);
-
-            logText = string.Format(MessageBoxTexts.BirthYearCrewHasChanged, person.FormatPersonNameWithoutMarkers(), person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null), person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null), CreatePersonLinkHtml(person));
-        }
-
-        log.AppendParagraph(logText);
-
-        addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
-    }
-
     public static void CreateCastColumns(DataGridView dataGridView)
     {
         var firstNameDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn()
@@ -549,11 +517,15 @@ internal static class DataGridViewHelper
         dataGridView.Columns.AddRange(firstNameDataGridViewTextBoxColumn, middleNameDataGridViewTextBoxColumn, lastNameDataGridViewTextBoxColumn, birthyearDataGridViewTextBoxColumn, creditTypeDataGridViewComboBoxBoxColumn, creditSubtypeDataGridViewComboBoxColumn, customRoleDataGridViewTextBoxColumn, creditedasDataGridViewTextBoxColumn, linkDataGridViewLinkColumn, originalCreditDataGridViewTextBoxColumn);
     }
 
+    internal static List<CastInfo> GetCastRows(DataGridView dataGridView)
+        => dataGridView.Rows.Cast<DataGridViewRow>().Select(row => (CastInfo)row.Tag).ToList();
+
+    internal static List<CrewInfo> GetCrewRows(DataGridView dataGridView)
+        => dataGridView.Rows.Cast<DataGridViewRow>().Select(row => (CrewInfo)row.Tag).ToList();
+
     public static string CopyCastToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded)
     {
-        var ci = new CastInformation();
-
-        CreateCastMember(dataGridView, title, log, useFakeBirthYears, addMessage, embedded, ci, (row) => new CastMember(), (row) => new Divider());
+        var ci = CastCrewExportBuilder.BuildCast(GetCastRows(dataGridView), title, log, useFakeBirthYears, addMessage, embedded);
 
         try
         {
@@ -586,28 +558,7 @@ internal static class DataGridViewHelper
     }
 
     internal static ExtendedCastInformation BuildExtendedCastInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
-    {
-        Func<DataGridViewRow, CastMember> createCastMember = (row) => new ExtendedCastMember()
-        {
-            ImdbLink = row.Cells[ColumnNames.Link].Value?.ToString(),
-        };
-
-        Func<DataGridViewRow, Divider> createCastDivider = (row) => new ExtendedCastDivider()
-        {
-            ImdbLink = row.Cells[ColumnNames.Link].Value?.ToString(),
-        };
-
-        var ci = new ExtendedCastInformation();
-
-        if (dataGridView.Rows.Count > 0)
-        {
-            ci.ImdbLink = dataGridView.Rows[0].Cells[ColumnNames.Link].Value?.ToString();
-        }
-
-        CreateCastMember(dataGridView, title, log, useFakeBirthYears, addMessage, false, ci, createCastMember, createCastDivider);
-
-        return ci;
-    }
+        => CastCrewExportBuilder.BuildExtendedCast(GetCastRows(dataGridView), title, log, useFakeBirthYears, addMessage);
 
     public static void CopyExtendedCastInformationToClipboard(ExtendedCastInformation castInformation)
     {
@@ -620,391 +571,9 @@ internal static class DataGridViewHelper
         Clipboard.SetDataObject(xml, true, 4, 250);
     }
 
-    internal static void CreateCastMember(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded, CastInformation ci, Func<DataGridViewRow, CastMember> createCastMember, Func<DataGridViewRow, Divider> createCastDivider)
-    {
-        var offset = 0;
-
-        if (dataGridView.Rows.Count > 0)
-        {
-            var value = dataGridView.Rows[0].Cells[ColumnNames.FirstName].Value;
-
-            if (value != null && value.ToString() == FirstNames.Title)
-            {
-                value = dataGridView.Rows[0].Cells[ColumnNames.LastName].Value;
-
-                if (value != null)
-                {
-                    ci.Title = value.ToString();
-                }
-                else
-                {
-                    ci.Title = title;
-                }
-
-                offset = -1;
-            }
-            else
-            {
-                ci.Title = title;
-
-                offset = 0;
-            }
-        }
-
-        ci.CastList = new object[dataGridView.Rows.Count + offset];
-
-        offset = 0;
-
-        for (var rowIndex = 0; rowIndex < dataGridView.Rows.Count; rowIndex++)
-        {
-            var row = dataGridView.Rows[rowIndex];
-
-            var value = row.Cells[ColumnNames.FirstName].Value;
-
-            if (value != null && value.ToString() == FirstNames.Title)
-            {
-                offset = -1;
-            }
-            else if (value != null && value.ToString() == FirstNames.Divider)
-            {
-                row = dataGridView.Rows[rowIndex];
-
-                var divider = createCastDivider(row);
-
-                ci.CastList[rowIndex + offset] = divider;
-
-                var name = string.Empty;
-
-                value = row.Cells[ColumnNames.MiddleName].Value;
-
-                if (value != null)
-                {
-                    name = value.ToString().Trim() + " ";
-                }
-
-                value = row.Cells[ColumnNames.LastName].Value;
-
-                if (value != null)
-                {
-                    name += value.ToString().Trim();
-                }
-
-                divider.Caption = name.Trim();
-                divider.Type = DividerType.Episode;
-            }
-            else
-            {
-                var castMember = createCastMember(row);
-
-                ci.CastList[rowIndex + offset] = castMember;
-
-                if (value != null)
-                {
-                    castMember.FirstName = value.ToString();
-                }
-
-                row = dataGridView.Rows[rowIndex];
-
-                value = row.Cells[ColumnNames.MiddleName].Value;
-
-                if (value != null)
-                {
-                    castMember.MiddleName = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.LastName].Value;
-
-                if (value != null)
-                {
-                    castMember.LastName = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.BirthYear].Value;
-
-                if (value != null)
-                {
-                    if (int.TryParse(value.ToString(), out var intValue))
-                    {
-                        castMember.BirthYear = intValue;
-                    }
-                }
-
-                value = row.Cells[ColumnNames.Role].Value;
-
-                if (value != null)
-                {
-                    castMember.Role = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.Voice].Value;
-
-                if (value != null)
-                {
-                    castMember.Voice = bool.Parse(value.ToString());
-                }
-
-                value = row.Cells[ColumnNames.Uncredited].Value;
-
-                if (value != null)
-                {
-                    castMember.Uncredited = bool.Parse(value.ToString());
-                }
-
-                value = row.Cells[ColumnNames.CreditedAs].Value;
-
-                if (value != null)
-                {
-                    castMember.CreditedAs = value.ToString();
-                }
-
-                if (!embedded)
-                {
-                    CheckForPossibleDuplicates(log, row, _confirmedPossibleCastDuplicates, Program.PossibleCastDuplicateCache, DataGridViewTexts.Cast, useFakeBirthYears, castMember, Program.CastCache, true, addMessage);
-                }
-            }
-        }
-    }
-
-    private static void CheckForPossibleDuplicates(Log log, DataGridViewRow row, Dictionary<PersonInfoWithoutBirthYear, bool> confirmedPossibleDuplicates, Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> possibleDuplicatesCache, string type, bool useFakeBirthYears, IPerson clipboardPerson, Dictionary<string, PersonInfo> personCache, bool isCast, Action<MessageEntry> addMessage)
-    {
-        var piwby = new PersonInfoWithoutBirthYear(row, type);
-
-        var rowPerson = new PersonInfo(row, type);
-
-        if (!confirmedPossibleDuplicates.ContainsKey(piwby))
-        {
-            var list = possibleDuplicatesCache[piwby];
-
-            var newFakeBirthYears = new List<PersonInfo>(list.Count);
-
-            if (list.Count > 1)
-            {
-                var birthYears = new Dictionary<string, List<PersonInfo>>(list.Count);
-
-                var hasBlankEntries = false;
-
-                foreach (var item in list)
-                {
-                    var cachePerson = personCache[item.PersonLink];
-
-                    if (!string.IsNullOrEmpty(cachePerson.BirthYear))
-                    {
-                        item.BirthYear = cachePerson.BirthYear;
-
-                        ConsolidateBirthYears(birthYears, item, item.BirthYear);
-
-                        if (rowPerson.PersonLink == item.PersonLink)
-                        {
-                            clipboardPerson.BirthYear = int.Parse(item.BirthYear);
-                        }
-                    }
-                    else
-                    {
-                        if (useFakeBirthYears)
-                        {
-                            var fakeBirthYear = CreateFakeBirthYear(clipboardPerson, newFakeBirthYears, item, cachePerson, rowPerson, isCast, addMessage);
-
-                            ConsolidateBirthYears(birthYears, item, fakeBirthYear);
-                        }
-                        else
-                        {
-                            hasBlankEntries = true;
-
-                            ConsolidateBirthYears(birthYears, item, string.Empty);
-
-                            if (!string.IsNullOrEmpty(item.FakeBirthYear) && rowPerson.PersonLink == item.PersonLink)
-                            {
-                                ShowBirthYearMessageBox(log, item, isCast, addMessage);
-                            }
-                        }
-                    }
-                }
-
-                if (newFakeBirthYears.Count > 1)
-                {
-                    ShowMultipleNamesMessageBox(log, newFakeBirthYears, MessageBoxTexts.NewFakeBirthYears, addMessage, false);
-                }
-
-                foreach (var kvp in birthYears)
-                {
-                    if (kvp.Value.Count > 1)
-                    {
-                        ShowDuplicatesMessageBox(log, confirmedPossibleDuplicates, piwby, kvp.Value, MessageBoxTexts.PossibleSameYearDuplicates, addMessage, Program.DefaultValues.DisableDuplicatesMessageBox);
-                    }
-                }
-
-                if (hasBlankEntries && birthYears.Count > 1)
-                {
-                    ShowDuplicatesMessageBox(log, confirmedPossibleDuplicates, piwby, list, MessageBoxTexts.PossibleDuplicates, addMessage, false);
-                }
-            }
-            else if (useFakeBirthYears)
-            {
-                var cachePerson = personCache[list[0].PersonLink];
-
-                CreateFakeBirthYear(clipboardPerson, newFakeBirthYears, list[0], cachePerson, rowPerson, isCast, addMessage);
-            }
-            else if (!string.IsNullOrEmpty(list[0].FakeBirthYear))
-            {
-                ShowBirthYearMessageBox(log, list[0], isCast, addMessage);
-            }
-        }
-    }
-
-    private static string CreateFakeBirthYear(IPerson clipboardPerson, List<PersonInfo> newFakeBirthYears, PersonInfo item, PersonInfo cachePerson, PersonInfo rowPerson, bool isCast, Action<MessageEntry> addMessage)
-    {
-        var fakeBirthYear = string.Empty;
-
-        if (!string.IsNullOrEmpty(cachePerson.BirthYear)) //If we already have a BY, why not use it
-        {
-            fakeBirthYear = cachePerson.BirthYear;
-        }
-        else if (string.IsNullOrEmpty(cachePerson.FakeBirthYear))
-        {
-            fakeBirthYear = CreateFakeBirthYearAsString(cachePerson, isCast, addMessage);
-
-            item.FakeBirthYear = fakeBirthYear;
-
-            cachePerson.FakeBirthYear = item.FakeBirthYear;
-
-            newFakeBirthYears.Add(item);
-        }
-        else
-        {
-            fakeBirthYear = cachePerson.FakeBirthYear;
-        }
-
-        if (rowPerson.PersonLink == cachePerson.PersonLink)
-        {
-            if (!string.IsNullOrEmpty(fakeBirthYear))
-            {
-                clipboardPerson.BirthYear = int.Parse(fakeBirthYear);
-            }
-        }
-
-        return fakeBirthYear;
-    }
-
-    private static int CreateFakeBirthYearAsInt(PersonInfo item)
-    {
-        var fakeBirthYearString = item.PersonLink.Substring(item.PersonLink.Length - 5);
-
-        var fakeBirthYear = int.Parse(fakeBirthYearString);
-
-        if (fakeBirthYear > ushort.MaxValue)
-        {
-            fakeBirthYearString = item.PersonLink.Substring(item.PersonLink.Length - 4);
-
-            fakeBirthYear = int.Parse(fakeBirthYearString);
-        }
-
-        return fakeBirthYear;
-    }
-
-    internal static string CreateFakeBirthYearAsString(PersonInfo item, bool isCast, Action<MessageEntry> addMessage)
-    {
-        var fakeBirthYearAsInt = CreateFakeBirthYearAsInt(item);
-
-        string fakeBirthYearAsString;
-        if (fakeBirthYearAsInt == 0)
-        {
-            fakeBirthYearAsString = string.Empty;
-
-            string text;
-            if (isCast)
-            {
-                text = string.Format(MessageBoxTexts.FakeBirthYearZeroCast, item.PersonLink, item.FormatActorNameWithBirthYearWithMarkers(true));
-            }
-            else
-            {
-                text = string.Format(MessageBoxTexts.FakeBirthYearZeroCrew, item.PersonLink, item.FormatActorNameWithBirthYearWithMarkers(true));
-            }
-
-            addMessage(new MessageEntry(text, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
-        }
-        else
-        {
-            fakeBirthYearAsString = fakeBirthYearAsInt.ToString();
-        }
-
-        return fakeBirthYearAsString;
-    }
-
-    private static void ShowDuplicatesMessageBox(Log log, Dictionary<PersonInfoWithoutBirthYear, bool> confirmedPossibleDuplicates, PersonInfoWithoutBirthYear piwby, List<PersonInfo> list, string messageId, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
-    {
-        ShowMultipleNamesMessageBox(log, list, messageId, addMessage, ignoreMesssageBox);
-
-        if (!confirmedPossibleDuplicates.ContainsKey(piwby))
-        {
-            confirmedPossibleDuplicates.Add(piwby, true);
-        }
-    }
-
-    private static void ShowMultipleNamesMessageBox(Log log, List<PersonInfo> list, string messageId, Action<MessageEntry> addMessage, bool ignoreMesssageBox)
-    {
-        var nameList = new StringBuilder();
-
-        var nameListLog = new StringBuilder();
-
-        var useFakeBirthNames = Program.DefaultValues.UseFakeBirthYears;
-
-        foreach (var item in list)
-        {
-            nameList.Append(item.PersonLink);
-            nameList.Append(": ");
-            nameList.AppendLine(item.FormatActorNameWithBirthYearWithMarkers(useFakeBirthNames, true));
-
-            nameListLog.Append(CreatePersonLinkHtml(item));
-            nameListLog.Append(": ");
-            nameListLog.AppendLine(item.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthNames, true, list));
-        }
-
-        var messageText = string.Format(messageId, nameList.ToString());
-
-        var logText = string.Format(messageId, nameListLog.ToString());
-
-        log.AppendParagraph(logText);
-
-        if (!ignoreMesssageBox)
-        {
-            addMessage(new MessageEntry(messageText, MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning));
-        }
-    }
-
-    internal static string CreatePersonLinkHtml(PersonInfo person)
-    {
-        var sb = new StringBuilder("<a href=\"https://www.imdb.com/name/");
-
-        sb.Append(person.PersonLink);
-        sb.Append("/\">");
-        sb.Append(person.PersonLink);
-        sb.Append("</a>");
-
-        return sb.ToString();
-    }
-
-    private static void ConsolidateBirthYears(Dictionary<string, List<PersonInfo>> birthYears, PersonInfo item, string birthYear)
-    {
-        if (birthYears.TryGetValue(birthYear, out var sameYearList))
-        {
-            sameYearList.Add(item);
-        }
-        else
-        {
-            sameYearList = new List<PersonInfo>(4)
-            {
-                item,
-            };
-
-            birthYears.Add(birthYear, sameYearList);
-        }
-    }
-
     public static string CopyCrewToClipboard(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded)
     {
-        var ci = new CrewInformation();
-
-        CreateCrewMember(dataGridView, title, log, useFakeBirthYears, addMessage, embedded, ci, (row) => new CrewMember(), (row) => new CrewDivider());
+        var ci = CastCrewExportBuilder.BuildCrew(GetCrewRows(dataGridView), title, log, useFakeBirthYears, addMessage, embedded);
 
         try
         {
@@ -1037,28 +606,7 @@ internal static class DataGridViewHelper
     }
 
     internal static ExtendedCrewInformation BuildExtendedCrewInformation(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage)
-    {
-        Func<DataGridViewRow, CrewMember> createCrewMember = (row) => new ExtendedCrewMember()
-        {
-            ImdbLink = row.Cells[ColumnNames.Link].Value?.ToString(),
-        };
-
-        Func<DataGridViewRow, CrewDivider> createCrewDivider = (row) => new ExtendedCrewDivider()
-        {
-            ImdbLink = row.Cells[ColumnNames.Link].Value?.ToString(),
-        };
-
-        var ci = new ExtendedCrewInformation();
-
-        if (dataGridView.Rows.Count > 0)
-        {
-            ci.ImdbLink = dataGridView.Rows[0].Cells[ColumnNames.Link].Value?.ToString();
-        }
-
-        CreateCrewMember(dataGridView, title, log, useFakeBirthYears, addMessage, false, ci, createCrewMember, createCrewDivider);
-
-        return ci;
-    }
+        => CastCrewExportBuilder.BuildExtendedCrew(GetCrewRows(dataGridView), title, log, useFakeBirthYears, addMessage);
 
     public static void CopyExtendedCrewToClipboard(ExtendedCrewInformation crewInformation)
     {
@@ -1071,193 +619,6 @@ internal static class DataGridViewHelper
         var xml = serializer.ToString(crewInformation);
 
         Clipboard.SetDataObject(xml, true, 4, 250);
-    }
-
-    internal static void CreateCrewMember(DataGridView dataGridView, string title, Log log, bool useFakeBirthYears, Action<MessageEntry> addMessage, bool embedded, CrewInformation ci, Func<DataGridViewRow, CrewMember> createCrewMember, Func<DataGridViewRow, CrewDivider> createCrewDivider)
-    {
-        var offset = 0;
-
-        if (dataGridView.Rows.Count > 0)
-        {
-            var value = dataGridView.Rows[0].Cells[ColumnNames.FirstName].Value;
-
-            if (value != null && value.ToString() == FirstNames.Title)
-            {
-                value = dataGridView.Rows[0].Cells[ColumnNames.LastName].Value;
-
-                if (value != null)
-                {
-                    ci.Title = value.ToString();
-                }
-                else
-                {
-                    ci.Title = title;
-                }
-
-                offset = -1;
-            }
-            else
-            {
-                ci.Title = title;
-
-                offset = 0;
-            }
-        }
-
-        ci.CrewList = new object[dataGridView.Rows.Count + offset];
-
-        offset = 0;
-
-        for (var rowIndex = 0; rowIndex < dataGridView.Rows.Count; rowIndex++)
-        {
-            var row = dataGridView.Rows[rowIndex];
-
-            var value = row.Cells[ColumnNames.FirstName].Value;
-
-            if (value != null && value.ToString() == FirstNames.Title)
-            {
-                offset = -1;
-            }
-            else if (value != null && value.ToString() == FirstNames.Divider)
-            {
-                var divider = createCrewDivider(row);
-
-                ci.CrewList[rowIndex + offset] = divider;
-
-                var name = string.Empty;
-
-                value = row.Cells[ColumnNames.MiddleName].Value;
-
-                if (value != null)
-                {
-                    name = value.ToString().Trim() + " ";
-                }
-
-                value = row.Cells[ColumnNames.LastName].Value;
-
-                if (value != null)
-                {
-                    name += value.ToString().Trim();
-                }
-
-                divider.Caption = name.Trim();
-                divider.Type = DividerType.Episode;
-            }
-            else if (value != null && value.ToString() == FirstNames.GroupDividerStart)
-            {
-                var divider = createCrewDivider(row);
-
-                ci.CrewList[rowIndex + offset] = divider;
-
-                var name = string.Empty;
-
-                value = row.Cells[ColumnNames.MiddleName].Value;
-
-                if (value != null)
-                {
-                    name = value.ToString().Trim() + " ";
-                }
-
-                divider.Caption = name.Trim();
-
-                value = row.Cells[ColumnNames.CreditType].Value;
-
-                if (value != null)
-                {
-                    divider.CreditType = value.ToString();
-                }
-
-                divider.Type = DividerType.Group;
-            }
-            else if (value != null && value.ToString() == FirstNames.GroupDividerEnd)
-            {
-                var divider = createCrewDivider(row);
-
-                ci.CrewList[rowIndex + offset] = divider;
-
-                value = row.Cells[ColumnNames.CreditType].Value;
-
-                if (value != null)
-                {
-                    divider.CreditType = value.ToString();
-                }
-
-                divider.Type = DividerType.EndDiv;
-            }
-            else
-            {
-                var crewMember = createCrewMember(row);
-
-                ci.CrewList[rowIndex + offset] = crewMember;
-
-                if (value != null)
-                {
-                    crewMember.FirstName = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.MiddleName].Value;
-
-                if (value != null)
-                {
-                    crewMember.MiddleName = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.LastName].Value;
-
-                if (value != null)
-                {
-                    crewMember.LastName = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.BirthYear].Value;
-
-                if (value != null)
-                {
-                    if (int.TryParse(value.ToString(), out var intValue))
-                    {
-                        crewMember.BirthYear = intValue;
-                    }
-                }
-
-                value = row.Cells[ColumnNames.CreditType].Value;
-
-                if (value != null)
-                {
-                    crewMember.CreditType = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.CreditSubtype].Value;
-
-                if (value != null)
-                {
-                    crewMember.CreditSubtype = value.ToString();
-                }
-
-                value = row.Cells[ColumnNames.CustomRole].Value;
-
-                if (value != null)
-                {
-                    crewMember.CustomRole = value.ToString();
-
-                    if (!string.IsNullOrEmpty(crewMember.CustomRole))
-                    {
-                        crewMember.CustomRoleSpecified = true;
-                    }
-                }
-
-                value = row.Cells[ColumnNames.CreditedAs].Value;
-
-                if (value != null)
-                {
-                    crewMember.CreditedAs = value.ToString();
-                }
-
-                if (!embedded)
-                {
-                    CheckForPossibleDuplicates(log, row, _confirmedPossibleCrewDuplicates, Program.PossibleCrewDuplicateCache, DataGridViewTexts.Crew, useFakeBirthYears, crewMember, Program.CrewCache, false, addMessage);
-                }
-            }
-        }
     }
 
     public static void FillCastRows(DataGridView dataGridView, List<CastInfo> castList, bool isFirstDivider, bool isLastDivider)
@@ -1347,7 +708,7 @@ internal static class DataGridViewHelper
             row.Cells[dataGridView.Columns[ColumnNames.FirstName].Index].Value = castMember.FirstName;
             row.Cells[dataGridView.Columns[ColumnNames.MiddleName].Index].Value = castMember.MiddleName;
             row.Cells[dataGridView.Columns[ColumnNames.LastName].Index].Value = castMember.LastName;
-            row.Cells[dataGridView.Columns[ColumnNames.BirthYear].Index].Value = castMember.BirthYear;
+            row.Cells[dataGridView.Columns[ColumnNames.BirthYear].Index].Value = castMember.GetDisplayBirthYear();
             row.Cells[dataGridView.Columns[ColumnNames.Role].Index].Value = castMember.Role;
             row.Cells[dataGridView.Columns[ColumnNames.Voice].Index].Value = castMember.Voice;
             row.Cells[dataGridView.Columns[ColumnNames.Uncredited].Index].Value = castMember.Uncredited;
@@ -1425,6 +786,7 @@ internal static class DataGridViewHelper
             row.Cells[dataGridView.Columns[ColumnNames.FirstName].Index].Value = crewMember.FirstName;
             row.Cells[dataGridView.Columns[ColumnNames.MiddleName].Index].Value = crewMember.MiddleName;
             row.Cells[dataGridView.Columns[ColumnNames.LastName].Index].Value = crewMember.LastName;
+            row.Cells[dataGridView.Columns[ColumnNames.BirthYear].Index].Value = crewMember.GetDisplayBirthYear();
             row.Cells[dataGridView.Columns[ColumnNames.CreditType].Index].Value = crewMember.CreditType;
 
             FillCreditSubtypeCell(dataGridView, row);

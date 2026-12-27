@@ -38,7 +38,7 @@ internal static class HeadshotGetter
             }
             else if (useFakeBirthYears)
             {
-                var fakeBirthYear = DataGridViewHelper.CreateFakeBirthYearAsString(person, isCast, addMessage);
+                var fakeBirthYear = PersonInfoHelper.CreateFakeBirthYearAsString(person, isCast, addMessage);
 
                 if (!string.IsNullOrEmpty(fakeBirthYear))
                 {

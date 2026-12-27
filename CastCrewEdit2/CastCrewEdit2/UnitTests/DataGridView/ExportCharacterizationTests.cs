@@ -131,12 +131,15 @@ public sealed class ExportCharacterizationTests : GridTestBase
     }
 
     /// <summary>
-    /// Edits made in the grid are exported, independent of the model sync.
+    /// Edits made in the grid are exported. Since Phase 2 the export reads the row models, so the edits reach it through the
+    /// cell handler that every form wires up.
     /// </summary>
     [TestMethod]
     public void Cast_EditedCells_AreExported()
     {
         var grid = this.CreateFilledCastGrid(MovieCast());
+
+        grid.CellValueChanged += DataGridViewHelper.OnCastDataGridViewCellValueChanged;
 
         var cells = grid.Rows[1].Cells;
 
@@ -258,7 +261,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         Assert.AreEqual(string.Empty, director.CustomRole);
         Assert.IsFalse(director.CustomRoleSpecified);
-        Assert.AreEqual(0, director.BirthYear, "FillCrewRows does not write the birth year cell");
+        Assert.AreEqual(1899, director.BirthYear, "the export reads the birth year from the model");
 
         var groupStart = (CrewDivider)ci.CrewList[9];
 
@@ -330,12 +333,9 @@ public sealed class ExportCharacterizationTests : GridTestBase
     }
 
     [TestMethod]
-    public void Crew_BirthYearCell_IsExportedWhenNumeric()
+    public void Crew_BirthYear_IsExportedWhenNumeric()
     {
-        var grid = this.CreateFilledCrewGrid([Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director"), Crew("Wanda", "Writer", "nm0000202", CreditTypes.Writing, "Writer")]);
-
-        grid.Rows[0].Cells[ColumnNames.BirthYear].Value = "1899";
-        grid.Rows[1].Cells[ColumnNames.BirthYear].Value = "n/a";
+        var grid = this.CreateFilledCrewGrid([Crew("Alfred", "Director", "nm0000201", CreditTypes.Direction, "Director", birthYear: "1899"), Crew("Wanda", "Writer", "nm0000202", CreditTypes.Writing, "Writer", birthYear: "n/a")]);
 
         var ci = this.ExportCrew(grid);
 
