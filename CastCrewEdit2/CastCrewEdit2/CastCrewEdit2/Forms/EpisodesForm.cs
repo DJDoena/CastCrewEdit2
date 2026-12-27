@@ -134,7 +134,7 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
 
     private void LayoutForm()
     {
-        if (Program.Settings.EpisodesForm.WindowState == FormWindowState.Normal)
+        if (Program.Settings.EpisodesForm.WindowState == SavedWindowState.Normal)
         {
             this.Left = Program.Settings.EpisodesForm.Left;
             this.Top = Program.Settings.EpisodesForm.Top;
@@ -181,9 +181,9 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
             }
         }
 
-        if (Program.Settings.EpisodesForm.WindowState != FormWindowState.Minimized)
+        if (Program.Settings.EpisodesForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EpisodesForm.WindowState;
+            this.WindowState = Program.Settings.EpisodesForm.WindowState.ToFormWindowState();
         }
     }
 
@@ -206,8 +206,8 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
         Program.Settings.EpisodesForm.Top = this.Top;
         Program.Settings.EpisodesForm.Width = this.Width;
         Program.Settings.EpisodesForm.Height = this.Height;
-        Program.Settings.EpisodesForm.WindowState = this.WindowState;
-        Program.Settings.EpisodesForm.RestoreBounds = this.RestoreBounds;
+        Program.Settings.EpisodesForm.WindowState = this.WindowState.ToSavedWindowState();
+        Program.Settings.EpisodesForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnScanEpisodesButtonClick(object sender, EventArgs e)

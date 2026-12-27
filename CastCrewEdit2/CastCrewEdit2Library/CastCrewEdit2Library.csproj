@@ -7,7 +7,6 @@
 		<TargetFrameworks>net472</TargetFrameworks>
 		<Platforms>x64</Platforms>
 		<Optimize>False</Optimize>
-		<UseWindowsForms>true</UseWindowsForms>
 		<EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 		<GenerateDocumentationFile>False</GenerateDocumentationFile>

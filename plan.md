@@ -18,7 +18,7 @@ The secondary tools (`CheckForDuplicatesInCastCrewEdit2Cache`, `CompareProfilerX
 | Part 0 | Done. 133 tests in `UnitTests\DataGridView\` (186 after Phase 7) (`TestCategory=DataGridView`, offline, about 5 s); 9 snapshots approved. |
 | Part A | Done (A1.1, A1.2, A1.3, A2 for the main app; A2 for the secondary tools in Phase 7). All T8 tests are enabled and green. |
 | Part B | Phases 1–7 done (see below). Pending: manual UI smoke test (B3). |
-| Part C | C1–C7 done; C8 (item 6) in progress; C9 evaluated, not changed. 249 offline tests green; full suite: only the known live-IMDb data differences fail. Pending: manual UI smoke test of the crew role editor. |
+| Part C | Done (C1–C8; C9 evaluated, not changed). 257 offline tests green; full suite: only the known live-IMDb data differences fail. Pending: manual UI smoke test of the crew role editor and of window size/position restore. |
 
 Phase 1 results (141 tests green, snapshots unchanged):
 - The static `_dataFillMode` was replaced by a per-grid depth counter (`ConditionalWeakTable<DataGridView, StrongBox<int>>`).
@@ -461,9 +461,19 @@ C7 results (249 tests green, 7 new `ServiceSettingsTests`; each passes values th
 - Remaining global reads: `WebSiteReader` (`UseBrowserWindow`, the global download mode, no settings object in scope)
   and `NameParser` (`ParseFirstNameInitialsIntoFirstAndMiddleName`, a leaf called from many parsers).
 
-### C8. Library window settings and `ColorProgressBar` (coupling item 6)
+### C8. Library window settings and `ColorProgressBar` (coupling item 6) ✅
 - Library `Settings` (`FormWindowState`, `Rectangle`) and `ColorProgressBar`: replace the WinForms types with library types that
   serialize to the same XML, and move the control into the app.
+
+C8 results (257 tests green, 8 new `WindowSettingsTests`):
+- `SizableForm.WindowState` is a library enum `SavedWindowState` (same names and values as `FormWindowState`), and `RestoreBounds` is a
+  `[Serializable] struct WindowBounds { X, Y, Width, Height }`. The settings XML stays compatible in both directions:
+  old files (with `Rectangle`'s extra `Location`/`Size` elements, which are ignored) load into the new types, and files written now load in older versions.
+- `Forms\WindowSettingsExtensions` converts in the app (`ToSavedWindowState`, `ToFormWindowState`, `ToWindowBounds`); the five sizable forms use it.
+  The crew role editor (C# 7.3, only reads the settings) casts. The existing quirk in `EditKnownNamesConfigFileForm` (reads `EditConfigFilesForm.WindowState`) is kept.
+- `ColorProgressBar` (and its empty `.resx`) moved to the app's `Forms` folder with the same namespace, so the designers are unchanged;
+  the designer-only type names in the three form `.resx` files point to the `CastCrewEdit2` assembly.
+- `CastCrewEdit2Library` no longer sets `UseWindowsForms` and has no `System.Windows.Forms`/`System.Drawing` usage. All tools still build.
 
 ### C9. Evaluated, not changed
 - Logic in the secondary tool forms (item 12): only the crew role editor had defects (C1); the others are small viewers.

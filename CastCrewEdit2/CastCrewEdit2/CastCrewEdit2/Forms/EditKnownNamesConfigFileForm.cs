@@ -102,8 +102,8 @@ internal partial class EditKnownNamesConfigFileForm : Form
         Program.Settings.EditKnownNamesConfigFileForm.Top = this.Top;
         Program.Settings.EditKnownNamesConfigFileForm.Width = this.Width;
         Program.Settings.EditKnownNamesConfigFileForm.Height = this.Height;
-        Program.Settings.EditKnownNamesConfigFileForm.WindowState = this.WindowState;
-        Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds = this.RestoreBounds;
+        Program.Settings.EditKnownNamesConfigFileForm.WindowState = this.WindowState.ToSavedWindowState();
+        Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private bool GetDataFromGrid(out string newFileContent)
@@ -196,7 +196,7 @@ internal partial class EditKnownNamesConfigFileForm : Form
     {
         this.SuspendLayout();
 
-        if (Program.Settings.EditConfigFilesForm.WindowState == FormWindowState.Normal)
+        if (Program.Settings.EditConfigFilesForm.WindowState == SavedWindowState.Normal)
         {
             this.Left = Program.Settings.EditKnownNamesConfigFileForm.Left;
             this.Top = Program.Settings.EditKnownNamesConfigFileForm.Top;
@@ -211,9 +211,9 @@ internal partial class EditKnownNamesConfigFileForm : Form
             this.Height = Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds.Height;
         }
 
-        if (Program.Settings.EditConfigFilesForm.WindowState != FormWindowState.Minimized)
+        if (Program.Settings.EditConfigFilesForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EditConfigFilesForm.WindowState;
+            this.WindowState = Program.Settings.EditConfigFilesForm.WindowState.ToFormWindowState();
         }
 
         this.CreateDataGrid();

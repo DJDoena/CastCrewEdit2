@@ -95,7 +95,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
     private void LayoutForm()
     {
-        if (Program.Settings.EpisodeForm.WindowState == FormWindowState.Normal)
+        if (Program.Settings.EpisodeForm.WindowState == SavedWindowState.Normal)
         {
             this.Left = Program.Settings.EpisodeForm.Left;
             this.Top = Program.Settings.EpisodeForm.Top;
@@ -142,9 +142,9 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
             }
         }
 
-        if (Program.Settings.EpisodeForm.WindowState != FormWindowState.Minimized)
+        if (Program.Settings.EpisodeForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EpisodeForm.WindowState;
+            this.WindowState = Program.Settings.EpisodeForm.WindowState.ToFormWindowState();
         }
     }
 
@@ -358,8 +358,8 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
         Program.Settings.EpisodeForm.Top = this.Top;
         Program.Settings.EpisodeForm.Width = this.Width;
         Program.Settings.EpisodeForm.Height = this.Height;
-        Program.Settings.EpisodeForm.WindowState = this.WindowState;
-        Program.Settings.EpisodeForm.RestoreBounds = this.RestoreBounds;
+        Program.Settings.EpisodeForm.WindowState = this.WindowState.ToSavedWindowState();
+        Program.Settings.EpisodeForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnCastGenerateButtonClick(object sender, EventArgs e) => this.GenerateCastXml(true);

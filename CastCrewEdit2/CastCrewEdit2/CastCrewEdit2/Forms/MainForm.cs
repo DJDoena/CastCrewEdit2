@@ -536,7 +536,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
     private void LayoutForm()
     {
-        if (Program.Settings.MainForm.WindowState == FormWindowState.Normal)
+        if (Program.Settings.MainForm.WindowState == SavedWindowState.Normal)
         {
             this.Left = Program.Settings.MainForm.Left;
 
@@ -585,9 +585,9 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
             }
         }
 
-        if (Program.Settings.MainForm.WindowState != FormWindowState.Minimized)
+        if (Program.Settings.MainForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.MainForm.WindowState;
+            this.WindowState = Program.Settings.MainForm.WindowState.ToFormWindowState();
         }
     }
 
@@ -646,8 +646,8 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
         Program.Settings.MainForm.Top = this.Top;
         Program.Settings.MainForm.Width = this.Width;
         Program.Settings.MainForm.Height = this.Height;
-        Program.Settings.MainForm.WindowState = this.WindowState;
-        Program.Settings.MainForm.RestoreBounds = this.RestoreBounds;
+        Program.Settings.MainForm.WindowState = this.WindowState.ToSavedWindowState();
+        Program.Settings.MainForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnGetBirthYearsButtonClick(object sender, EventArgs e)

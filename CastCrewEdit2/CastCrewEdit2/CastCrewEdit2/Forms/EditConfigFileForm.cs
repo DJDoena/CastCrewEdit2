@@ -91,15 +91,15 @@ internal partial class EditConfigFileForm : Form
         Program.Settings.EditConfigFilesForm.Top = this.Top;
         Program.Settings.EditConfigFilesForm.Width = this.Width;
         Program.Settings.EditConfigFilesForm.Height = this.Height;
-        Program.Settings.EditConfigFilesForm.WindowState = this.WindowState;
-        Program.Settings.EditConfigFilesForm.RestoreBounds = this.RestoreBounds;
+        Program.Settings.EditConfigFilesForm.WindowState = this.WindowState.ToSavedWindowState();
+        Program.Settings.EditConfigFilesForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnEditConfigFileFormLoad(object sender, EventArgs e)
     {
         this.SuspendLayout();
 
-        if (Program.Settings.EditConfigFilesForm.WindowState == FormWindowState.Normal)
+        if (Program.Settings.EditConfigFilesForm.WindowState == SavedWindowState.Normal)
         {
             this.Left = Program.Settings.EditConfigFilesForm.Left;
             this.Top = Program.Settings.EditConfigFilesForm.Top;
@@ -114,9 +114,9 @@ internal partial class EditConfigFileForm : Form
             this.Height = Program.Settings.EditConfigFilesForm.RestoreBounds.Height;
         }
 
-        if (Program.Settings.EditConfigFilesForm.WindowState != FormWindowState.Minimized)
+        if (Program.Settings.EditConfigFilesForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EditConfigFilesForm.WindowState;
+            this.WindowState = Program.Settings.EditConfigFilesForm.WindowState.ToFormWindowState();
         }
 
         EditTextBox.Text = _fileContent;

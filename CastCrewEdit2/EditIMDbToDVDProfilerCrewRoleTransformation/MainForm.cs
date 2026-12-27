@@ -51,7 +51,7 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
         {
             IsInit = true;
             SuspendLayout();
-            if (Program.Settings.MainForm.WindowState == FormWindowState.Normal)
+            if (Program.Settings.MainForm.WindowState == SavedWindowState.Normal)
             {
                 Left = Program.Settings.MainForm.Left;
                 Top = Program.Settings.MainForm.Top;
@@ -65,9 +65,9 @@ namespace DoenaSoft.DVDProfiler.EditIMDbToDVDProfilerCrewRoleTransformation
                 Width = Program.Settings.MainForm.RestoreBounds.Width;
                 Height = Program.Settings.MainForm.RestoreBounds.Height;
             }
-            if (Program.Settings.MainForm.WindowState != FormWindowState.Minimized)
+            if (Program.Settings.MainForm.WindowState != SavedWindowState.Minimized)
             {
-                WindowState = Program.Settings.MainForm.WindowState;
+                WindowState = (FormWindowState)Program.Settings.MainForm.WindowState;
             }
             CreateColumns();
             CreditTypeDataGridView.SelectionChanged += OnCreditTypeDataGridViewSelectionChanged;

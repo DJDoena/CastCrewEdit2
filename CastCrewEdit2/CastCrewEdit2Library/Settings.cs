@@ -1,8 +1,6 @@
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2
 {
     using System;
-    using System.Drawing;
-    using System.Windows.Forms;
 
     [Serializable]
     public class BaseForm
@@ -19,8 +17,33 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2
 
         public int Width = 900;
 
-        public FormWindowState WindowState = FormWindowState.Normal;
+        public SavedWindowState WindowState = SavedWindowState.Normal;
 
-        public Rectangle RestoreBounds;
+        public WindowBounds RestoreBounds;
+    }
+
+    /// <summary>
+    /// Same names and values as <c>System.Windows.Forms.FormWindowState</c>, so the settings XML is unchanged.
+    /// </summary>
+    public enum SavedWindowState
+    {
+        Normal = 0,
+        Minimized = 1,
+        Maximized = 2,
+    }
+
+    /// <summary>
+    /// Window position and size. Serializes to the same <c>X</c>/<c>Y</c>/<c>Width</c>/<c>Height</c> elements as <c>System.Drawing.Rectangle</c>.
+    /// </summary>
+    [Serializable]
+    public struct WindowBounds
+    {
+        public int X;
+
+        public int Y;
+
+        public int Width;
+
+        public int Height;
     }
 }
