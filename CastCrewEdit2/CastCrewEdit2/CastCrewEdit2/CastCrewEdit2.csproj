@@ -37,7 +37,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\CastCrewEdit2Library\CastCrewEdit2Library.csproj" />
+		<ProjectReference Include="..\..\CastCrewEdit2.Logic\CastCrewEdit2.Logic.csproj" />
 		<ProjectReference Include="..\CastCrewEdit2Adapter\CastCrewEdit2Adapter.vbproj" />
 	</ItemGroup>
 

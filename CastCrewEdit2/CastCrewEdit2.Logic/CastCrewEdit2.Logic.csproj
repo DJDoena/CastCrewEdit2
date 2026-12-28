@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<AssemblyName>CastCrewEdit2.Logic</AssemblyName>
+		<RootNamespace>DoenaSoft.DVDProfiler.CastCrewEdit2</RootNamespace>
+		<OutputType>Library</OutputType>
+		<TargetFrameworks>net472</TargetFrameworks>
+		<Platforms>x64</Platforms>
+		<Optimize>False</Optimize>
+		<EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<GenerateDocumentationFile>False</GenerateDocumentationFile>
+		<DebugType>full</DebugType>
+		<SignAssembly>True</SignAssembly>
+		<LangVersion>latest</LangVersion>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='UnitTest'">
+		<DefineConstants>$(DefineConstants);UnitTest;DEBUG</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Include="..\CastCrewEdit2\CastCrewEdit2.AssemblyInfo.cs" Link="CastCrewEdit2.AssemblyInfo.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\CastCrewEdit2.Common\CastCrewEdit2.Common.csproj" />
+	</ItemGroup>
+
+</Project>

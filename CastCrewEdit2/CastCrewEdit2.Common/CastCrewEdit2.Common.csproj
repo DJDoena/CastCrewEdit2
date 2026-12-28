@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<AssemblyName>CastCrewEdit2Library</AssemblyName>
+		<AssemblyName>CastCrewEdit2.Common</AssemblyName>
 		<RootNamespace>DoenaSoft.DVDProfiler.CastCrewEdit2</RootNamespace>
 		<OutputType>Library</OutputType>
 		<TargetFrameworks>net472</TargetFrameworks>

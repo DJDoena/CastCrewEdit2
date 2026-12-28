@@ -54,6 +54,10 @@
       <Build Solution="Release|*" Project="false" />
     </Project>
   </Folder>
+  <Project Path="CastCrewEdit2/CastCrewEdit2.Logic/CastCrewEdit2.Logic.csproj">
+    <BuildType Solution="UnitTest|*" Project="Debug" />
+    <Platform Project="x64" />
+  </Project>
   <Project Path="CastCrewEdit2/CastCrewEdit2/CastCrewEdit2/CastCrewEdit2.csproj" DefaultStartup="true">
     <Platform Project="x64" />
   </Project>
@@ -61,7 +65,7 @@
     <BuildType Solution="UnitTest|*" Project="Debug" />
     <Platform Project="x64" />
   </Project>
-  <Project Path="CastCrewEdit2/CastCrewEdit2Library/CastCrewEdit2Library.csproj">
+  <Project Path="CastCrewEdit2/CastCrewEdit2.Common/CastCrewEdit2.Common.csproj">
     <BuildType Solution="UnitTest|*" Project="Debug" />
     <Platform Project="x64" />
   </Project>

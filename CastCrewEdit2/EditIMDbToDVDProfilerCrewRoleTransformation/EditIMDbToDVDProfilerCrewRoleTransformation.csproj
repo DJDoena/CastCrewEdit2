@@ -19,7 +19,7 @@
 	</Target>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\CastCrewEdit2Library\CastCrewEdit2Library.csproj" />
+	  <ProjectReference Include="..\CastCrewEdit2.Common\CastCrewEdit2.Common.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
