@@ -7,10 +7,10 @@
 		<WarningsAsErrors>41999,42016,42017,42018,42019,42020,42021,42022,42032,42036</WarningsAsErrors>
 		<OutputType>Library</OutputType>
 		<RootNamespace>DoenaSoft.DVDProfiler.CastCrewEdit2</RootNamespace>
-		<AssemblyName>CastCrewEdit2Adapter</AssemblyName>
+		<AssemblyName>CastCrewEdit2.Adapter</AssemblyName>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<SignAssembly>True</SignAssembly>
-		<AssemblyOriginatorKeyFile>CastCrewEdit2Adapter.snk</AssemblyOriginatorKeyFile>
+		<AssemblyOriginatorKeyFile>CastCrewEdit2.Adapter.snk</AssemblyOriginatorKeyFile>
 		<Title>CastCrewEdit2Adapter</Title>
 		<Company>Doena Soft.</Company>
 		<Product>Cast/Crew Edit 2</Product>

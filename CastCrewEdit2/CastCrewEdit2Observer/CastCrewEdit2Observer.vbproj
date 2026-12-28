@@ -20,7 +20,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\CastCrewEdit2\CastCrewEdit2Adapter\CastCrewEdit2Adapter.vbproj" />
+		<ProjectReference Include="..\CastCrewEdit2.Adapter\CastCrewEdit2.Adapter.vbproj" />
 	</ItemGroup>
 
 	<ItemGroup>

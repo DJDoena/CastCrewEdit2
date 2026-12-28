@@ -12,7 +12,7 @@ Public Class CastCrewEditManager
     Implements IDisposable
 
     ''' <summary>
-    ''' CCE2 v2.1.0.0 and higher will support the CastCrewEdit2Adapter.dll.
+    ''' CCE2 v2.1.0.0 and higher will support the CastCrewEdit2.Adapter.dll.
     ''' </summary>
     Private ReadOnly _minimumVersion As New Version(2, 1, 9, 8)
 
@@ -104,7 +104,7 @@ Public Class CastCrewEditManager
     ''' </summary>
     ''' <param name="exe">path to CastCrewEdit2.exe</param>
     Private Sub CheckInterfaceAssembly(exe As FileInfo)
-        Const DllName As String = "CastCrewEdit2Adapter.dll"
+        Const DllName As String = "CastCrewEdit2.Adapter.dll"
 
         Dim file As String = Path.Combine(exe.DirectoryName, DllName)
 

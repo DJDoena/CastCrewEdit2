@@ -48,20 +48,19 @@
     </Project>
   </Folder>
   <Folder Name="/UnitTest/">
-    <Project Path="CastCrewEdit2/CastCrewEdit2/UnitTests/UnitTests.csproj">
+    <Project Path="CastCrewEdit2/UnitTests/UnitTests.csproj">
       <Platform Project="x64" />
       <Build Solution="Debug|*" Project="false" />
       <Build Solution="Release|*" Project="false" />
     </Project>
   </Folder>
   <Project Path="CastCrewEdit2/CastCrewEdit2.Logic/CastCrewEdit2.Logic.csproj">
-    <BuildType Solution="UnitTest|*" Project="Debug" />
     <Platform Project="x64" />
   </Project>
-  <Project Path="CastCrewEdit2/CastCrewEdit2/CastCrewEdit2/CastCrewEdit2.csproj" DefaultStartup="true">
+  <Project Path="CastCrewEdit2/CastCrewEdit2/CastCrewEdit2.csproj" DefaultStartup="true">
     <Platform Project="x64" />
   </Project>
-  <Project Path="CastCrewEdit2/CastCrewEdit2/CastCrewEdit2Adapter/CastCrewEdit2Adapter.vbproj">
+  <Project Path="CastCrewEdit2/CastCrewEdit2.Adapter/CastCrewEdit2.Adapter.vbproj">
     <BuildType Solution="UnitTest|*" Project="Debug" />
     <Platform Project="x64" />
   </Project>

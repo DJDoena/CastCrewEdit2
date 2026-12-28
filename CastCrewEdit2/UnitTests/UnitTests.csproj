@@ -28,7 +28,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\CastCrewEdit2\CastCrewEdit2.csproj" />
-	  <ProjectReference Include="..\..\EditIMDbToDVDProfilerCrewRoleTransformation\EditIMDbToDVDProfilerCrewRoleTransformation.csproj" />
+	  <ProjectReference Include="..\EditIMDbToDVDProfilerCrewRoleTransformation\EditIMDbToDVDProfilerCrewRoleTransformation.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

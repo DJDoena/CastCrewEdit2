@@ -23,10 +23,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Compile Include="..\CastCrewEdit2.AssemblyInfo.cs" Link="Properties\CastCrewEdit2.AssemblyInfo.cs" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<Content Include="Resources\djdsoft.ico" />
 	</ItemGroup>
 
@@ -36,8 +32,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\CastCrewEdit2.Logic\CastCrewEdit2.Logic.csproj" />
-		<ProjectReference Include="..\CastCrewEdit2Adapter\CastCrewEdit2Adapter.vbproj" />
+		<ProjectReference Include="..\CastCrewEdit2.Logic\CastCrewEdit2.Logic.csproj" />
+		<ProjectReference Include="..\CastCrewEdit2.Adapter\CastCrewEdit2.Adapter.vbproj" />
 	</ItemGroup>
 
 	<ItemGroup>
