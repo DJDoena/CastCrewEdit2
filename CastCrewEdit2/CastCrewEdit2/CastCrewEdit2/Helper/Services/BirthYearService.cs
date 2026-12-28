@@ -459,7 +459,7 @@ internal static class BirthYearService
         , CastInfo castMember
         , Action<MessageEntry> addMessage)
     {
-        BirthYearParser.GetBirthYear(person);
+        person.GetBirthYear();
 
         other.BirthYear = person.BirthYear;
 
@@ -508,12 +508,12 @@ internal static class BirthYearService
                 , old.FormatPersonNameWithoutMarkers()
                 , old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person })
                 , person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old })
-                , PersonInfoHelper.CreatePersonLinkHtml(old))
+                , old.CreatePersonLinkHtml())
             : string.Format(MessageBoxTexts.BirthYearCrewHasChanged
                 , old.FormatPersonNameWithoutMarkers()
                 , old.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { person })
                 , person.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears, new[] { old })
-                , PersonInfoHelper.CreatePersonLinkHtml(old));
+                , old.CreatePersonLinkHtml());
 
         log.AppendParagraph(logText);
 

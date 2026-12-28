@@ -89,8 +89,8 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
     private void CreateDataGridViewColumns()
     {
-        CastGridAdapter.CreateColumns(CastDataGridView);
-        CrewGridAdapter.CreateColumns(CrewDataGridView);
+        CastDataGridView.CreateCastColumns();
+        CrewDataGridView.CreateCrewColumns();
     }
 
     private void LayoutForm()
@@ -252,7 +252,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
             GetEpisodeTitle(episode, divider);
 
-            CrewGridAdapter.FillRows(CrewDataGridView, new List<CrewInfo>(new CrewInfo[] { divider }));
+            CrewDataGridView.FillCrewRows(new List<CrewInfo>(new CrewInfo[] { divider }));
         }
 
         #endregion
@@ -296,8 +296,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
             GetEpisodeTitle(episode, divider);
 
-            CastGridAdapter.FillRows(CastDataGridView
-                , new List<CastInfo>(new CastInfo[] { divider })
+            CastDataGridView.FillCastRows(new List<CastInfo>(new CastInfo[] { divider })
                 , isFirstDivider
                 , isLastDivider);
         }
@@ -324,8 +323,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
                 PersonLink = _tvShowTitleLink,
             };
 
-            CastGridAdapter.FillRows(CastDataGridView
-                , new List<CastInfo>(new CastInfo[] { title })
+            CastDataGridView.FillCastRows(new List<CastInfo>(new CastInfo[] { title })
                 , false
                 , false);
         }
@@ -352,7 +350,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
                 PersonLink = _tvShowTitleLink
             };
 
-            CrewGridAdapter.FillRows(CrewDataGridView, new List<CrewInfo>(new CrewInfo[] { title }));
+            CrewDataGridView.FillCrewRows(new List<CrewInfo>(new CrewInfo[] { title }));
         }
 
         #endregion
@@ -423,15 +421,13 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(CastDataGridView
-            , _tvShowTitle
+        CastDataGridView.CopyCastToClipboard(_tvShowTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
-        CrewGridAdapter.CopyToClipboard(CrewDataGridView
-            , _tvShowTitle
+        CrewDataGridView.CopyCrewToClipboard(_tvShowTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -540,15 +536,13 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(CastDataGridView
-            , _tvShowTitle
+        CastDataGridView.CopyCastToClipboard(_tvShowTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
-        CrewGridAdapter.CopyToClipboard(CrewDataGridView
-            , _tvShowTitle
+        CrewDataGridView.CopyCrewToClipboard(_tvShowTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -724,8 +718,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
             }
         }
 
-        CastGridAdapter.CopyExtendedToClipboard(CastDataGridView
-            , _tvShowTitle
+        CastDataGridView.CopyExtendedCastToClipboard(_tvShowTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -753,8 +746,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         HasAgreed = true;
 
-        CrewGridAdapter.CopyExtendedToClipboard(CrewDataGridView
-            , _tvShowTitle
+        CrewDataGridView.CopyExtendedCrewToClipboard(_tvShowTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox

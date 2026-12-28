@@ -71,8 +71,7 @@ public sealed class GetBirthYearsTests : GridTestBase
     }
 
     private void GetBirthYears(System.Windows.Forms.DataGridView grid, bool isCast = true)
-        => PersonGridAdapter.GetBirthYears(grid
-            , _persons
+        => grid.GetBirthYears(_persons
             , Program.DefaultValues
             , this.Log
             , isCast

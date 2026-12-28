@@ -203,8 +203,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         grid.Rows.Clear();
 
-        CastGridAdapter.FillRows(grid
-            , castList
+        grid.FillCastRows(castList
             , false
             , false);
 
@@ -235,8 +234,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCastGrid(castList);
 
-        var ci = CastGridAdapter.BuildExtendedInformation(grid
-            , FallbackTitle
+        var ci = grid.BuildExtendedCastInformation(FallbackTitle
             , this.Log
             , false
             , false
@@ -256,8 +254,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        var ci = CastGridAdapter.BuildExtendedInformation(grid
-            , FallbackTitle
+        var ci = grid.BuildExtendedCastInformation(FallbackTitle
             , this.Log
             , false
             , false
@@ -395,8 +392,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = CrewGridAdapter.BuildExtendedInformation(grid
-            , FallbackTitle
+        var ci = grid.BuildExtendedCrewInformation(FallbackTitle
             , this.Log
             , false
             , false
@@ -411,7 +407,7 @@ public sealed class ExportCharacterizationTests : GridTestBase
     }
 
     /// <summary>
-    /// <see cref="CrewGridAdapter.CopyExtendedInformationToClipboard(ExtendedCrewInformation)"/> sorts before serializing.
+    /// <see cref="ExtendedCrewInformation.CopyExtendedInformationToClipboard()"/> sorts before serializing.
     /// </summary>
     [TestMethod]
     public void Crew_Extended_Sorted()
@@ -422,14 +418,13 @@ public sealed class ExportCharacterizationTests : GridTestBase
 
         var grid = this.CreateFilledCrewGrid(crewList);
 
-        var ci = CrewGridAdapter.BuildExtendedInformation(grid
-            , FallbackTitle
+        var ci = grid.BuildExtendedCrewInformation(FallbackTitle
             , this.Log
             , false
             , false
             , this.AddMessage);
 
-        var sorted = ExtendedCrewSorter.GetSortedCrew(ci);
+        var sorted = ci.GetSortedCrew();
 
         Assert.AreEqual(ci.CrewList.Length, sorted.CrewList.Length);
 

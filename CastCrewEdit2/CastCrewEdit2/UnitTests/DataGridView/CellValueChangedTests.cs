@@ -135,7 +135,7 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var grid = this.CreateWiredCastGrid(actor);
 
-        GridFillMode.Run(grid, () => grid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero");
+        grid.RunInFillMode(() => grid.Rows[0].Cells[ColumnNames.Role].Value = "Anti-Hero");
 
         Assert.AreEqual("Hero", actor.Role);
         Assert.IsFalse(IsInDataFillMode(grid));
@@ -162,7 +162,7 @@ public sealed class CellValueChangedTests : GridTestBase
         var otherGrid = this.CreateWiredCastGrid(otherActor);
         var crewGrid = this.CreateWiredCrewGrid(crewMember);
 
-        GridFillMode.Run(suppressedGrid, () =>
+        suppressedGrid.RunInFillMode(() =>
         {
             Assert.IsTrue(IsInDataFillMode(suppressedGrid));
             Assert.IsFalse(IsInDataFillMode(otherGrid));
@@ -183,16 +183,16 @@ public sealed class CellValueChangedTests : GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        GridFillMode.Run(grid, () =>
+        grid.RunInFillMode(() =>
         {
-            GridFillMode.Run(grid, () => Assert.IsTrue(IsInDataFillMode(grid)));
+            grid.RunInFillMode(() => Assert.IsTrue(IsInDataFillMode(grid)));
 
             Assert.IsTrue(IsInDataFillMode(grid));
         });
 
         Assert.IsFalse(IsInDataFillMode(grid));
 
-        Assert.ThrowsExactly<System.InvalidOperationException>(() => GridFillMode.Run(grid, () => throw new System.InvalidOperationException()));
+        Assert.ThrowsExactly<System.InvalidOperationException>(() => grid.RunInFillMode(() => throw new System.InvalidOperationException()));
 
         Assert.IsFalse(IsInDataFillMode(grid));
     }
@@ -233,8 +233,7 @@ public sealed class CellValueChangedTests : GridTestBase
             , "nm0000102"
             , "Villain");
 
-        CastGridAdapter.FillRows(grid
-            , [second]
+        grid.FillCastRows([second]
             , false
             , false);
 
@@ -395,7 +394,7 @@ public sealed class CellValueChangedTests : GridTestBase
             , CreditTypes.Direction
             , "Director");
 
-        CrewGridAdapter.FillRows(grid, [second]);
+        grid.FillCrewRows([second]);
 
         Assert.AreEqual(CreditSubtypes.MusicComposer, first.CreditSubtype);
         Assert.AreEqual("Director", second.CreditSubtype);
@@ -413,7 +412,7 @@ public sealed class CellValueChangedTests : GridTestBase
 
         var grid = this.CreateWiredCrewGrid(member);
 
-        GridFillMode.Run(grid, () => grid.Rows[0].Cells[ColumnNames.CreditType].Value = CreditTypes.Music);
+        grid.RunInFillMode(() => grid.Rows[0].Cells[ColumnNames.CreditType].Value = CreditTypes.Music);
 
         var subtypeCell = (DataGridViewComboBoxCell)grid.Rows[0].Cells[ColumnNames.CreditSubtype];
 

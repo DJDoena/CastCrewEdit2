@@ -253,15 +253,13 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         if (!failed)
         {
-            CastGridAdapter.CopyToClipboard(MovieCastDataGridView
-                , _movieTitle
+            MovieCastDataGridView.CopyCastToClipboard(_movieTitle
                 , _log
                 , Program.DefaultValues.UseFakeBirthYears
                 , Program.DefaultValues.DisableDuplicatesMessageBox
                 , AddMessage
                 , true);
-            CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView
-                , _movieTitle
+            MovieCrewDataGridView.CopyCrewToClipboard(_movieTitle
                 , _log
                 , Program.DefaultValues.UseFakeBirthYears
                 , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -536,8 +534,8 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
     private void CreateDataGridViewColumns()
     {
-        CastGridAdapter.CreateColumns(MovieCastDataGridView);
-        CrewGridAdapter.CreateColumns(MovieCrewDataGridView);
+        MovieCastDataGridView.CreateCastColumns();
+        MovieCrewDataGridView.CreateCrewColumns();
 
         var seasonDataGridViewTextBoxColumn = new DataGridViewTextBoxColumn()
         {
@@ -1041,15 +1039,13 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         this.ProcessMessageQueue();
 
-        CastGridAdapter.CopyToClipboard(MovieCastDataGridView
-            , _movieTitle
+        MovieCastDataGridView.CopyCastToClipboard(_movieTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
-        CrewGridAdapter.CopyToClipboard(MovieCrewDataGridView
-            , _movieTitle
+        MovieCrewDataGridView.CopyCrewToClipboard(_movieTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -1286,8 +1282,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         HasAgreed = true;
 
-        CastGridAdapter.CopyExtendedToClipboard(MovieCastDataGridView
-            , _movieTitle
+        MovieCastDataGridView.CopyExtendedCastToClipboard(_movieTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -1315,8 +1310,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         HasAgreed = true;
 
-        CrewGridAdapter.CopyExtendedToClipboard(MovieCrewDataGridView
-            , _movieTitle
+        MovieCrewDataGridView.CopyExtendedCrewToClipboard(_movieTitle
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox

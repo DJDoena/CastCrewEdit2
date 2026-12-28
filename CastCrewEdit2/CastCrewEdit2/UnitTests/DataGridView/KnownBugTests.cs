@@ -48,8 +48,7 @@ public sealed class KnownBugTests : GridTestBase
 
         grid.CellValueChanged += CastGridAdapter.OnCellValueChanged;
 
-        Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid
-            , new Dictionary<string, PersonInfo>()
+        Assert.ThrowsExactly<KeyNotFoundException>(() => grid.GetBirthYears(new Dictionary<string, PersonInfo>()
             , Program.DefaultValues
             , this.Log
             , true
@@ -77,8 +76,7 @@ public sealed class KnownBugTests : GridTestBase
             , birthYear: string.Empty
             , birthYearWasRetrieved: false)]);
 
-        var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => PersonGridAdapter.GetBirthYears(grid
-            , new Dictionary<string, PersonInfo>()
+        var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => grid.GetBirthYears(new Dictionary<string, PersonInfo>()
             , Program.DefaultValues
             , this.Log
             , true

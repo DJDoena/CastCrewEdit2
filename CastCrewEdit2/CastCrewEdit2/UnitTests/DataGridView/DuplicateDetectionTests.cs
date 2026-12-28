@@ -322,8 +322,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
     [DataRow("nm0000042", "42")]
     public void CreateFakeBirthYearAsString_UsesTheLastDigitsOfTheLink(string link, string expected)
     {
-        var result = PersonInfoHelper.CreateFakeBirthYearAsString(new PersonInfo() { PersonLink = link }
-            , true
+        var result = (new PersonInfo() { PersonLink = link }).CreateFakeBirthYearAsString(true
             , this.AddMessage);
 
         Assert.AreEqual(expected, result);
@@ -335,8 +334,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
     [DataRow(false)]
     public void CreateFakeBirthYearAsString_Zero_ReturnsEmptyAndWarns(bool isCast)
     {
-        var result = PersonInfoHelper.CreateFakeBirthYearAsString(new PersonInfo() { FirstName = "Zero", LastName = "Hero", PersonLink = "nm1200000" }
-            , isCast
+        var result = (new PersonInfo() { FirstName = "Zero", LastName = "Hero", PersonLink = "nm1200000" }).CreateFakeBirthYearAsString(isCast
             , this.AddMessage);
 
         Assert.AreEqual(string.Empty, result);

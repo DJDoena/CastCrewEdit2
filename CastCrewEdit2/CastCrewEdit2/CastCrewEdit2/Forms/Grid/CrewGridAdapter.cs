@@ -18,7 +18,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 /// </summary>
 internal static class CrewGridAdapter
 {
-    public static void CreateColumns(DataGridView dataGridView)
+    public static void CreateCrewColumns(this DataGridView dataGridView)
     {
         var creditTypeColumn = CreateColumn<DataGridViewComboBoxColumn>(ColumnNames.CreditType, DataGridViewTexts.CreditType);
 
@@ -45,14 +45,14 @@ internal static class CrewGridAdapter
             , CreateColumn<DataGridViewTextBoxColumn>(ColumnNames.OriginalCredit, DataGridViewTexts.OriginalCredit));
     }
 
-    internal static List<CrewInfo> GetRows(DataGridView dataGridView)
-        => GetRowModels<CrewInfo>(dataGridView);
+    internal static List<CrewInfo> GetCrewRows(this DataGridView dataGridView)
+        => dataGridView.GetRowModels<CrewInfo>();
 
     #region Fill
 
-    public static void FillRows(DataGridView dataGridView, List<CrewInfo> crewList)
+    public static void FillCrewRows(this DataGridView dataGridView, List<CrewInfo> crewList)
     {
-        GridFillMode.Run(dataGridView, () => AddRows(dataGridView, crewList));
+        dataGridView.RunInFillMode(() => AddRows(dataGridView, crewList));
 
         dataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.AllCells);
     }
@@ -63,7 +63,7 @@ internal static class CrewGridAdapter
 
         foreach (var crewMember in crewList)
         {
-            var row = CreateRow(dataGridView);
+            var row = dataGridView.CreateRow();
 
             rows.Add(row);
 
@@ -71,47 +71,37 @@ internal static class CrewGridAdapter
                 , row
                 , crewMember);
 
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.FirstName
                 , crewMember.FirstName);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.MiddleName
                 , crewMember.MiddleName);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.LastName
                 , crewMember.LastName);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.BirthYear
                 , crewMember.GetDisplayBirthYear());
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.CreditType
                 , crewMember.CreditType);
 
             FillCreditSubtypeCell(dataGridView, row);
 
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.CreditSubtype
                 , crewMember.CreditSubtype);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.CustomRole
                 , crewMember.CustomRole);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.CreditedAs
                 , crewMember.CreditedAs);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.Link
                 , crewMember.PersonLink);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.OriginalCredit
                 , crewMember.OriginalCredit);
 
@@ -130,8 +120,7 @@ internal static class CrewGridAdapter
         row.DefaultCellStyle.BackColor = Color.LightCyan;
         row.ReadOnly = true;
 
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.LastName).ReadOnly = false;
     }
     else if (crewMember.FirstName == FirstNames.Divider)
@@ -139,11 +128,9 @@ internal static class CrewGridAdapter
         row.DefaultCellStyle.BackColor = Color.LightBlue;
         row.ReadOnly = true;
 
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.MiddleName).ReadOnly = false;
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.LastName).ReadOnly = false;
     }
     else if (crewMember.FirstName == FirstNames.GroupDividerStart)
@@ -151,8 +138,7 @@ internal static class CrewGridAdapter
         row.DefaultCellStyle.BackColor = Color.LightSteelBlue;
         row.ReadOnly = true;
 
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.MiddleName).ReadOnly = false;
     }
     else if (crewMember.FirstName == FirstNames.GroupDividerEnd)
@@ -164,28 +150,23 @@ internal static class CrewGridAdapter
     {
         row.DefaultCellStyle.BackColor = Color.White;
 
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.LastName).ReadOnly = true;
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.MiddleName).ReadOnly = true;
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.BirthYear).Style.BackColor = Color.LightGray;
     }
     }
 
     private static void FillCreditSubtypeCell(DataGridView dataGridView, DataGridViewRow row)
     {
-        var creditTypeCell = (DataGridViewComboBoxCell)GetCell(dataGridView
-            , row
+        var creditTypeCell = (DataGridViewComboBoxCell)dataGridView.GetCell(row
             , ColumnNames.CreditType);
 
         if (creditTypeCell.Value != null)
         {
-            var creditSubtypeCell = (DataGridViewComboBoxCell)GetCell(dataGridView
-                , row
+            var creditSubtypeCell = (DataGridViewComboBoxCell)dataGridView.GetCell(row
                 , ColumnNames.CreditSubtype);
 
             creditSubtypeCell.Value = null;
@@ -209,7 +190,7 @@ internal static class CrewGridAdapter
     {
         var dataGridView = (DataGridView)sender;
 
-        if (!GridFillMode.IsActive(dataGridView) && e.RowIndex >= 0 && e.ColumnIndex >= 0)
+        if (!dataGridView.IsInFillMode() && e.RowIndex >= 0 && e.ColumnIndex >= 0)
         {
             var row = dataGridView.Rows[e.RowIndex];
 
@@ -219,19 +200,19 @@ internal static class CrewGridAdapter
             {
                 case ColumnNames.MiddleName: //episode number for dividers, caption for group dividers
                     {
-                        crewMember.MiddleName = GetCellText(row, ColumnNames.MiddleName);
+                        crewMember.MiddleName = row.GetCellText(ColumnNames.MiddleName);
 
                         break;
                     }
                 case ColumnNames.LastName: //title for title rows, caption for dividers
                     {
-                        crewMember.LastName = GetCellText(row, ColumnNames.LastName);
+                        crewMember.LastName = row.GetCellText(ColumnNames.LastName);
 
                         break;
                     }
                 case ColumnNames.CreditType:
                     {
-                        crewMember.CreditType = GetCellText(row, ColumnNames.CreditType);
+                        crewMember.CreditType = row.GetCellText(ColumnNames.CreditType);
 
                         //re-raises this handler for the subtype column, which syncs the new subtype
                         FillCreditSubtypeCell(dataGridView, row);
@@ -240,19 +221,19 @@ internal static class CrewGridAdapter
                     }
                 case ColumnNames.CreditSubtype:
                     {
-                        crewMember.CreditSubtype = GetCellText(row, ColumnNames.CreditSubtype);
+                        crewMember.CreditSubtype = row.GetCellText(ColumnNames.CreditSubtype);
 
                         break;
                     }
                 case ColumnNames.CustomRole:
                     {
-                        crewMember.CustomRole = GetCellText(row, ColumnNames.CustomRole);
+                        crewMember.CustomRole = row.GetCellText(ColumnNames.CustomRole);
 
                         break;
                     }
                 case ColumnNames.CreditedAs:
                     {
-                        crewMember.CreditedAs = GetCellText(row, ColumnNames.CreditedAs);
+                        crewMember.CreditedAs = row.GetCellText(ColumnNames.CreditedAs);
 
                         break;
                     }
@@ -262,7 +243,7 @@ internal static class CrewGridAdapter
 
     #region Export
 
-    public static string CopyToClipboard(DataGridView dataGridView
+    public static string CopyCrewToClipboard(this DataGridView dataGridView
         , string title
         , Log log
         , bool useFakeBirthYears
@@ -270,7 +251,7 @@ internal static class CrewGridAdapter
         , Action<MessageEntry> addMessage
         , bool embedded)
     {
-        var ci = CastCrewExportBuilder.BuildCrew(GetRows(dataGridView)
+        var ci = CastCrewExportBuilder.BuildCrew(dataGridView.GetCrewRows()
             , title
             , log
             , useFakeBirthYears
@@ -294,15 +275,14 @@ internal static class CrewGridAdapter
         }
     }
 
-    public static void CopyExtendedToClipboard(DataGridView dataGridView
+    public static void CopyExtendedCrewToClipboard(this DataGridView dataGridView
         , string title
         , Log log
         , bool useFakeBirthYears
         , bool disableDuplicatesMessageBox
         , Action<MessageEntry> addMessage)
     {
-        var ci = BuildExtendedInformation(dataGridView
-            , title
+        var ci = dataGridView.BuildExtendedCrewInformation(title
             , log
             , useFakeBirthYears
             , disableDuplicatesMessageBox
@@ -310,7 +290,7 @@ internal static class CrewGridAdapter
 
         try
         {
-            CopyExtendedInformationToClipboard(ci);
+            ci.CopyExtendedInformationToClipboard();
         }
         catch (ExternalException)
         {
@@ -318,22 +298,22 @@ internal static class CrewGridAdapter
         }
     }
 
-    internal static ExtendedCrewInformation BuildExtendedInformation(DataGridView dataGridView
+    internal static ExtendedCrewInformation BuildExtendedCrewInformation(this DataGridView dataGridView
         , string title
         , Log log
         , bool useFakeBirthYears
         , bool disableDuplicatesMessageBox
         , Action<MessageEntry> addMessage)
-        => CastCrewExportBuilder.BuildExtendedCrew(GetRows(dataGridView)
+        => CastCrewExportBuilder.BuildExtendedCrew(dataGridView.GetCrewRows()
             , title
             , log
             , useFakeBirthYears
             , disableDuplicatesMessageBox
             , addMessage);
 
-    internal static void CopyExtendedInformationToClipboard(ExtendedCrewInformation crewInformation)
+    internal static void CopyExtendedInformationToClipboard(this ExtendedCrewInformation crewInformation)
     {
-        crewInformation = ExtendedCrewSorter.GetSortedCrew(crewInformation);
+        crewInformation = crewInformation.GetSortedCrew();
 
         var addTypes = new[] { typeof(ExtendedCrewMember), typeof(ExtendedCrewDivider) };
 

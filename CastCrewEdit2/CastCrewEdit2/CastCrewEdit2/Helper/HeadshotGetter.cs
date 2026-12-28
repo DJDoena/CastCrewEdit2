@@ -39,8 +39,7 @@ internal static class HeadshotGetter
             }
             else if (useFakeBirthYears)
             {
-                var fakeBirthYear = PersonInfoHelper.CreateFakeBirthYearAsString(person
-                    , isCast
+                var fakeBirthYear = person.CreateFakeBirthYearAsString(isCast
                     , addMessage);
 
                 if (!string.IsNullOrEmpty(fakeBirthYear))
@@ -54,7 +53,7 @@ internal static class HeadshotGetter
             FileInfo source = CanGetPhoto(overwriteExistingImages
                 , person.PersonLink
                 , out source)
-                ? HeadshotParser.GetHeadshot(person)
+                ? person.GetHeadshot()
                 : source;
 
             if (source == null)

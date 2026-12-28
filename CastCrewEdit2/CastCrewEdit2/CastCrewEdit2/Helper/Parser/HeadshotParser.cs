@@ -20,7 +20,7 @@ internal static class HeadshotParser
         _photoUrlRegex = new Regex("\"image\":\"(?'PhotoUrl'.+?)\"", RegexOptions.Compiled);
     }
 
-    public static FileInfo GetHeadshot(PersonInfo person)
+    public static FileInfo GetHeadshot(this PersonInfo person)
     {
         if (HeadshotCache.ContainsKey(person))
         {

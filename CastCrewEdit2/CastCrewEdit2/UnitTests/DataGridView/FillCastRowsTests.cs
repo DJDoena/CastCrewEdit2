@@ -8,7 +8,7 @@ using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
-/// <summary>T2 – <see cref="CastGridAdapter.FillRows"/>.</summary>
+/// <summary>T2 – <see cref="CastGridAdapter.FillCastRows"/>.</summary>
 [STATestClass]
 [TestCategory(Category)]
 public sealed class FillCastRowsTests : GridTestBase
@@ -35,8 +35,7 @@ public sealed class FillCastRowsTests : GridTestBase
     {
         var grid = this.CreateFilledCastGrid([CastTitle()]);
 
-        CastGridAdapter.FillRows(grid
-            , [Actor("John"
+        grid.FillCastRows([Actor("John"
                 , "Doe"
                 , "nm0000101"
                 , "Hero")]

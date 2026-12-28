@@ -169,7 +169,7 @@ public static class ExtendedCrewSorter
         }
     }
 
-    public static ExtendedCrewInformation GetSortedCrew(ExtendedCrewInformation unsortedCrew)
+    public static ExtendedCrewInformation GetSortedCrew(this ExtendedCrewInformation unsortedCrew)
     {
         if (!(unsortedCrew?.CrewList?.Length > 0))
         {

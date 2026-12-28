@@ -37,7 +37,7 @@ internal static class BirthYearParser
         }
     }
 
-    internal static void GetBirthYear(PersonInfo person)
+    internal static void GetBirthYear(this PersonInfo person)
     {
         lock (_getBirthYearLock)
         {

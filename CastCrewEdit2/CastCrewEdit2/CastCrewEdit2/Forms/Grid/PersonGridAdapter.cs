@@ -18,18 +18,18 @@ internal static class PersonGridAdapter
 {
     #region Services
 
-    public static void GetBirthYears(DataGridView dataGridView
+    public static void GetBirthYears(this DataGridView dataGridView
         , Dictionary<string, PersonInfo> persons
         , DefaultValues defaultValues
         , Log log
         , bool isCast
         , Action<MessageEntry> addMessage
         , SetProgress setProgress)
-        => GridFillMode.Run(dataGridView, () =>
+        => dataGridView.RunInFillMode(() =>
         {
             var rows = dataGridView.Rows;
 
-            BirthYearService.GetBirthYears(GetRowModels<PersonInfo>(dataGridView)
+            BirthYearService.GetBirthYears(dataGridView.GetRowModels<PersonInfo>()
                 , persons
                 , defaultValues
                 , log
@@ -42,12 +42,12 @@ internal static class PersonGridAdapter
                 , (rowIndex, firstRowIndex) => CopyBirthYearCell(rows[firstRowIndex], rows[rowIndex]));
         });
 
-    public static void GetHeadshots(DataGridView dataGridView
+    public static void GetHeadshots(this DataGridView dataGridView
         , DefaultValues defaultValues
         , bool isCast
         , Action<MessageEntry> addMessage
         , SetProgress setProgress)
-        => GridFillMode.Run(dataGridView, () => HeadshotService.GetHeadshots(GetRowModels<PersonInfo>(dataGridView)
+        => dataGridView.RunInFillMode(() => HeadshotService.GetHeadshots(dataGridView.GetRowModels<PersonInfo>()
             , defaultValues
             , isCast
             , addMessage
@@ -113,7 +113,7 @@ internal static class PersonGridAdapter
     /// <summary>
     /// Creates an unattached row with one cell per column (cloned from the column's cell template).
     /// </summary>
-    internal static DataGridViewRow CreateRow(DataGridView dataGridView)
+    internal static DataGridViewRow CreateRow(this DataGridView dataGridView)
     {
         var row = new DataGridViewRow();
 
@@ -129,23 +129,23 @@ internal static class PersonGridAdapter
         return row;
     }
 
-    internal static void SetCellValue(DataGridView dataGridView
+    internal static void SetCellValue(this DataGridView dataGridView
         , DataGridViewRow row
         , string columnName
         , object value)
         => row.Cells[dataGridView.Columns[columnName].Index].Value = value;
 
-    internal static DataGridViewCell GetCell(DataGridView dataGridView
+    internal static DataGridViewCell GetCell(this DataGridView dataGridView
         , DataGridViewRow row
         , string columnName)
         => row.Cells[dataGridView.Columns[columnName].Index];
 
-    internal static List<T> GetRowModels<T>(DataGridView dataGridView)
+    internal static List<T> GetRowModels<T>(this DataGridView dataGridView)
         where T : PersonInfo
         => dataGridView.Rows.Cast<DataGridViewRow>().Select(row => (T)row.Tag).ToList();
 
     // Cell values are read like the export does (value?.ToString()), so a cleared cell (DBNull) becomes "" instead of throwing.
-    internal static string GetCellText(DataGridViewRow row, string columnName)
+    internal static string GetCellText(this DataGridViewRow row, string columnName)
         => row.Cells[columnName].Value?.ToString();
 
     #endregion

@@ -17,7 +17,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Forms.Grid;
 /// </summary>
 internal static class CastGridAdapter
 {
-    public static void CreateColumns(DataGridView dataGridView)
+    public static void CreateCastColumns(this DataGridView dataGridView)
         => dataGridView.Columns.AddRange(
             CreateColumn<DataGridViewTextBoxColumn>(ColumnNames.FirstName
                 , DataGridViewTexts.FirstName
@@ -41,23 +41,23 @@ internal static class CastGridAdapter
             , CreateButtonColumn(ColumnNames.RemoveRow, DataGridViewTexts.RemoveRow)
             , CreateColumn<DataGridViewTextBoxColumn>(ColumnNames.OriginalCredit, DataGridViewTexts.OriginalCredit));
 
-    internal static List<CastInfo> GetRows(DataGridView dataGridView)
-        => GetRowModels<CastInfo>(dataGridView);
+    internal static List<CastInfo> GetCastRows(this DataGridView dataGridView)
+        => dataGridView.GetRowModels<CastInfo>();
 
     /// <summary>
     /// Whether the Move Up / Move Down / Remove button of the row is enabled.
     /// </summary>
-    internal static bool IsButtonEnabled(DataGridViewRow row, string columnName)
+    internal static bool IsButtonEnabled(this DataGridViewRow row, string columnName)
         => ((DataGridViewDisableButtonCell)row.Cells[columnName]).Enabled;
 
     #region Fill
 
-    public static void FillRows(DataGridView dataGridView
+    public static void FillCastRows(this DataGridView dataGridView
         , List<CastInfo> castList
         , bool isFirstDivider
         , bool isLastDivider)
     {
-        GridFillMode.Run(dataGridView, () => AddRows(dataGridView
+        dataGridView.RunInFillMode(() => AddRows(dataGridView
             , castList
             , isFirstDivider
             , isLastDivider));
@@ -78,7 +78,7 @@ internal static class CastGridAdapter
         {
             var castMember = castList[castIndex];
 
-            var row = CreateRow(dataGridView);
+            var row = dataGridView.CreateRow();
 
             rows.Add(row);
 
@@ -95,44 +95,34 @@ internal static class CastGridAdapter
                 offset++;
             }
 
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.FirstName
                 , castMember.FirstName);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.MiddleName
                 , castMember.MiddleName);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.LastName
                 , castMember.LastName);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.BirthYear
                 , castMember.GetDisplayBirthYear());
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.Role
                 , castMember.Role);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.Voice
                 , castMember.Voice);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.Uncredited
                 , castMember.Uncredited);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.CreditedAs
                 , castMember.CreditedAs);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.Link
                 , castMember.PersonLink);
-            SetCellValue(dataGridView
-                , row
+            dataGridView.SetCellValue(row
                 , ColumnNames.OriginalCredit
                 , castMember.OriginalCredit);
 
@@ -175,8 +165,7 @@ internal static class CastGridAdapter
     {
         row.DefaultCellStyle.BackColor = Color.LightCyan;
         row.ReadOnly = true;
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.LastName).ReadOnly = false;
 
         SetButtonEnabled(dataGridView
@@ -201,11 +190,9 @@ internal static class CastGridAdapter
         row.DefaultCellStyle.BackColor = Color.LightBlue;
         row.ReadOnly = true;
 
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.MiddleName).ReadOnly = false;
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.LastName).ReadOnly = false;
 
         if (isFirstDivider)
@@ -245,17 +232,14 @@ internal static class CastGridAdapter
 
             if (!castMember.BirthYearWasRetrieved)
             {
-                GetCell(dataGridView
-                    , row
+                dataGridView.GetCell(row
                     , ColumnNames.BirthYear).Style.BackColor = Color.LightGray;
             }
         }
 
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.LastName).ReadOnly = true;
-        GetCell(dataGridView
-            , row
+        dataGridView.GetCell(row
             , ColumnNames.MiddleName).ReadOnly = true;
 
         SetButtonEnabled(dataGridView
@@ -272,8 +256,7 @@ internal static class CastGridAdapter
         , DataGridViewRow row
         , string columnName
         , bool enabled)
-        => ((DataGridViewDisableButtonCell)GetCell(dataGridView
-            , row
+        => ((DataGridViewDisableButtonCell)dataGridView.GetCell(row
             , columnName)).Enabled = enabled;
 
     #endregion
@@ -282,7 +265,7 @@ internal static class CastGridAdapter
     {
         var dataGridView = (DataGridView)sender;
 
-        if (!GridFillMode.IsActive(dataGridView) && e.RowIndex >= 0 && e.ColumnIndex >= 0)
+        if (!dataGridView.IsInFillMode() && e.RowIndex >= 0 && e.ColumnIndex >= 0)
         {
             var row = dataGridView.Rows[e.RowIndex];
 
@@ -292,37 +275,37 @@ internal static class CastGridAdapter
             {
                 case ColumnNames.MiddleName: //episode number for dividers
                     {
-                        castMember.MiddleName = GetCellText(row, ColumnNames.MiddleName);
+                        castMember.MiddleName = row.GetCellText(ColumnNames.MiddleName);
 
                         break;
                     }
                 case ColumnNames.LastName: //title for title rows
                     {
-                        castMember.LastName = GetCellText(row, ColumnNames.LastName);
+                        castMember.LastName = row.GetCellText(ColumnNames.LastName);
 
                         break;
                     }
                 case ColumnNames.Role:
                     {
-                        castMember.Role = GetCellText(row, ColumnNames.Role);
+                        castMember.Role = row.GetCellText(ColumnNames.Role);
 
                         break;
                     }
                 case ColumnNames.Voice:
                     {
-                        castMember.Voice = GetCellText(row, ColumnNames.Voice);
+                        castMember.Voice = row.GetCellText(ColumnNames.Voice);
 
                         break;
                     }
                 case ColumnNames.Uncredited:
                     {
-                        castMember.Uncredited = GetCellText(row, ColumnNames.Uncredited);
+                        castMember.Uncredited = row.GetCellText(ColumnNames.Uncredited);
 
                         break;
                     }
                 case ColumnNames.CreditedAs:
                     {
-                        castMember.CreditedAs = GetCellText(row, ColumnNames.CreditedAs);
+                        castMember.CreditedAs = row.GetCellText(ColumnNames.CreditedAs);
 
                         break;
                     }
@@ -332,7 +315,7 @@ internal static class CastGridAdapter
 
     #region Export
 
-    public static string CopyToClipboard(DataGridView dataGridView
+    public static string CopyCastToClipboard(this DataGridView dataGridView
         , string title
         , Log log
         , bool useFakeBirthYears
@@ -340,7 +323,7 @@ internal static class CastGridAdapter
         , Action<MessageEntry> addMessage
         , bool embedded)
     {
-        var ci = CastCrewExportBuilder.BuildCast(GetRows(dataGridView)
+        var ci = CastCrewExportBuilder.BuildCast(dataGridView.GetCastRows()
             , title
             , log
             , useFakeBirthYears
@@ -364,15 +347,14 @@ internal static class CastGridAdapter
         }
     }
 
-    public static void CopyExtendedToClipboard(DataGridView dataGridView
+    public static void CopyExtendedCastToClipboard(this DataGridView dataGridView
         , string title
         , Log log
         , bool useFakeBirthYears
         , bool disableDuplicatesMessageBox
         , Action<MessageEntry> addMessage)
     {
-        var ci = BuildExtendedInformation(dataGridView
-            , title
+        var ci = dataGridView.BuildExtendedCastInformation(title
             , log
             , useFakeBirthYears
             , disableDuplicatesMessageBox
@@ -380,7 +362,7 @@ internal static class CastGridAdapter
 
         try
         {
-            CopyExtendedInformationToClipboard(ci);
+            ci.CopyExtendedInformationToClipboard();
         }
         catch (ExternalException)
         {
@@ -388,20 +370,20 @@ internal static class CastGridAdapter
         }
     }
 
-    internal static ExtendedCastInformation BuildExtendedInformation(DataGridView dataGridView
+    internal static ExtendedCastInformation BuildExtendedCastInformation(this DataGridView dataGridView
         , string title
         , Log log
         , bool useFakeBirthYears
         , bool disableDuplicatesMessageBox
         , Action<MessageEntry> addMessage)
-        => CastCrewExportBuilder.BuildExtendedCast(GetRows(dataGridView)
+        => CastCrewExportBuilder.BuildExtendedCast(dataGridView.GetCastRows()
             , title
             , log
             , useFakeBirthYears
             , disableDuplicatesMessageBox
             , addMessage);
 
-    internal static void CopyExtendedInformationToClipboard(ExtendedCastInformation castInformation)
+    internal static void CopyExtendedInformationToClipboard(this ExtendedCastInformation castInformation)
     {
         var addTypes = new[] { typeof(ExtendedCastMember), typeof(ExtendedCastDivider) };
 

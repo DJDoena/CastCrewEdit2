@@ -20,7 +20,7 @@ internal static class GridFillMode
         _dataFillDepths = new ConditionalWeakTable<DataGridView, StrongBox<int>>();
     }
 
-    internal static void Run(DataGridView dataGridView, Action action)
+    internal static void RunInFillMode(this DataGridView dataGridView, Action action)
     {
         var depth = _dataFillDepths.GetValue(dataGridView, _ => new StrongBox<int>());
 
@@ -36,7 +36,7 @@ internal static class GridFillMode
         }
     }
 
-    internal static bool IsActive(DataGridView dataGridView)
+    internal static bool IsInFillMode(this DataGridView dataGridView)
         => dataGridView != null
             && _dataFillDepths.TryGetValue(dataGridView, out var depth)
             && Volatile.Read(ref depth.Value) > 0;

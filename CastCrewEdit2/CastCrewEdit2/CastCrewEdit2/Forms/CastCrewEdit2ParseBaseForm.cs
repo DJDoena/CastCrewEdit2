@@ -91,8 +91,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         HasAgreed = true;
 
-        var xml = CastGridAdapter.CopyToClipboard(castDataGridView
-            , title
+        var xml = castDataGridView.CopyCastToClipboard(title
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -123,8 +122,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         HasAgreed = true;
 
-        var xml = CrewGridAdapter.CopyToClipboard(crewDataGridView
-            , title
+        var xml = crewDataGridView.CopyCrewToClipboard(title
             , _log
             , Program.DefaultValues.UseFakeBirthYears
             , Program.DefaultValues.DisableDuplicatesMessageBox
@@ -231,7 +229,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             var row = grid.Rows[e.RowIndex];
 
-            if (CastGridAdapter.IsButtonEnabled(row, ColumnNames.MoveUp))
+            if (row.IsButtonEnabled(ColumnNames.MoveUp))
             {
                 this.MoveRow((CastInfo)row.Tag, true);
             }
@@ -240,7 +238,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             var row = grid.Rows[e.RowIndex];
 
-            if (CastGridAdapter.IsButtonEnabled(row, ColumnNames.MoveDown))
+            if (row.IsButtonEnabled(ColumnNames.MoveDown))
             {
                 this.MoveRow((CastInfo)row.Tag, false);
             }
@@ -249,7 +247,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             var row = grid.Rows[e.RowIndex];
 
-            if (CastGridAdapter.IsButtonEnabled(row, ColumnNames.RemoveRow))
+            if (row.IsButtonEnabled(ColumnNames.RemoveRow))
             {
                 this.RemoveRow((CastInfo)(row.Tag));
             }
@@ -309,8 +307,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 }
             }
 
-            CastGridAdapter.FillRows(movieCastDataGridView
-                , castList
+            movieCastDataGridView.FillCastRows(castList
                 , false
                 , false);
 
@@ -343,7 +340,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                             , other.FormatPersonNameWithoutMarkers()
                             , other.FormatPersonNameWithMarkersAsHtml(new[] { castMember })
                             , castMember.FormatPersonNameWithMarkersAsHtml(new[] { other })
-                            , PersonInfoHelper.CreatePersonLinkHtml(castMember));
+                            , castMember.CreatePersonLinkHtml());
 
                         _log.AppendParagraph(logText);
 
@@ -401,7 +398,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 }
             }
 
-            CrewGridAdapter.FillRows(movieCrewDataGridView, crewList);
+            movieCrewDataGridView.FillCrewRows(crewList);
 
             foreach (var crewMember in crewList)
             {
@@ -435,7 +432,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                             , other.FormatPersonNameWithoutMarkers()
                             , other.FormatPersonNameWithMarkersAsHtml(new[] { crewMember })
                             , crewMember.FormatPersonNameWithMarkersAsHtml(new[] { other })
-                            , PersonInfoHelper.CreatePersonLinkHtml(crewMember));
+                            , crewMember.CreatePersonLinkHtml());
 
                         _log.AppendParagraph(logText);
 
@@ -577,8 +574,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
             if (Program.DefaultValues.GetCastHeadShots)
             {
-                PersonGridAdapter.GetHeadshots(castDataGridView
-                    , Program.DefaultValues
+                castDataGridView.GetHeadshots(Program.DefaultValues
                     , true
                     , AddMessage
                     , this.SetProgress);
@@ -586,8 +582,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
             if (Program.DefaultValues.GetCrewHeadShots)
             {
-                PersonGridAdapter.GetHeadshots(crewDataGridView
-                    , Program.DefaultValues
+                crewDataGridView.GetHeadshots(Program.DefaultValues
                     , false
                     , AddMessage
                     , this.SetProgress);
@@ -754,16 +749,14 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             this.RestartProgress();
 
-            PersonGridAdapter.GetBirthYears(castDataGridView
-                , Program.CastCache
+            castDataGridView.GetBirthYears(Program.CastCache
                 , Program.DefaultValues
                 , _log
                 , true
                 , AddMessage
                 , this.SetProgress);
 
-            PersonGridAdapter.GetBirthYears(crewDataGridView
-                , Program.CrewCache
+            crewDataGridView.GetBirthYears(Program.CrewCache
                 , Program.DefaultValues
                 , _log
                 , false

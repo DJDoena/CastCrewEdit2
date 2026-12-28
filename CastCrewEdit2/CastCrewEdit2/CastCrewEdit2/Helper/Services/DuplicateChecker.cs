@@ -254,8 +254,7 @@ internal sealed class DuplicateChecker
         }
         else if (string.IsNullOrEmpty(cachePerson.FakeBirthYear))
         {
-            fakeBirthYear = PersonInfoHelper.CreateFakeBirthYearAsString(cachePerson
-                , _isCast
+            fakeBirthYear = cachePerson.CreateFakeBirthYearAsString(_isCast
                 , addMessage);
 
             item.FakeBirthYear = fakeBirthYear;
@@ -318,7 +317,7 @@ internal sealed class DuplicateChecker
             nameList.Append(": ");
             nameList.AppendLine(item.FormatActorNameWithBirthYearWithMarkers(useFakeBirthYears, true));
 
-            nameListLog.Append(PersonInfoHelper.CreatePersonLinkHtml(item));
+            nameListLog.Append(item.CreatePersonLinkHtml());
             nameListLog.Append(": ");
             nameListLog.AppendLine(item.FormatActorNameWithBirthYearWithMarkersAsHtml(useFakeBirthYears
                 , true
@@ -357,7 +356,7 @@ internal sealed class DuplicateChecker
                 , person.FormatPersonNameWithoutMarkers()
                 , person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null)
                 , person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null)
-                , PersonInfoHelper.CreatePersonLinkHtml(person));
+                , person.CreatePersonLinkHtml());
         }
         else
         {
@@ -371,7 +370,7 @@ internal sealed class DuplicateChecker
                 , person.FormatPersonNameWithoutMarkers()
                 , person.FormatActorNameWithBirthYearWithMarkersAsHtml(true, null)
                 , person.FormatActorNameWithBirthYearWithMarkersAsHtml(false, null)
-                , PersonInfoHelper.CreatePersonLinkHtml(person));
+                , person.CreatePersonLinkHtml());
         }
 
         log.AppendParagraph(logText);

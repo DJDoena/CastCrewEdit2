@@ -8,7 +8,7 @@ using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData
 
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
-/// <summary>T3 – <see cref="CrewGridAdapter.FillRows"/>.</summary>
+/// <summary>T3 – <see cref="CrewGridAdapter.FillCrewRows"/>.</summary>
 [STATestClass]
 [TestCategory(Category)]
 public sealed class FillCrewRowsTests : GridTestBase

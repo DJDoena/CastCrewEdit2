@@ -109,7 +109,7 @@ public abstract class GridTestBase
     }
 
     internal static bool IsInDataFillMode(System.Windows.Forms.DataGridView grid)
-        => GridFillMode.IsActive(grid);
+        => grid.IsInFillMode();
 
     internal static Dictionary<PersonInfoWithoutBirthYear, bool> ConfirmedCastDuplicates
         => DuplicateChecker.Cast.ConfirmedPossibleDuplicates;
@@ -132,7 +132,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateGrid();
 
-        CastGridAdapter.CreateColumns(grid);
+        grid.CreateCastColumns();
 
         return grid;
     }
@@ -141,7 +141,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateGrid();
 
-        CrewGridAdapter.CreateColumns(grid);
+        grid.CreateCrewColumns();
 
         return grid;
     }
@@ -152,8 +152,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateCastGrid();
 
-        CastGridAdapter.FillRows(grid
-            , castList
+        grid.FillCastRows(castList
             , isFirstDivider
             , isLastDivider);
 
@@ -164,7 +163,7 @@ public abstract class GridTestBase
     {
         var grid = this.CreateCrewGrid();
 
-        CrewGridAdapter.FillRows(grid, crewList);
+        grid.FillCrewRows(crewList);
 
         return grid;
     }
@@ -259,14 +258,14 @@ public abstract class GridTestBase
         => new ExtendedSerializer<ExtendedCrewInformation>(new[] { typeof(ExtendedCrewMember), typeof(ExtendedCrewDivider) }, CrewInformation.DefaultEncoding).ToString(crewInformation);
 
     /// <summary>
-    /// Exports the grid like <see cref="CastGridAdapter.CopyToClipboard"/> does (row models in grid order → builder), without the clipboard.
+    /// Exports the grid like <see cref="CastGridAdapter.CopyCastToClipboard"/> does (row models in grid order → builder), without the clipboard.
     /// </summary>
     protected CastInformation ExportCast(System.Windows.Forms.DataGridView grid
         , string fallbackTitle = CastCrewTestData.FallbackTitle
         , bool embedded = true
         , bool useFakeBirthYears = false
         , bool disableDuplicatesMessageBox = false)
-        => CastCrewExportBuilder.BuildCast(CastGridAdapter.GetRows(grid)
+        => CastCrewExportBuilder.BuildCast(grid.GetCastRows()
             , fallbackTitle
             , this.Log
             , useFakeBirthYears
@@ -279,7 +278,7 @@ public abstract class GridTestBase
         , bool embedded = true
         , bool useFakeBirthYears = false
         , bool disableDuplicatesMessageBox = false)
-        => CastCrewExportBuilder.BuildCrew(CrewGridAdapter.GetRows(grid)
+        => CastCrewExportBuilder.BuildCrew(grid.GetCrewRows()
             , fallbackTitle
             , this.Log
             , useFakeBirthYears

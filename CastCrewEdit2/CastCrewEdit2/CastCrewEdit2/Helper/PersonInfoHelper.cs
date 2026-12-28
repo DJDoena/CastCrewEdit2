@@ -23,7 +23,7 @@ internal static class PersonInfoHelper
             ? person.FakeBirthYear
             : person.BirthYear;
 
-    internal static int CreateFakeBirthYearAsInt(PersonInfo item)
+    internal static int CreateFakeBirthYearAsInt(this PersonInfo item)
     {
         var fakeBirthYearString = item.PersonLink.Substring(item.PersonLink.Length - 5);
 
@@ -39,11 +39,11 @@ internal static class PersonInfoHelper
         return fakeBirthYear;
     }
 
-    internal static string CreateFakeBirthYearAsString(PersonInfo item
+    internal static string CreateFakeBirthYearAsString(this PersonInfo item
         , bool isCast
         , Action<MessageEntry> addMessage)
     {
-        var fakeBirthYearAsInt = CreateFakeBirthYearAsInt(item);
+        var fakeBirthYearAsInt = item.CreateFakeBirthYearAsInt();
 
         string fakeBirthYearAsString;
         if (fakeBirthYearAsInt == 0)
@@ -66,7 +66,7 @@ internal static class PersonInfoHelper
         return fakeBirthYearAsString;
     }
 
-    internal static string CreatePersonLinkHtml(PersonInfo person)
+    internal static string CreatePersonLinkHtml(this PersonInfo person)
     {
         var sb = new StringBuilder("<a href=\"https://www.imdb.com/name/");
 

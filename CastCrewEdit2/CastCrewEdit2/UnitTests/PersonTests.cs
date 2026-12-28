@@ -43,7 +43,7 @@ public class PersonTests : TestBase
         {
             PersonLink = EmmaWatson,
         };
-        BirthYearParser.GetBirthYear(personInfo);
+        personInfo.GetBirthYear();
         Assert.AreEqual("1990", personInfo.BirthYear, "personInfo.BirthYear");
     }
 
@@ -66,7 +66,7 @@ public class PersonTests : TestBase
             PersonLink = key
         };
 
-        var fileInfo = HeadshotParser.GetHeadshot(personInfo);
+        var fileInfo = personInfo.GetHeadshot();
 
         return fileInfo;
     }
