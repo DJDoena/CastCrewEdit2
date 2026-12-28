@@ -95,23 +95,23 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
     private void LayoutForm()
     {
-        if (Program.Settings.EpisodeForm.WindowState == SavedWindowState.Normal)
+        if (AppState.Settings.EpisodeForm.WindowState == SavedWindowState.Normal)
         {
-            this.Left = Program.Settings.EpisodeForm.Left;
-            this.Top = Program.Settings.EpisodeForm.Top;
+            this.Left = AppState.Settings.EpisodeForm.Left;
+            this.Top = AppState.Settings.EpisodeForm.Top;
 
-            if (Program.Settings.EpisodeForm.Width > this.MinimumSize.Width)
+            if (AppState.Settings.EpisodeForm.Width > this.MinimumSize.Width)
             {
-                this.Width = Program.Settings.EpisodeForm.Width;
+                this.Width = AppState.Settings.EpisodeForm.Width;
             }
             else
             {
                 this.Width = this.MinimumSize.Width;
             }
 
-            if (Program.Settings.EpisodeForm.Height > this.MinimumSize.Height)
+            if (AppState.Settings.EpisodeForm.Height > this.MinimumSize.Height)
             {
-                this.Height = Program.Settings.EpisodeForm.Height;
+                this.Height = AppState.Settings.EpisodeForm.Height;
             }
             else
             {
@@ -120,21 +120,21 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
         }
         else
         {
-            this.Left = Program.Settings.EpisodeForm.RestoreBounds.X;
-            this.Top = Program.Settings.EpisodeForm.RestoreBounds.Y;
+            this.Left = AppState.Settings.EpisodeForm.RestoreBounds.X;
+            this.Top = AppState.Settings.EpisodeForm.RestoreBounds.Y;
 
-            if (Program.Settings.EpisodeForm.RestoreBounds.Width > this.MinimumSize.Width)
+            if (AppState.Settings.EpisodeForm.RestoreBounds.Width > this.MinimumSize.Width)
             {
-                this.Width = Program.Settings.EpisodeForm.RestoreBounds.Width;
+                this.Width = AppState.Settings.EpisodeForm.RestoreBounds.Width;
             }
             else
             {
                 this.Width = this.MinimumSize.Width;
             }
 
-            if (Program.Settings.EpisodeForm.RestoreBounds.Height > this.MinimumSize.Height)
+            if (AppState.Settings.EpisodeForm.RestoreBounds.Height > this.MinimumSize.Height)
             {
-                this.Height = Program.Settings.EpisodeForm.RestoreBounds.Height;
+                this.Height = AppState.Settings.EpisodeForm.RestoreBounds.Height;
             }
             else
             {
@@ -142,65 +142,65 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
             }
         }
 
-        if (Program.Settings.EpisodeForm.WindowState != SavedWindowState.Minimized)
+        if (AppState.Settings.EpisodeForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EpisodeForm.WindowState.ToFormWindowState();
+            this.WindowState = AppState.Settings.EpisodeForm.WindowState.ToFormWindowState();
         }
     }
 
     private void SetCheckBoxes()
     {
-        ParseCastCheckBox.Checked = Program.DefaultValues.ParseCast;
+        ParseCastCheckBox.Checked = AppState.DefaultValues.ParseCast;
 
-        ParseCrewCheckBox.Checked = Program.DefaultValues.ParseCrew;
+        ParseCrewCheckBox.Checked = AppState.DefaultValues.ParseCrew;
 
-        ParseRoleSlashCheckBox.Checked = Program.DefaultValues.ParseRoleSlash;
+        ParseRoleSlashCheckBox.Checked = AppState.DefaultValues.ParseRoleSlash;
 
-        ParseVoiceOfCheckBox.Checked = Program.DefaultValues.ParseVoiceOf;
+        ParseVoiceOfCheckBox.Checked = AppState.DefaultValues.ParseVoiceOf;
 
-        IgnoreUncreditedCheckBox.Checked = Program.DefaultValues.IgnoreUncredited;
+        IgnoreUncreditedCheckBox.Checked = AppState.DefaultValues.IgnoreUncredited;
 
-        IgnoreCreditOnlyCheckBox.Checked = Program.DefaultValues.IgnoreCreditOnly;
+        IgnoreCreditOnlyCheckBox.Checked = AppState.DefaultValues.IgnoreCreditOnly;
 
-        IgnoreScenesDeletedCheckBox.Checked = Program.DefaultValues.IgnoreScenesDeleted;
+        IgnoreScenesDeletedCheckBox.Checked = AppState.DefaultValues.IgnoreScenesDeleted;
 
-        IgnoreArchiveFootageCheckBox.Checked = Program.DefaultValues.IgnoreArchiveFootage;
+        IgnoreArchiveFootageCheckBox.Checked = AppState.DefaultValues.IgnoreArchiveFootage;
 
-        IgnoreLanguageVersionCheckBox.Checked = Program.DefaultValues.IgnoreLanguageVersion;
+        IgnoreLanguageVersionCheckBox.Checked = AppState.DefaultValues.IgnoreLanguageVersion;
 
-        IgnoreUnconfirmedCheckBox.Checked = Program.DefaultValues.IgnoreUnconfirmed;
+        IgnoreUnconfirmedCheckBox.Checked = AppState.DefaultValues.IgnoreUnconfirmed;
 
-        RetainCreditedAsOnCastCheckBox.Checked = Program.DefaultValues.RetainCastCreditedAs;
+        RetainCreditedAsOnCastCheckBox.Checked = AppState.DefaultValues.RetainCastCreditedAs;
 
-        CustomCreditsCheckBox.Checked = Program.DefaultValues.IncludeCustomCredits;
+        CustomCreditsCheckBox.Checked = AppState.DefaultValues.IncludeCustomCredits;
 
-        RetainOriginalCreditCheckBox.Checked = Program.DefaultValues.RetainOriginalCredit;
+        RetainOriginalCreditCheckBox.Checked = AppState.DefaultValues.RetainOriginalCredit;
 
-        IncludePrefixOnOtherCreditsCheckBox.Checked = Program.DefaultValues.IncludePrefixOnOtherCredits;
+        IncludePrefixOnOtherCreditsCheckBox.Checked = AppState.DefaultValues.IncludePrefixOnOtherCredits;
 
-        CapitalizeCustomRoleCheckBox.Checked = Program.DefaultValues.CapitalizeCustomRole;
+        CapitalizeCustomRoleCheckBox.Checked = AppState.DefaultValues.CapitalizeCustomRole;
 
-        RetainCreditedAsOnCrewCheckBox.Checked = Program.DefaultValues.RetainCrewCreditedAs;
+        RetainCreditedAsOnCrewCheckBox.Checked = AppState.DefaultValues.RetainCrewCreditedAs;
 
-        CreditTypeDirectionCheckBox.Checked = Program.DefaultValues.CreditTypeDirection;
+        CreditTypeDirectionCheckBox.Checked = AppState.DefaultValues.CreditTypeDirection;
 
-        CreditTypeWritingCheckBox.Checked = Program.DefaultValues.CreditTypeWriting;
+        CreditTypeWritingCheckBox.Checked = AppState.DefaultValues.CreditTypeWriting;
 
-        CreditTypeProductionCheckBox.Checked = Program.DefaultValues.CreditTypeProduction;
+        CreditTypeProductionCheckBox.Checked = AppState.DefaultValues.CreditTypeProduction;
 
-        CreditTypeCinematographyCheckBox.Checked = Program.DefaultValues.CreditTypeCinematography;
+        CreditTypeCinematographyCheckBox.Checked = AppState.DefaultValues.CreditTypeCinematography;
 
-        CreditTypeFilmEditingCheckBox.Checked = Program.DefaultValues.CreditTypeFilmEditing;
+        CreditTypeFilmEditingCheckBox.Checked = AppState.DefaultValues.CreditTypeFilmEditing;
 
-        CreditTypeMusicCheckBox.Checked = Program.DefaultValues.CreditTypeMusic;
+        CreditTypeMusicCheckBox.Checked = AppState.DefaultValues.CreditTypeMusic;
 
-        CreditTypeSoundCheckBox.Checked = Program.DefaultValues.CreditTypeSound;
+        CreditTypeSoundCheckBox.Checked = AppState.DefaultValues.CreditTypeSound;
 
-        CreditTypeArtCheckBox.Checked = Program.DefaultValues.CreditTypeArt;
+        CreditTypeArtCheckBox.Checked = AppState.DefaultValues.CreditTypeArt;
 
-        CreditTypeOtherCheckBox.Checked = Program.DefaultValues.CreditTypeOther;
+        CreditTypeOtherCheckBox.Checked = AppState.DefaultValues.CreditTypeOther;
 
-        CreditTypeSoundtrackCheckBox.Checked = Program.DefaultValues.CreditTypeSoundtrack;
+        CreditTypeSoundtrackCheckBox.Checked = AppState.DefaultValues.CreditTypeSoundtrack;
     }
 
     private void FillRows()
@@ -260,11 +260,11 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
     private static void GetEpisodeTitle(EpisodeInfo episode, PersonInfo divider)
     {
-        var text = Program.DefaultValues.EpisodeDividerFormat;
+        var text = AppState.DefaultValues.EpisodeDividerFormat;
 
         text = text.Replace("{season}", episode.SeasonNumber);
 
-        if (Program.DefaultValues.UseDoubleDigitsEpisodeNumber)
+        if (AppState.DefaultValues.UseDoubleDigitsEpisodeNumber)
         {
             text = text.Replace("{episode}", episode.EpisodeNumber.PadLeft(2, '0'));
         }
@@ -358,12 +358,12 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
     private void OnCastFormClosing(object sender, FormClosingEventArgs e)
     {
-        Program.Settings.EpisodeForm.Left = this.Left;
-        Program.Settings.EpisodeForm.Top = this.Top;
-        Program.Settings.EpisodeForm.Width = this.Width;
-        Program.Settings.EpisodeForm.Height = this.Height;
-        Program.Settings.EpisodeForm.WindowState = this.WindowState.ToSavedWindowState();
-        Program.Settings.EpisodeForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
+        AppState.Settings.EpisodeForm.Left = this.Left;
+        AppState.Settings.EpisodeForm.Top = this.Top;
+        AppState.Settings.EpisodeForm.Width = this.Width;
+        AppState.Settings.EpisodeForm.Height = this.Height;
+        AppState.Settings.EpisodeForm.WindowState = this.WindowState.ToSavedWindowState();
+        AppState.Settings.EpisodeForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnCastGenerateButtonClick(object sender, EventArgs e) => this.GenerateCastXml(true);
@@ -391,7 +391,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         BirthYearsInLocalCacheLabel.Text = IMDbParser.PersonHashCount;
 
-        PersonsInLocalCacheLabel.Text = Program.PersonCacheCountString;
+        PersonsInLocalCacheLabel.Text = AppState.PersonCacheCountString;
 
         if (_log.Length > 0)
         {
@@ -400,21 +400,21 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.EndLongActionWithGrids();
 
-        if (!Program.DefaultValues.DisableParsingCompleteMessageBox
-            && !Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
-            && !Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+        if (!AppState.DefaultValues.DisableParsingCompleteMessageBox
+            && !AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
+            && !AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
         {
             this.ProcessMessageQueue();
 
             MessageBox.Show(this, MessageBoxTexts.ParsingComplete, MessageBoxTexts.ParsingComplete, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        if (Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
+        if (AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
         {
-            this.GetBirthYears(Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing, CastDataGridView, CrewDataGridView, BirthYearsInLocalCacheLabel, GetBirthYearsButton, LogWebBrowser);
+            this.GetBirthYears(AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing, CastDataGridView, CrewDataGridView, BirthYearsInLocalCacheLabel, GetBirthYearsButton, LogWebBrowser);
         }
 
-        if (Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+        if (AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
         {
             this.OnGetHeadshotsButtonClick(sender, e);
         }
@@ -423,14 +423,14 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         CastDataGridView.CopyCastToClipboard(_tvShowTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
         CrewDataGridView.CopyCrewToClipboard(_tvShowTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
     }
@@ -453,7 +453,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
     private void OnSettingsToolStripMenuItemClick(object sender, EventArgs e)
     {
         using var settingsForm = new SettingsForm(true, true);
-        settingsForm.SetValues(Program.Settings.SettingsForm.Left, Program.Settings.SettingsForm.Top, Program.DefaultValues);
+        settingsForm.SetValues(AppState.Settings.SettingsForm.Left, AppState.Settings.SettingsForm.Top, AppState.DefaultValues);
 
         if (settingsForm.ShowDialog(this) == DialogResult.OK)
         {
@@ -462,7 +462,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
             _settingsHaveChanged = true;
         }
 
-        settingsForm.GetValues(out Program.Settings.SettingsForm.Left, out Program.Settings.SettingsForm.Top);
+        settingsForm.GetValues(out AppState.Settings.SettingsForm.Left, out AppState.Settings.SettingsForm.Top);
     }
 
     private void OnReApplySettingsAndFiltersButtonClick(object sender, EventArgs e)
@@ -507,9 +507,9 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         this.EndLongActionWithGrids();
 
-        if (!Program.DefaultValues.DisableParsingCompleteMessageBox
-            && !Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
-            && !Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+        if (!AppState.DefaultValues.DisableParsingCompleteMessageBox
+            && !AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
+            && !AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
         {
             this.ProcessMessageQueue();
 
@@ -520,16 +520,16 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
                 , MessageBoxIcon.Information);
         }
 
-        if (Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
+        if (AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
         {
-            this.GetBirthYears(Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing, CastDataGridView, CrewDataGridView, BirthYearsInLocalCacheLabel, GetBirthYearsButton, LogWebBrowser);
+            this.GetBirthYears(AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing, CastDataGridView, CrewDataGridView, BirthYearsInLocalCacheLabel, GetBirthYearsButton, LogWebBrowser);
         }
         else
         {
-            Program.FlushPersonCache();
+            AppState.FlushPersonCache();
         }
 
-        if (Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+        if (AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
         {
             this.GetHeadshots(CastDataGridView, CrewDataGridView, GetHeadshotsButton);
         }
@@ -538,14 +538,14 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         CastDataGridView.CopyCastToClipboard(_tvShowTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
         CrewDataGridView.CopyCrewToClipboard(_tvShowTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
     }
@@ -720,15 +720,15 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         CastDataGridView.CopyExtendedCastToClipboard(_tvShowTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage);
 
         _log.Show(LogWebBrowser);
 
         this.ProcessMessageQueue();
 
-        if (!Program.DefaultValues.DisableCopyingSuccessfulMessageBox)
+        if (!AppState.DefaultValues.DisableCopyingSuccessfulMessageBox)
         {
             MessageBox.Show(this, MessageBoxTexts.CastDataCopySuccessful, MessageBoxTexts.DataCopySuccessfulHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -748,15 +748,15 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
 
         CrewDataGridView.CopyExtendedCrewToClipboard(_tvShowTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage);
 
         _log.Show(LogWebBrowser);
 
         this.ProcessMessageQueue();
 
-        if (!Program.DefaultValues.DisableCopyingSuccessfulMessageBox)
+        if (!AppState.DefaultValues.DisableCopyingSuccessfulMessageBox)
         {
             MessageBox.Show(this, MessageBoxTexts.CrewDataCopySuccessful, MessageBoxTexts.DataCopySuccessfulHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -768,7 +768,7 @@ internal partial class EpisodeForm : CastCrewEdit2ParseBaseForm
         {
             if (CtrlSWasPressed(e))
             {
-                if (Program.DefaultValues.SendToCastCrewCopyPaste)
+                if (AppState.DefaultValues.SendToCastCrewCopyPaste)
                 {
                     if (TabControl.SelectedIndex == 0 && ParseCastCheckBox.Checked)
                     {

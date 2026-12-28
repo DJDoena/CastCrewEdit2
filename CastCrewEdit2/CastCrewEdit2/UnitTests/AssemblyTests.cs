@@ -18,9 +18,9 @@ public static class AssemblyTests
 
         CleanUp();
 
-        Program.RootPath = (new FileInfo(assembly.Location)).DirectoryName;
+        AppState.RootPath = (new FileInfo(assembly.Location)).DirectoryName;
 
-        Program.InitDataPaths();
+        AppState.InitDataPaths();
 
         Program.Main(null);
     }
@@ -29,7 +29,7 @@ public static class AssemblyTests
     {
         var assemblyName = args.Name.Split(',')[0];
 
-        var assemblyFileName = Path.Combine(Program.RootPath, $"{assemblyName}.dll");
+        var assemblyFileName = Path.Combine(AppState.RootPath, $"{assemblyName}.dll");
 
         if (File.Exists(assemblyFileName))
         {

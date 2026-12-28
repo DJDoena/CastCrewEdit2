@@ -14,13 +14,13 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Services;
 /// <remarks>
 /// Lookups run in parallel batches of <see cref="IMDbParser.MaxTasks"/> (one per <see cref="PersonInfo.PersonLink"/>),
 /// or sequentially when <see cref="DefaultValues.UseBrowserWindowForDownload"/> is set.
-/// All settings come from the <see cref="DefaultValues"/> passed in; the service does not read <see cref="Program.DefaultValues"/>.
+/// All settings come from the <see cref="DefaultValues"/> passed in; the service does not read <see cref="AppState.DefaultValues"/>.
 /// All callbacks are invoked on the calling thread.
 /// </remarks>
 internal static class BirthYearService
 {
     /// <param name="rows">The row models in display order.</param>
-    /// <param name="persons">The person cache (<see cref="Program.CastCache"/> / <see cref="Program.CrewCache"/>).</param>
+    /// <param name="persons">The person cache (<see cref="AppState.CastCache"/> / <see cref="AppState.CrewCache"/>).</param>
     /// <param name="onBirthYearDetermined">Called with the row index and the birth year to display after a row was looked up.</param>
     /// <param name="onDuplicateAdapted">Called with the row index and the index of the first row with the same <see cref="PersonInfo.PersonLink"/> after the birth year was copied from it.</param>
     internal static void GetBirthYears(IReadOnlyList<PersonInfo> rows

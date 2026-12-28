@@ -128,7 +128,7 @@ public sealed class DefaultValues
 
     public static DefaultValues GetFromProgramSettings()
     {
-        var original = Program.DefaultValues;
+        var original = AppState.DefaultValues;
 
         var clone = new DefaultValues();
 

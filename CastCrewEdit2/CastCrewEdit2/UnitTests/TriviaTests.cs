@@ -33,7 +33,7 @@ public class TriviaTests : TestBase
 
     private static void Trivia(string key)
     {
-        Program.Settings.DefaultValues.DownloadTrivia = true;
+        AppState.Settings.DefaultValues.DownloadTrivia = true;
 
         var triviaUrl = $"{IMDbParser.TitleUrl}{key}/trivia";
 

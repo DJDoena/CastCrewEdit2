@@ -1,15 +1,14 @@
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Forms;
+using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Helper.Parser;
 using DoenaSoft.DVDProfiler.CastCrewEdit2.Resources;
 using DoenaSoft.DVDProfiler.DVDProfilerHelper;
 using DoenaSoft.ToolBox.Generics;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
-using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -19,28 +18,6 @@ public static class Program
 {
     public static readonly CastCrewEditAdapterEventHandler AdapterEventHandler;
 
-    internal static Settings Settings;
-
-    internal static Dictionary<string, PersonInfo> CastCache;
-
-    internal static Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> PossibleCastDuplicateCache;
-
-    internal static Dictionary<string, PersonInfo> CrewCache;
-
-    internal static Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> PossibleCrewDuplicateCache;
-
-    internal static string RootPath
-    {
-        get => _rootPath;
-        set => _rootPath = value;
-    }
-
-    internal static string LogFile { get; set; }
-
-    internal static bool DebugMode { get; set; }
-
-    private static string _rootPath;
-
     private static readonly string _errorFile;
 
     private static readonly WindowHandle _windowHandle;
@@ -49,21 +26,7 @@ public static class Program
 
     //private static readonly bool _runsAsElevated;
 
-    private static string _settingsFile;
-
-    private static string _castCacheFile;
-
-    private static string _crewCacheFile;
-
-    private static string _dataPath;
-
     //internal static BrowserControlSelection SelectedBrowserControl;
-
-    internal static DefaultValues DefaultValues
-        => Settings.DefaultValues;
-
-    internal static bool UseBrowserWindow
-        => DefaultValues.UseBrowserWindowForDownload;
 
     static Program()
     {
@@ -71,37 +34,13 @@ public static class Program
 
         //_runsAsElevated = false;
 
-        RegistryAccess.Init("Doena Soft.", "CastCrewEdit2");
-
         _windowHandle = new WindowHandle();
 
-        RootPath = GetRootPath();
-
-        InitDataPaths();
-
         _errorFile = Path.Combine(Path.GetTempPath(), "CastCrewEdit2Crash.xml");
-
-        DebugMode = false;
 
         //SelectedBrowserControl = BrowserControlSelection.Undefined;
 
         AdapterEventHandler = new CastCrewEditAdapterEventHandler();
-    }
-
-    /// <remarks>
-    /// This method is neccessary for external callers that want ot use the Adapter library
-    /// </remarks>
-    internal static void InitDataPaths()
-    {
-        _dataPath = Path.Combine(RootPath, "Data");
-
-        _settingsFile = Path.Combine(_dataPath, "CastCrewEdit2Settings.xml");
-
-        _castCacheFile = Path.Combine(_dataPath, "Cast.xml");
-
-        _crewCacheFile = Path.Combine(_dataPath, "Crew.xml");
-
-        LogFile = Path.Combine(_dataPath, "Log.html");
     }
 
     //private static bool GetIsAtLeastWindows10Update1803()
@@ -128,24 +67,6 @@ public static class Program
 
     //    return isAtLeastWindows10Update1803;
     //}
-
-    internal static string GetRootPath()
-    {
-        var rootPath = RegistryAccess.DataRootPath;
-
-        if (string.IsNullOrEmpty(rootPath))
-        {
-            rootPath = Application.StartupPath;
-        }
-
-        return rootPath;
-    }
-
-    internal static int PersonCacheCount
-        => CastCache.Values.Count + CrewCache.Values.Count;
-
-    internal static string PersonCacheCountString
-        => PersonCacheCount.ToString("#,##0");
 
     [STAThread]
     public static void Main(string[] args)
@@ -179,7 +100,7 @@ public static class Program
                 }
                 else if (arg == "/debug")
                 {
-                    DebugMode = true;
+                    AppState.DebugMode = true;
                 }
                 else if (arg == "embedded")
                 {
@@ -205,43 +126,37 @@ public static class Program
         MessageBoxTexts.Culture = Thread.CurrentThread.CurrentUICulture;
         Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--lang=en-US");
 
+        AppState.Report = ShowMessage;
+
         try
         {
-            if (!Directory.Exists(_dataPath))
+            if (!Directory.Exists(AppState.DataPath))
             {
-                Directory.CreateDirectory(_dataPath);
+                Directory.CreateDirectory(AppState.DataPath);
             }
-            if (File.Exists(_dataPath + "Persons.xml"))
+            if (File.Exists(AppState.DataPath + "Persons.xml"))
             {
                 MessageBox.Show(_windowHandle, MessageBoxTexts.UpdatePersonsXml, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 return;
             }
-            if (File.Exists(_settingsFile))
+            if (File.Exists(AppState.SettingsFile))
             {
                 try
                 {
-                    Settings = XmlSerializer<Settings>.Deserialize(_settingsFile);
+                    AppState.Settings = XmlSerializer<Settings>.Deserialize(AppState.SettingsFile);
                 }
                 catch
                 {
-                    MessageBox.Show(_windowHandle, string.Format(MessageBoxTexts.FileCantBeRead, _settingsFile), MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(_windowHandle, string.Format(MessageBoxTexts.FileCantBeRead, AppState.SettingsFile), MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
 
             CreateSettings();
 
-            CreateCache(_castCacheFile
-                , ref CastCache
-                , ref PossibleCastDuplicateCache
-                , Helper.PersonTypes.Cast);
+            AppState.CreateCaches();
 
-            CreateCache(_crewCacheFile
-                , ref CrewCache
-                , ref PossibleCrewDuplicateCache
-                , Helper.PersonTypes.Crew);
-
-            IMDbParser.Initialize(entry => entry.Show(_windowHandle));
+            IMDbParser.Initialize(ShowMessage);
 
             WebSiteReader.BrowserFallback = BrowserForm.ReadHtml;
 
@@ -262,14 +177,14 @@ public static class Program
             {
                 try
                 {
-                    XmlSerializer<Settings>.Serialize(_settingsFile, Settings);
+                    XmlSerializer<Settings>.Serialize(AppState.SettingsFile, AppState.Settings);
                 }
                 catch
                 {
-                    MessageBox.Show(_windowHandle, string.Format(MessageBoxTexts.FileCantBeWritten, _settingsFile), MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(_windowHandle, string.Format(MessageBoxTexts.FileCantBeWritten, AppState.SettingsFile), MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
 
-                FlushPersonCache();
+                AppState.FlushPersonCache();
             }
 #endif
 
@@ -290,7 +205,7 @@ public static class Program
 
                 XmlSerializer<ExceptionXml>.Serialize(_errorFile, exceptionXml);
 
-                WriteError(ex, true);
+                AppState.WriteError(ex, true);
             }
             catch
             {
@@ -300,6 +215,9 @@ public static class Program
 
         AdapterEventHandler.RaiseProgramClosed();
     }
+
+    private static void ShowMessage(MessageEntry entry)
+        => entry.Show(_windowHandle);
 
     private static void RunMainWindow(string[] args, bool embedded)
     {
@@ -348,153 +266,23 @@ public static class Program
         AdapterEventHandler.MainForm = null;
     }
 
-    private static void CreateCache(string cacheFile, ref Dictionary<string, PersonInfo> cache, ref Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> possibleDuplicateCache, string type)
-    {
-        PersonInfos personInfoList = null;
-
-        CreateBackup(cacheFile);
-
-        if (File.Exists(cacheFile))
-        {
-            try
-            {
-                personInfoList = PersonInfos.Deserialize(cacheFile);
-            }
-            catch
-            {
-                MessageBox.Show(_windowHandle, string.Format(MessageBoxTexts.FileCantBeRead, cacheFile), MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        if (personInfoList != null
-            && personInfoList.PersonInfoList != null
-            && personInfoList.PersonInfoList.Length > 0)
-        {
-
-            cache = new Dictionary<string, PersonInfo>(personInfoList.PersonInfoList.Length + 1000);
-
-            possibleDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>(personInfoList.PersonInfoList.Length + 1000);
-
-            foreach (var personInfo in personInfoList.PersonInfoList)
-            {
-                personInfo.Type = type;
-
-                var piwby = new PersonInfoWithoutBirthYear(personInfo);
-
-                cache.Add(personInfo.PersonLink, personInfo);
-
-                //For existing files
-                //TODO: Remove next next major release.
-                if (!personInfo.BirthYearWasRetrieved && !string.IsNullOrEmpty(personInfo.BirthYear))
-                {
-                    personInfo.BirthYearWasRetrieved = true;
-                }
-
-                if (!possibleDuplicateCache.ContainsKey(piwby))
-                {
-                    var list = new List<PersonInfo>(1)
-                    {
-                        personInfo,
-                    };
-
-                    possibleDuplicateCache.Add(piwby, list);
-                }
-                else
-                {
-                    possibleDuplicateCache[piwby].Add(personInfo);
-                }
-            }
-        }
-        else
-        {
-            cache = new Dictionary<string, PersonInfo>(1000);
-
-            possibleDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>(1000);
-        }
-    }
-
-    private static void CreateBackup(string cacheFile)
-    {
-        var fileBaseName = cacheFile.Substring(0, cacheFile.LastIndexOf("."));
-
-        try
-        {
-            var fileName = fileBaseName + ".5.xml";
-
-            if (File.Exists(fileName))
-            {
-                File.Delete(fileName);
-            }
-
-            for (var backupNumber = 4; backupNumber > 0; backupNumber--)
-            {
-                var fileName2 = fileBaseName + "." + backupNumber.ToString() + ".xml";
-
-                if (File.Exists(fileName2))
-                {
-                    File.Move(fileName2, fileName);
-                }
-
-                fileName = fileName2;
-            }
-
-            if (File.Exists(cacheFile))
-            {
-                File.Copy(cacheFile, fileName);
-            }
-        }
-        catch (IOException)
-        { }
-    }
-
-    internal static void FlushPersonCache()
-    {
-        FlushPersonCache(CastCache, _castCacheFile);
-        FlushPersonCache(CrewCache, _crewCacheFile);
-    }
-
-    private static void FlushPersonCache(Dictionary<string, PersonInfo> cache, string cacheFile)
-    {
-        try
-        {
-            var personInfoList = new PersonInfos();
-
-            var list = new List<PersonInfo>(cache.Values);
-
-            list.Sort(new Comparison<PersonInfo>(PersonInfo.CompareForSorting));
-
-            personInfoList.PersonInfoList = list.ToArray();
-            personInfoList.Serialize(cacheFile);
-        }
-        catch
-        {
-            MessageBox.Show(_windowHandle, string.Format(MessageBoxTexts.FileCantBeWritten, cacheFile), MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
-
     private static void CreateSettings()
     {
-        if (Settings == null)
-        {
-            Settings = new Settings();
-        }
+        AppState.CreateSettings();
 
-        EnsureSetting(ref Settings.MainForm);
+        var settings = AppState.Settings;
 
-        EnsureSetting(ref Settings.EpisodesForm);
+        EnsureSetting(ref settings.MainForm);
 
-        EnsureSetting(ref Settings.EpisodeForm);
+        EnsureSetting(ref settings.EpisodesForm);
 
-        EnsureSetting(ref Settings.SettingsForm);
+        EnsureSetting(ref settings.EpisodeForm);
 
-        EnsureSetting(ref Settings.EditConfigFilesForm);
+        EnsureSetting(ref settings.SettingsForm);
 
-        EnsureSetting(ref Settings.EditKnownNamesConfigFileForm);
+        EnsureSetting(ref settings.EditConfigFilesForm);
 
-        if (Settings.DefaultValues == null)
-        {
-            Settings.DefaultValues = new DefaultValues();
-        }
+        EnsureSetting(ref settings.EditKnownNamesConfigFileForm);
     }
 
     private static void EnsureSetting(ref SizableForm form)
@@ -541,37 +329,5 @@ public static class Program
         }
 
         return false;
-    }
-
-    internal static void WriteError(Exception ex, bool forceWrite = false)
-    {
-        if (forceWrite || DebugMode)
-        {
-            var xml = new ExceptionXml(ex);
-
-            var now = DateTime.Now;
-
-            var filename = new StringBuilder();
-
-            filename.Append(now.Year);
-            filename.Append("-");
-            filename.Append(now.Month);
-            filename.Append("-");
-            filename.Append(now.Day);
-            filename.Append("_");
-            filename.Append(now.Hour);
-            filename.Append("-");
-            filename.Append(now.Minute);
-            filename.Append("-");
-            filename.Append(now.Second);
-            filename.Append(".xml");
-
-            if (!Directory.Exists("errors"))
-            {
-                Directory.CreateDirectory("errors");
-            }
-
-            XmlSerializer<ExceptionXml>.Serialize(@"errors\" + filename.ToString(), xml);
-        }
     }
 }

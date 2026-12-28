@@ -98,12 +98,12 @@ internal partial class EditKnownNamesConfigFileForm : Form
             }
         }
 
-        Program.Settings.EditKnownNamesConfigFileForm.Left = this.Left;
-        Program.Settings.EditKnownNamesConfigFileForm.Top = this.Top;
-        Program.Settings.EditKnownNamesConfigFileForm.Width = this.Width;
-        Program.Settings.EditKnownNamesConfigFileForm.Height = this.Height;
-        Program.Settings.EditKnownNamesConfigFileForm.WindowState = this.WindowState.ToSavedWindowState();
-        Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
+        AppState.Settings.EditKnownNamesConfigFileForm.Left = this.Left;
+        AppState.Settings.EditKnownNamesConfigFileForm.Top = this.Top;
+        AppState.Settings.EditKnownNamesConfigFileForm.Width = this.Width;
+        AppState.Settings.EditKnownNamesConfigFileForm.Height = this.Height;
+        AppState.Settings.EditKnownNamesConfigFileForm.WindowState = this.WindowState.ToSavedWindowState();
+        AppState.Settings.EditKnownNamesConfigFileForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private bool GetDataFromGrid(out string newFileContent)
@@ -196,24 +196,24 @@ internal partial class EditKnownNamesConfigFileForm : Form
     {
         this.SuspendLayout();
 
-        if (Program.Settings.EditConfigFilesForm.WindowState == SavedWindowState.Normal)
+        if (AppState.Settings.EditConfigFilesForm.WindowState == SavedWindowState.Normal)
         {
-            this.Left = Program.Settings.EditKnownNamesConfigFileForm.Left;
-            this.Top = Program.Settings.EditKnownNamesConfigFileForm.Top;
-            this.Width = Program.Settings.EditKnownNamesConfigFileForm.Width;
-            this.Height = Program.Settings.EditKnownNamesConfigFileForm.Height;
+            this.Left = AppState.Settings.EditKnownNamesConfigFileForm.Left;
+            this.Top = AppState.Settings.EditKnownNamesConfigFileForm.Top;
+            this.Width = AppState.Settings.EditKnownNamesConfigFileForm.Width;
+            this.Height = AppState.Settings.EditKnownNamesConfigFileForm.Height;
         }
         else
         {
-            this.Left = Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds.X;
-            this.Top = Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds.Y;
-            this.Width = Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds.Width;
-            this.Height = Program.Settings.EditKnownNamesConfigFileForm.RestoreBounds.Height;
+            this.Left = AppState.Settings.EditKnownNamesConfigFileForm.RestoreBounds.X;
+            this.Top = AppState.Settings.EditKnownNamesConfigFileForm.RestoreBounds.Y;
+            this.Width = AppState.Settings.EditKnownNamesConfigFileForm.RestoreBounds.Width;
+            this.Height = AppState.Settings.EditKnownNamesConfigFileForm.RestoreBounds.Height;
         }
 
-        if (Program.Settings.EditConfigFilesForm.WindowState != SavedWindowState.Minimized)
+        if (AppState.Settings.EditConfigFilesForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EditConfigFilesForm.WindowState.ToFormWindowState();
+            this.WindowState = AppState.Settings.EditConfigFilesForm.WindowState.ToFormWindowState();
         }
 
         this.CreateDataGrid();

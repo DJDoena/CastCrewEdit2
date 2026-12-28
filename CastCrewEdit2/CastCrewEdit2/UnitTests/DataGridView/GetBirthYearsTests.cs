@@ -72,7 +72,7 @@ public sealed class GetBirthYearsTests : GridTestBase
 
     private void GetBirthYears(System.Windows.Forms.DataGridView grid, bool isCast = true)
         => grid.GetBirthYears(_persons
-            , Program.DefaultValues
+            , AppState.DefaultValues
             , this.Log
             , isCast
             , this.AddMessage
@@ -123,7 +123,7 @@ public sealed class GetBirthYearsTests : GridTestBase
         _persons[MaxLink] = Other(MaxLink
             , "1980"
             , birthYearWasRetrieved: true);
-        Program.DefaultValues.TakeBirthYearFromLocalCache = true;
+        AppState.DefaultValues.TakeBirthYearFromLocalCache = true;
 
         var grid = this.MaxGrid(Max(isAdditionalRow: true), Max());
 
@@ -189,7 +189,7 @@ public sealed class GetBirthYearsTests : GridTestBase
     [TestMethod]
     public void LocalCache_RetrievedBirthYear_IsTaken()
     {
-        Program.DefaultValues.TakeBirthYearFromLocalCache = true;
+        AppState.DefaultValues.TakeBirthYearFromLocalCache = true;
 
         _persons[MaxLink] = Other(MaxLink
             , "1980"
@@ -211,8 +211,8 @@ public sealed class GetBirthYearsTests : GridTestBase
     [TestMethod]
     public void LocalCache_RetrievedEmptyBirthYear_IsTakenWithoutDownload()
     {
-        Program.DefaultValues.TakeBirthYearFromLocalCache = true;
-        Program.DefaultValues.RetrieveBirthYearWhenLocalCacheEmpty = false;
+        AppState.DefaultValues.TakeBirthYearFromLocalCache = true;
+        AppState.DefaultValues.RetrieveBirthYearWhenLocalCacheEmpty = false;
 
         _persons[MaxLink] = Other(MaxLink
             , string.Empty
@@ -233,7 +233,7 @@ public sealed class GetBirthYearsTests : GridTestBase
     [TestMethod]
     public void LocalCache_RetrievedBirthYear_ClearsExistingFakeAndWarns()
     {
-        Program.DefaultValues.TakeBirthYearFromLocalCache = true;
+        AppState.DefaultValues.TakeBirthYearFromLocalCache = true;
 
         var other = Other(MaxLink
             , "1980"
@@ -255,7 +255,7 @@ public sealed class GetBirthYearsTests : GridTestBase
     [TestMethod]
     public void LocalCache_NotRetrieved_FallsBackToSessionCache()
     {
-        Program.DefaultValues.TakeBirthYearFromLocalCache = true;
+        AppState.DefaultValues.TakeBirthYearFromLocalCache = true;
 
         this.SeedBirthYearCache(MaxLink, "1985");
 
@@ -377,7 +377,7 @@ public sealed class GetBirthYearsTests : GridTestBase
     [DataRow(true, false)]
     public void AllExecutionPaths_ProduceTheSameResult(bool withHandle, bool useBrowserWindow)
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+        AppState.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
 
         this.SeedBirthYearCache(MaxLink, "1985");
         this.SeedBirthYearCache("nm0000104", "1970");
@@ -412,7 +412,7 @@ public sealed class GetBirthYearsTests : GridTestBase
     [DataRow(false)]
     public void MissingPerson_ThrowsKeyNotFound(bool useBrowserWindow)
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+        AppState.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
 
         var grid = this.MaxGrid();
 

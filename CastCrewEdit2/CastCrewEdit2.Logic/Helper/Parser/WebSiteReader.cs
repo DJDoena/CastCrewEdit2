@@ -20,7 +20,7 @@ internal static class WebSiteReader
     internal static Encoding Encoding { get; }
 
     /// <summary>
-    /// Reads a page through a browser window when <see cref="Program.UseBrowserWindow"/> is set.
+    /// Reads a page through a browser window when <see cref="AppState.UseBrowserWindow"/> is set.
     /// Set by <see cref="Program"/>; returns <c>null</c> or empty when the browser delivered nothing.
     /// </summary>
     internal static Func<string, string> BrowserFallback { get; set; }
@@ -73,7 +73,7 @@ internal static class WebSiteReader
 
             if (string.IsNullOrWhiteSpace(webSite))
             {
-                if (Program.UseBrowserWindow)
+                if (AppState.UseBrowserWindow)
                 {
                     webSite = TryReadFromBrowser(targetUrl);
                 }
@@ -82,7 +82,7 @@ internal static class WebSiteReader
                 {
                     webSite = ReadFromWebResponse(targetUrl);
 
-                    if (string.IsNullOrWhiteSpace(webSite) && !Program.UseBrowserWindow)
+                    if (string.IsNullOrWhiteSpace(webSite) && !AppState.UseBrowserWindow)
                     {
                         throw new BrowserWindowRequiredException(string.Format(MessageBoxTexts.EmptyResponseUseBrowserWindow, targetUrl));
                     }

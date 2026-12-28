@@ -8,7 +8,7 @@ using static DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid.CastCrewTestData
 namespace DoenaSoft.DVDProfiler.CastCrewEdit2.UnitTests.Grid;
 
 /// <summary>
-/// The services take their settings from the parameters, not from <see cref="Program.DefaultValues"/>.
+/// The services take their settings from the parameters, not from <see cref="AppState.DefaultValues"/>.
 /// Each test passes values that differ from the (reset) global settings.
 /// </summary>
 [STATestClass]
@@ -43,8 +43,8 @@ public sealed class ServiceSettingsTests : GridTestBase
     [TestMethod]
     public void BirthYear_RetrieveWhenLocalCacheEmpty_ComesFromTheParameter()
     {
-        Program.DefaultValues.TakeBirthYearFromLocalCache = false;
-        Program.DefaultValues.RetrieveBirthYearWhenLocalCacheEmpty = false;
+        AppState.DefaultValues.TakeBirthYearFromLocalCache = false;
+        AppState.DefaultValues.RetrieveBirthYearWhenLocalCacheEmpty = false;
 
         var defaultValues = new DefaultValues() { TakeBirthYearFromLocalCache = true, RetrieveBirthYearWhenLocalCacheEmpty = true };
 
@@ -70,7 +70,7 @@ public sealed class ServiceSettingsTests : GridTestBase
     [DataRow(false)]
     public void BirthYear_ChangedWarning_UsesUseFakeBirthYearsFromTheParameter(bool useFakeBirthYears)
     {
-        Program.DefaultValues.UseFakeBirthYears = !useFakeBirthYears;
+        AppState.DefaultValues.UseFakeBirthYears = !useFakeBirthYears;
 
         var defaultValues = new DefaultValues() { TakeBirthYearFromLocalCache = true, UseFakeBirthYears = useFakeBirthYears };
 
@@ -97,7 +97,7 @@ public sealed class ServiceSettingsTests : GridTestBase
     [DataRow(false)]
     public void Headshots_UseBrowserWindow_ComesFromTheParameter(bool useBrowserWindow)
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = !useBrowserWindow;
+        AppState.DefaultValues.UseBrowserWindowForDownload = !useBrowserWindow;
 
         var callingThreadId = Thread.CurrentThread.ManagedThreadId;
 
@@ -123,10 +123,10 @@ public sealed class ServiceSettingsTests : GridTestBase
     [TestMethod]
     public void DuplicateCheck_NewFakesWarning_UsesUseFakeBirthYearsFromTheParameter()
     {
-        Program.DefaultValues.UseFakeBirthYears = false;
+        AppState.DefaultValues.UseFakeBirthYears = false;
 
-        SeedSameNamePersons(Program.CastCache
-            , Program.PossibleCastDuplicateCache
+        SeedSameNamePersons(AppState.CastCache
+            , AppState.PossibleCastDuplicateCache
             , Cached("nm0012345"
                 , string.Empty
                 , birthYearWasRetrieved: true)
@@ -152,10 +152,10 @@ public sealed class ServiceSettingsTests : GridTestBase
     [TestMethod]
     public void DuplicateCheck_DisableDuplicatesMessageBox_ComesFromTheParameter()
     {
-        Program.DefaultValues.DisableDuplicatesMessageBox = true;
+        AppState.DefaultValues.DisableDuplicatesMessageBox = true;
 
-        SeedSameNamePersons(Program.CastCache
-            , Program.PossibleCastDuplicateCache
+        SeedSameNamePersons(AppState.CastCache
+            , AppState.PossibleCastDuplicateCache
             , Cached("nm0000101"
                 , "1950"
                 , birthYearWasRetrieved: true)

@@ -104,7 +104,7 @@ internal static class NameParser
             OriginalName = fullName,
         };
 
-        if (Program.DefaultValues.ParseFirstNameInitialsIntoFirstAndMiddleName)
+        if (AppState.DefaultValues.ParseFirstNameInitialsIntoFirstAndMiddleName)
         {
             if (fullName.Contains("."))
             {

@@ -25,7 +25,7 @@ public class GoofTests : TestBase
 
     private static void Goofs(string key)
     {
-        Program.Settings.DefaultValues.DownloadGoofs = true;
+        AppState.Settings.DefaultValues.DownloadGoofs = true;
 
         var goofsUrl = $"{IMDbParser.TitleUrl}{key}/goofs";
 

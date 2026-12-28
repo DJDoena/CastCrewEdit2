@@ -53,20 +53,20 @@ public abstract class GridTestBase
     [TestInitialize]
     public void GridTestInitialize()
     {
-        Program.Settings ??= new Settings();
+        AppState.Settings ??= new Settings();
 
-        _originalDefaultValues = Program.Settings.DefaultValues;
-        Program.Settings.DefaultValues = new DefaultValues();
+        _originalDefaultValues = AppState.Settings.DefaultValues;
+        AppState.Settings.DefaultValues = new DefaultValues();
 
-        _originalCastCache = Program.CastCache;
-        _originalCrewCache = Program.CrewCache;
-        _originalPossibleCastDuplicateCache = Program.PossibleCastDuplicateCache;
-        _originalPossibleCrewDuplicateCache = Program.PossibleCrewDuplicateCache;
+        _originalCastCache = AppState.CastCache;
+        _originalCrewCache = AppState.CrewCache;
+        _originalPossibleCastDuplicateCache = AppState.PossibleCastDuplicateCache;
+        _originalPossibleCrewDuplicateCache = AppState.PossibleCrewDuplicateCache;
 
-        Program.CastCache = new Dictionary<string, PersonInfo>();
-        Program.CrewCache = new Dictionary<string, PersonInfo>();
-        Program.PossibleCastDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>();
-        Program.PossibleCrewDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>();
+        AppState.CastCache = new Dictionary<string, PersonInfo>();
+        AppState.CrewCache = new Dictionary<string, PersonInfo>();
+        AppState.PossibleCastDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>();
+        AppState.PossibleCrewDuplicateCache = new Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>>();
 
         ConfirmedCastDuplicates.Clear();
         ConfirmedCrewDuplicates.Clear();
@@ -100,12 +100,12 @@ public abstract class GridTestBase
         ConfirmedCastDuplicates.Clear();
         ConfirmedCrewDuplicates.Clear();
 
-        Program.CastCache = _originalCastCache;
-        Program.CrewCache = _originalCrewCache;
-        Program.PossibleCastDuplicateCache = _originalPossibleCastDuplicateCache;
-        Program.PossibleCrewDuplicateCache = _originalPossibleCrewDuplicateCache;
+        AppState.CastCache = _originalCastCache;
+        AppState.CrewCache = _originalCrewCache;
+        AppState.PossibleCastDuplicateCache = _originalPossibleCastDuplicateCache;
+        AppState.PossibleCrewDuplicateCache = _originalPossibleCrewDuplicateCache;
 
-        Program.Settings.DefaultValues = _originalDefaultValues;
+        AppState.Settings.DefaultValues = _originalDefaultValues;
     }
 
     internal static bool IsInDataFillMode(System.Windows.Forms.DataGridView grid)
@@ -186,13 +186,13 @@ public abstract class GridTestBase
     /// </summary>
     protected static void SeedUniqueCastPersons(IEnumerable<CastInfo> castList)
         => SeedUniquePersons(castList
-            , Program.CastCache
-            , Program.PossibleCastDuplicateCache);
+            , AppState.CastCache
+            , AppState.PossibleCastDuplicateCache);
 
     protected static void SeedUniqueCrewPersons(IEnumerable<CrewInfo> crewList)
         => SeedUniquePersons(crewList
-            , Program.CrewCache
-            , Program.PossibleCrewDuplicateCache);
+            , AppState.CrewCache
+            , AppState.PossibleCrewDuplicateCache);
 
     private static void SeedUniquePersons(IEnumerable<PersonInfo> persons
         , Dictionary<string, PersonInfo> cache

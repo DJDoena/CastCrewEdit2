@@ -49,7 +49,7 @@ public sealed class KnownBugTests : GridTestBase
         grid.CellValueChanged += CastGridAdapter.OnCellValueChanged;
 
         Assert.ThrowsExactly<KeyNotFoundException>(() => grid.GetBirthYears(new Dictionary<string, PersonInfo>()
-            , Program.DefaultValues
+            , AppState.DefaultValues
             , this.Log
             , true
             , this.AddMessage
@@ -67,7 +67,7 @@ public sealed class KnownBugTests : GridTestBase
     [TestMethod]
     public void A1_2_TaskPath_RethrowPreservesOriginalStackTrace()
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = false;
+        AppState.DefaultValues.UseBrowserWindowForDownload = false;
 
         var grid = this.CreateFilledCastGrid([Actor("Max"
             , "Mustermann"
@@ -77,7 +77,7 @@ public sealed class KnownBugTests : GridTestBase
             , birthYearWasRetrieved: false)]);
 
         var ex = Assert.ThrowsExactly<KeyNotFoundException>(() => grid.GetBirthYears(new Dictionary<string, PersonInfo>()
-            , Program.DefaultValues
+            , AppState.DefaultValues
             , this.Log
             , true
             , this.AddMessage

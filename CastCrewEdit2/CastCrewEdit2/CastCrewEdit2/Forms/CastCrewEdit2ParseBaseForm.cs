@@ -71,10 +71,10 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
     {
         this.Cursor = Cursors.WaitCursor;
 
-        var persons = new PersonInfo[Program.PersonCacheCount];
+        var persons = new PersonInfo[AppState.PersonCacheCount];
 
-        Program.CastCache.Values.CopyTo(persons, 0);
-        Program.CrewCache.Values.CopyTo(persons, Program.CastCache.Values.Count);
+        AppState.CastCache.Values.CopyTo(persons, 0);
+        AppState.CrewCache.Values.CopyTo(persons, AppState.CastCache.Values.Count);
 
         this.ShowCache(new List<PersonInfo>(persons), "Local Person Cache");
     }
@@ -93,8 +93,8 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         var xml = castDataGridView.CopyCastToClipboard(title
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , false);
 
@@ -102,7 +102,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         this.ProcessMessageQueue();
 
-        if (showMessageBox && !Program.DefaultValues.DisableCopyingSuccessfulMessageBox)
+        if (showMessageBox && !AppState.DefaultValues.DisableCopyingSuccessfulMessageBox)
         {
             MessageBox.Show(this, MessageBoxTexts.CastDataCopySuccessful, MessageBoxTexts.DataCopySuccessfulHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -124,8 +124,8 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         var xml = crewDataGridView.CopyCrewToClipboard(title
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , false);
 
@@ -133,7 +133,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         this.ProcessMessageQueue();
 
-        if (showMessageBox && !Program.DefaultValues.DisableCopyingSuccessfulMessageBox)
+        if (showMessageBox && !AppState.DefaultValues.DisableCopyingSuccessfulMessageBox)
         {
             MessageBox.Show(this, MessageBoxTexts.CrewDataCopySuccessful, MessageBoxTexts.DataCopySuccessfulHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -287,7 +287,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         if (parseCast)
         {
-            if (Program.Settings.DefaultValues.NeverUpdatePersonName)
+            if (AppState.Settings.DefaultValues.NeverUpdatePersonName)
             {
                 foreach (var castMember in castList)
                 {
@@ -296,9 +296,9 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                         continue;
                     }
 
-                    if (Program.CastCache.ContainsKey(castMember.PersonLink))
+                    if (AppState.CastCache.ContainsKey(castMember.PersonLink))
                     {
-                        var other = Program.CastCache[castMember.PersonLink];
+                        var other = AppState.CastCache[castMember.PersonLink];
 
                         castMember.FirstName = other.FirstName;
                         castMember.MiddleName = other.MiddleName;
@@ -318,9 +318,9 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                     continue;
                 }
 
-                if (Program.CastCache.ContainsKey(castMember.PersonLink))
+                if (AppState.CastCache.ContainsKey(castMember.PersonLink))
                 {
-                    var other = Program.CastCache[castMember.PersonLink];
+                    var other = AppState.CastCache[castMember.PersonLink];
 
                     other.AddFilmInfo(filmLink, filmName);
 
@@ -359,7 +359,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 {
                     castMember.AddFilmInfo(filmLink, filmName);
 
-                    Program.CastCache.Add(castMember.PersonLink, new PersonInfo(castMember)
+                    AppState.CastCache.Add(castMember.PersonLink, new PersonInfo(castMember)
                     {
                         LastLinkCheck = DateTime.UtcNow,
                     });
@@ -375,7 +375,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         if (parseCrew)
         {
-            if (Program.Settings.DefaultValues.NeverUpdatePersonName)
+            if (AppState.Settings.DefaultValues.NeverUpdatePersonName)
             {
                 foreach (var crewMember in crewList)
                 {
@@ -387,9 +387,9 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                         continue;
                     }
 
-                    if (Program.CrewCache.ContainsKey(crewMember.PersonLink))
+                    if (AppState.CrewCache.ContainsKey(crewMember.PersonLink))
                     {
-                        var other = Program.CrewCache[crewMember.PersonLink];
+                        var other = AppState.CrewCache[crewMember.PersonLink];
 
                         crewMember.FirstName = other.FirstName;
                         crewMember.MiddleName = other.MiddleName;
@@ -410,9 +410,9 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                     continue;
                 }
 
-                if (Program.CrewCache.ContainsKey(crewMember.PersonLink))
+                if (AppState.CrewCache.ContainsKey(crewMember.PersonLink))
                 {
-                    var other = Program.CrewCache[crewMember.PersonLink];
+                    var other = AppState.CrewCache[crewMember.PersonLink];
 
                     other.AddFilmInfo(filmLink, filmName);
 
@@ -451,7 +451,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 {
                     crewMember.AddFilmInfo(filmLink, filmName);
 
-                    Program.CrewCache.Add(crewMember.PersonLink, new PersonInfo(crewMember)
+                    AppState.CrewCache.Add(crewMember.PersonLink, new PersonInfo(crewMember)
                     {
                         LastLinkCheck = DateTime.UtcNow,
                     });
@@ -468,9 +468,9 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
     {
         var piwby = new PersonInfoWithoutBirthYear(personInfo);
 
-        if (Program.PossibleCastDuplicateCache.ContainsKey(piwby))
+        if (AppState.PossibleCastDuplicateCache.ContainsKey(piwby))
         {
-            var list = Program.PossibleCastDuplicateCache[piwby];
+            var list = AppState.PossibleCastDuplicateCache[piwby];
 
             if (!list.Contains(personInfo))
             {
@@ -484,7 +484,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 personInfo,
             };
 
-            Program.PossibleCastDuplicateCache.Add(piwby, list);
+            AppState.PossibleCastDuplicateCache.Add(piwby, list);
         }
     }
 
@@ -492,9 +492,9 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
     {
         var piwby = new PersonInfoWithoutBirthYear(personInfo);
 
-        if (Program.PossibleCrewDuplicateCache.ContainsKey(piwby))
+        if (AppState.PossibleCrewDuplicateCache.ContainsKey(piwby))
         {
-            var list = Program.PossibleCrewDuplicateCache[piwby];
+            var list = AppState.PossibleCrewDuplicateCache[piwby];
 
             if (!list.Contains(personInfo))
             {
@@ -508,19 +508,19 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 personInfo,
             };
 
-            Program.PossibleCrewDuplicateCache.Add(piwby, list);
+            AppState.PossibleCrewDuplicateCache.Add(piwby, list);
         }
     }
 
     private static void ReorganizePossibleDuplicatesCache(CastInfo personInfo, PersonInfoWithoutBirthYear piwby)
     {
-        if (Program.PossibleCastDuplicateCache[piwby].Count == 1)
+        if (AppState.PossibleCastDuplicateCache[piwby].Count == 1)
         {
-            Program.PossibleCastDuplicateCache.Remove(piwby);
+            AppState.PossibleCastDuplicateCache.Remove(piwby);
         }
         else
         {
-            var list = Program.PossibleCastDuplicateCache[piwby];
+            var list = AppState.PossibleCastDuplicateCache[piwby];
 
             list.Remove(personInfo);
         }
@@ -528,13 +528,13 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
     private static void ReorganizePossibleDuplicatesCache(CrewInfo personInfo, PersonInfoWithoutBirthYear piwby)
     {
-        if (Program.PossibleCrewDuplicateCache[piwby].Count == 1)
+        if (AppState.PossibleCrewDuplicateCache[piwby].Count == 1)
         {
-            Program.PossibleCrewDuplicateCache.Remove(piwby);
+            AppState.PossibleCrewDuplicateCache.Remove(piwby);
         }
         else
         {
-            var list = Program.PossibleCrewDuplicateCache[piwby];
+            var list = AppState.PossibleCrewDuplicateCache[piwby];
 
             list.Remove(personInfo);
         }
@@ -544,12 +544,12 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
     {
         var progressMax = 0;
 
-        if (Program.DefaultValues.GetCastHeadShots)
+        if (AppState.DefaultValues.GetCastHeadShots)
         {
             progressMax += castDataGridView.RowCount;
         }
 
-        if (Program.DefaultValues.GetCrewHeadShots)
+        if (AppState.DefaultValues.GetCrewHeadShots)
         {
             progressMax += crewDataGridView.RowCount;
         }
@@ -572,33 +572,33 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             this.RestartProgress();
 
-            if (Program.DefaultValues.GetCastHeadShots)
+            if (AppState.DefaultValues.GetCastHeadShots)
             {
-                castDataGridView.GetHeadshots(Program.DefaultValues
+                castDataGridView.GetHeadshots(AppState.DefaultValues
                     , true
                     , AddMessage
                     , this.SetProgress);
             }
 
-            if (Program.DefaultValues.GetCrewHeadShots)
+            if (AppState.DefaultValues.GetCrewHeadShots)
             {
-                crewDataGridView.GetHeadshots(Program.DefaultValues
+                crewDataGridView.GetHeadshots(AppState.DefaultValues
                     , false
                     , AddMessage
                     , this.SetProgress);
             }
 
-            if (Program.DefaultValues.AutoCopyHeadShots)
+            if (AppState.DefaultValues.AutoCopyHeadShots)
             {
-                if (!HeadshotFileService.CopyToCreditPhotosFolder(Program.RootPath
-                    , Program.DefaultValues.CreditPhotosFolder
-                    , Program.DefaultValues.OverwriteExistingImages))
+                if (!HeadshotFileService.CopyToCreditPhotosFolder(AppState.RootPath
+                    , AppState.DefaultValues.CreditPhotosFolder
+                    , AppState.DefaultValues.OverwriteExistingImages))
                 {
                     MessageBox.Show(this, MessageBoxTexts.HeadShotsTargetDirectoryInvalid, MessageBoxTexts.HeadShotsTargetDirectoryInvalidHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
 
-            if (!Program.DefaultValues.DisableParsingCompleteMessageBoxForGetHeadshots)
+            if (!AppState.DefaultValues.DisableParsingCompleteMessageBoxForGetHeadshots)
             {
                 this.ProcessMessageQueue();
 
@@ -615,7 +615,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 {
                     MessageBox.Show(this, string.Format(MessageBoxTexts.Error503, headshotButtonText), MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-                    Program.WriteError(webEx);
+                    AppState.WriteError(webEx);
                 }
                 else
                 {
@@ -662,7 +662,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
 
         try
         {
-            HeadshotFileService.PrepareImageFolders(Program.RootPath, FirstRunGetHeadShots || !Program.DefaultValues.StoreHeadshotsPerSession);
+            HeadshotFileService.PrepareImageFolders(AppState.RootPath, FirstRunGetHeadShots || !AppState.DefaultValues.StoreHeadshotsPerSession);
 
             this.GetHeadshots(castDataGridView, crewDataGridView, getHeadshotButton.Text);
         }
@@ -670,13 +670,13 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         finally
         {
@@ -703,17 +703,17 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         finally
         {
-            Program.FlushPersonCache();
+            AppState.FlushPersonCache();
 
             birthYearsInLocalCacheLabel.Text = IMDbParser.PersonHashCount;
 
@@ -749,15 +749,15 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
         {
             this.RestartProgress();
 
-            castDataGridView.GetBirthYears(Program.CastCache
-                , Program.DefaultValues
+            castDataGridView.GetBirthYears(AppState.CastCache
+                , AppState.DefaultValues
                 , _log
                 , true
                 , AddMessage
                 , this.SetProgress);
 
-            crewDataGridView.GetBirthYears(Program.CrewCache
-                , Program.DefaultValues
+            crewDataGridView.GetBirthYears(AppState.CrewCache
+                , AppState.DefaultValues
                 , _log
                 , false
                 , AddMessage
@@ -768,7 +768,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 _log.Show(logWebBrowser);
             }
 
-            if (!Program.DefaultValues.DisableParsingCompleteMessageBoxForGetBirthYears && !parseHeadshotsFollows)
+            if (!AppState.DefaultValues.DisableParsingCompleteMessageBoxForGetBirthYears && !parseHeadshotsFollows)
             {
                 this.ProcessMessageQueue();
 
@@ -785,7 +785,7 @@ public class CastCrewEdit2ParseBaseForm : CastCrewEdit2BaseForm
                 {
                     MessageBox.Show(this, string.Format(MessageBoxTexts.Error503, getBirthYearsButtonText), MessageBoxTexts.WarningHeader, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-                    Program.WriteError(webEx);
+                    AppState.WriteError(webEx);
                 }
                 else
                 {

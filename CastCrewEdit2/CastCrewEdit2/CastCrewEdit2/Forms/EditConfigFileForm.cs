@@ -87,36 +87,36 @@ internal partial class EditConfigFileForm : Form
             }
         }
 
-        Program.Settings.EditConfigFilesForm.Left = this.Left;
-        Program.Settings.EditConfigFilesForm.Top = this.Top;
-        Program.Settings.EditConfigFilesForm.Width = this.Width;
-        Program.Settings.EditConfigFilesForm.Height = this.Height;
-        Program.Settings.EditConfigFilesForm.WindowState = this.WindowState.ToSavedWindowState();
-        Program.Settings.EditConfigFilesForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
+        AppState.Settings.EditConfigFilesForm.Left = this.Left;
+        AppState.Settings.EditConfigFilesForm.Top = this.Top;
+        AppState.Settings.EditConfigFilesForm.Width = this.Width;
+        AppState.Settings.EditConfigFilesForm.Height = this.Height;
+        AppState.Settings.EditConfigFilesForm.WindowState = this.WindowState.ToSavedWindowState();
+        AppState.Settings.EditConfigFilesForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnEditConfigFileFormLoad(object sender, EventArgs e)
     {
         this.SuspendLayout();
 
-        if (Program.Settings.EditConfigFilesForm.WindowState == SavedWindowState.Normal)
+        if (AppState.Settings.EditConfigFilesForm.WindowState == SavedWindowState.Normal)
         {
-            this.Left = Program.Settings.EditConfigFilesForm.Left;
-            this.Top = Program.Settings.EditConfigFilesForm.Top;
-            this.Width = Program.Settings.EditConfigFilesForm.Width;
-            this.Height = Program.Settings.EditConfigFilesForm.Height;
+            this.Left = AppState.Settings.EditConfigFilesForm.Left;
+            this.Top = AppState.Settings.EditConfigFilesForm.Top;
+            this.Width = AppState.Settings.EditConfigFilesForm.Width;
+            this.Height = AppState.Settings.EditConfigFilesForm.Height;
         }
         else
         {
-            this.Left = Program.Settings.EditConfigFilesForm.RestoreBounds.X;
-            this.Top = Program.Settings.EditConfigFilesForm.RestoreBounds.Y;
-            this.Width = Program.Settings.EditConfigFilesForm.RestoreBounds.Width;
-            this.Height = Program.Settings.EditConfigFilesForm.RestoreBounds.Height;
+            this.Left = AppState.Settings.EditConfigFilesForm.RestoreBounds.X;
+            this.Top = AppState.Settings.EditConfigFilesForm.RestoreBounds.Y;
+            this.Width = AppState.Settings.EditConfigFilesForm.RestoreBounds.Width;
+            this.Height = AppState.Settings.EditConfigFilesForm.RestoreBounds.Height;
         }
 
-        if (Program.Settings.EditConfigFilesForm.WindowState != SavedWindowState.Minimized)
+        if (AppState.Settings.EditConfigFilesForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EditConfigFilesForm.WindowState.ToFormWindowState();
+            this.WindowState = AppState.Settings.EditConfigFilesForm.WindowState.ToFormWindowState();
         }
 
         EditTextBox.Text = _fileContent;

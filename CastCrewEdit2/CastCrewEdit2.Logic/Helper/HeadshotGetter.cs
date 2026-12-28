@@ -65,7 +65,7 @@ internal static class HeadshotGetter
             {
                 lock (_profilerLock)
                 {
-                    source.CopyTo(Program.RootPath + @"\Images\DVD Profiler\" + target + source.Extension, true);
+                    source.CopyTo(AppState.RootPath + @"\Images\DVD Profiler\" + target + source.Extension, true);
                 }
             }
             catch (IOException)
@@ -86,7 +86,7 @@ internal static class HeadshotGetter
             {
                 lock (_ccViewerLock)
                 {
-                    source.CopyTo(Program.RootPath + @"\Images\CCViewer\" + target + source.Extension, true);
+                    source.CopyTo(AppState.RootPath + @"\Images\CCViewer\" + target + source.Extension, true);
                 }
             }
             catch (IOException)
@@ -106,7 +106,7 @@ internal static class HeadshotGetter
             return true;
         }
 
-        var jpg = new FileInfo(Program.RootPath + @"\Images\CastCrewEdit2\" + personLink + ".jpg");
+        var jpg = new FileInfo(AppState.RootPath + @"\Images\CastCrewEdit2\" + personLink + ".jpg");
 
         if (jpg.Exists)
         {
@@ -115,7 +115,7 @@ internal static class HeadshotGetter
             return false;
         }
 
-        var gif = new FileInfo(Program.RootPath + @"\Images\CastCrewEdit2\" + personLink + ".gif");
+        var gif = new FileInfo(AppState.RootPath + @"\Images\CastCrewEdit2\" + personLink + ".gif");
 
         if (gif.Exists)
         {
@@ -124,7 +124,7 @@ internal static class HeadshotGetter
             return false;
         }
 
-        var png = new FileInfo(Program.RootPath + @"\Images\CastCrewEdit2\" + personLink + ".png");
+        var png = new FileInfo(AppState.RootPath + @"\Images\CastCrewEdit2\" + personLink + ".png");
 
         if (png.Exists)
         {

@@ -29,11 +29,11 @@ public class DownloadTests : TestBase
     [TestMethod]
     public void CrewWithoutBrowser()
     {
-        var useBrowserWindow = Program.DefaultValues.UseBrowserWindowForDownload;
+        var useBrowserWindow = AppState.DefaultValues.UseBrowserWindowForDownload;
 
         try
         {
-            Program.DefaultValues.UseBrowserWindowForDownload = false;
+            AppState.DefaultValues.UseBrowserWindowForDownload = false;
 
             IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
 
@@ -54,7 +54,7 @@ public class DownloadTests : TestBase
         }
         finally
         {
-            Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+            AppState.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
 
             IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
         }
@@ -70,11 +70,11 @@ public class DownloadTests : TestBase
 
     private static void CrewWithBrowserCore(string personName)
     {
-        var useBrowserWindow = Program.DefaultValues.UseBrowserWindowForDownload;
+        var useBrowserWindow = AppState.DefaultValues.UseBrowserWindowForDownload;
 
         try
         {
-            Program.DefaultValues.UseBrowserWindowForDownload = true;
+            AppState.DefaultValues.UseBrowserWindowForDownload = true;
 
             IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
 
@@ -85,7 +85,7 @@ public class DownloadTests : TestBase
         }
         finally
         {
-            Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+            AppState.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
 
             IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
         }
@@ -101,11 +101,11 @@ public class DownloadTests : TestBase
 
     private static void CastWithBrowserCore(string personName, params string[] expectedRoleParts)
     {
-        var useBrowserWindow = Program.DefaultValues.UseBrowserWindowForDownload;
+        var useBrowserWindow = AppState.DefaultValues.UseBrowserWindowForDownload;
 
         try
         {
-            Program.DefaultValues.UseBrowserWindowForDownload = true;
+            AppState.DefaultValues.UseBrowserWindowForDownload = true;
 
             IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
 
@@ -125,7 +125,7 @@ public class DownloadTests : TestBase
         }
         finally
         {
-            Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+            AppState.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
 
             IMDbParser.SessionData.WebSites.Remove(FullCreditsUrl);
         }

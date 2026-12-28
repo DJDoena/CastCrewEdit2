@@ -187,9 +187,9 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
                 this.ParseIMDb(_movieTitleLink);
 
-                if (!Program.DefaultValues.DisableParsingCompleteMessageBox
-                    && !Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
-                    && !Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+                if (!AppState.DefaultValues.DisableParsingCompleteMessageBox
+                    && !AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
+                    && !AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
                 {
                     this.ProcessMessageQueue();
 
@@ -202,7 +202,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
                 MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
             catch (Exception ex)
             {
@@ -210,41 +210,41 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
                 MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
         }
         catch (AggregateException ex)
         {
             MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         finally
         {
-            if (!failed && !Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
+            if (!failed && !AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
             {
-                Program.FlushPersonCache();
+                AppState.FlushPersonCache();
             }
 
-            PersonsInLocalCacheLabel.Text = Program.PersonCacheCountString;
+            PersonsInLocalCacheLabel.Text = AppState.PersonCacheCountString;
 
             this.SetMovieFormText();
 
             this.EndLongActionWithGrids();
         }
 
-        if (!failed && Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
+        if (!failed && AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
         {
-            this.GetBirthYears(Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing);
+            this.GetBirthYears(AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing);
         }
 
-        if (!failed && Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+        if (!failed && AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
         {
             this.OnGetHeadshotsButtonClick(sender, e);
         }
@@ -255,14 +255,14 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
         {
             MovieCastDataGridView.CopyCastToClipboard(_movieTitle
                 , _log
-                , Program.DefaultValues.UseFakeBirthYears
-                , Program.DefaultValues.DisableDuplicatesMessageBox
+                , AppState.DefaultValues.UseFakeBirthYears
+                , AppState.DefaultValues.DisableDuplicatesMessageBox
                 , AddMessage
                 , true);
             MovieCrewDataGridView.CopyCrewToClipboard(_movieTitle
                 , _log
-                , Program.DefaultValues.UseFakeBirthYears
-                , Program.DefaultValues.DisableDuplicatesMessageBox
+                , AppState.DefaultValues.UseFakeBirthYears
+                , AppState.DefaultValues.DisableDuplicatesMessageBox
                 , AddMessage
                 , true);
         }
@@ -376,7 +376,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
     {
         TriviaTextBox.Text = string.Empty;
 
-        if (Program.DefaultValues.DownloadTrivia)
+        if (AppState.DefaultValues.DownloadTrivia)
         {
             var triviaUrl = $"{IMDbParser.TitleUrl}{_movieTitleLink}/trivia";
 
@@ -393,7 +393,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
     {
         GoofsTextBox.Text = string.Empty;
 
-        if (Program.DefaultValues.DownloadGoofs)
+        if (AppState.DefaultValues.DownloadGoofs)
         {
             var goofsUrl = $"{IMDbParser.TitleUrl}{_movieTitleLink}/goofs";
 
@@ -474,15 +474,15 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         BirthYearsInLocalCacheLabel.Text = IMDbParser.PersonHashCount;
 
-        PersonsInLocalCacheLabel.Text = Program.PersonCacheCountString;
+        PersonsInLocalCacheLabel.Text = AppState.PersonCacheCountString;
 
         this.RegisterEvents();
 
-        if (Program.Settings.CurrentVersion != Assembly.GetExecutingAssembly().GetName().Version.ToString())
+        if (AppState.Settings.CurrentVersion != Assembly.GetExecutingAssembly().GetName().Version.ToString())
         {
             this.OpenReadme();
 
-            Program.Settings.CurrentVersion = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            AppState.Settings.CurrentVersion = Assembly.GetExecutingAssembly().GetName().Version.ToString();
         }
 
         this.CheckForNewVersion(true);
@@ -550,24 +550,24 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
     private void LayoutForm()
     {
-        if (Program.Settings.MainForm.WindowState == SavedWindowState.Normal)
+        if (AppState.Settings.MainForm.WindowState == SavedWindowState.Normal)
         {
-            this.Left = Program.Settings.MainForm.Left;
+            this.Left = AppState.Settings.MainForm.Left;
 
-            this.Top = Program.Settings.MainForm.Top;
+            this.Top = AppState.Settings.MainForm.Top;
 
-            if (Program.Settings.MainForm.Width > this.MinimumSize.Width)
+            if (AppState.Settings.MainForm.Width > this.MinimumSize.Width)
             {
-                this.Width = Program.Settings.MainForm.Width;
+                this.Width = AppState.Settings.MainForm.Width;
             }
             else
             {
                 this.Width = this.MinimumSize.Width;
             }
 
-            if (Program.Settings.MainForm.Height > this.MinimumSize.Height)
+            if (AppState.Settings.MainForm.Height > this.MinimumSize.Height)
             {
-                this.Height = Program.Settings.MainForm.Height;
+                this.Height = AppState.Settings.MainForm.Height;
             }
             else
             {
@@ -576,22 +576,22 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
         }
         else
         {
-            this.Left = Program.Settings.MainForm.RestoreBounds.X;
+            this.Left = AppState.Settings.MainForm.RestoreBounds.X;
 
-            this.Top = Program.Settings.MainForm.RestoreBounds.Y;
+            this.Top = AppState.Settings.MainForm.RestoreBounds.Y;
 
-            if (Program.Settings.MainForm.RestoreBounds.Width > this.MinimumSize.Width)
+            if (AppState.Settings.MainForm.RestoreBounds.Width > this.MinimumSize.Width)
             {
-                this.Width = Program.Settings.MainForm.RestoreBounds.Width;
+                this.Width = AppState.Settings.MainForm.RestoreBounds.Width;
             }
             else
             {
                 this.Width = this.MinimumSize.Width;
             }
 
-            if (Program.Settings.MainForm.RestoreBounds.Height > this.MinimumSize.Height)
+            if (AppState.Settings.MainForm.RestoreBounds.Height > this.MinimumSize.Height)
             {
-                this.Height = Program.Settings.MainForm.RestoreBounds.Height;
+                this.Height = AppState.Settings.MainForm.RestoreBounds.Height;
             }
             else
             {
@@ -599,9 +599,9 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
             }
         }
 
-        if (Program.Settings.MainForm.WindowState != SavedWindowState.Minimized)
+        if (AppState.Settings.MainForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.MainForm.WindowState.ToFormWindowState();
+            this.WindowState = AppState.Settings.MainForm.WindowState.ToFormWindowState();
         }
     }
 
@@ -650,18 +650,18 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
     private void OnMainFormClosing(object sender, FormClosingEventArgs e)
     {
-        if (Program.DefaultValues.SaveLogFile && _log.Length > 0)
+        if (AppState.DefaultValues.SaveLogFile && _log.Length > 0)
         {
-            using var sw = new StreamWriter(Program.LogFile, true, Encoding.UTF8);
+            using var sw = new StreamWriter(AppState.LogFile, true, Encoding.UTF8);
             sw.WriteLine(_log.ToString());
         }
 
-        Program.Settings.MainForm.Left = this.Left;
-        Program.Settings.MainForm.Top = this.Top;
-        Program.Settings.MainForm.Width = this.Width;
-        Program.Settings.MainForm.Height = this.Height;
-        Program.Settings.MainForm.WindowState = this.WindowState.ToSavedWindowState();
-        Program.Settings.MainForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
+        AppState.Settings.MainForm.Left = this.Left;
+        AppState.Settings.MainForm.Top = this.Top;
+        AppState.Settings.MainForm.Width = this.Width;
+        AppState.Settings.MainForm.Height = this.Height;
+        AppState.Settings.MainForm.WindowState = this.WindowState.ToSavedWindowState();
+        AppState.Settings.MainForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnGetBirthYearsButtonClick(object sender, EventArgs e)
@@ -676,57 +676,57 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
     private void SetCheckBoxes()
     {
-        ParseCastCheckBox.Checked = Program.DefaultValues.ParseCast;
+        ParseCastCheckBox.Checked = AppState.DefaultValues.ParseCast;
 
-        ParseCrewCheckBox.Checked = Program.DefaultValues.ParseCrew;
+        ParseCrewCheckBox.Checked = AppState.DefaultValues.ParseCrew;
 
-        ParseRoleSlashCheckBox.Checked = Program.DefaultValues.ParseRoleSlash;
+        ParseRoleSlashCheckBox.Checked = AppState.DefaultValues.ParseRoleSlash;
 
-        ParseVoiceOfCheckBox.Checked = Program.DefaultValues.ParseVoiceOf;
+        ParseVoiceOfCheckBox.Checked = AppState.DefaultValues.ParseVoiceOf;
 
-        IgnoreUncreditedCheckBox.Checked = Program.DefaultValues.IgnoreUncredited;
+        IgnoreUncreditedCheckBox.Checked = AppState.DefaultValues.IgnoreUncredited;
 
-        IgnoreCreditOnlyCheckBox.Checked = Program.DefaultValues.IgnoreCreditOnly;
+        IgnoreCreditOnlyCheckBox.Checked = AppState.DefaultValues.IgnoreCreditOnly;
 
-        IgnoreScenesDeletedCheckBox.Checked = Program.DefaultValues.IgnoreScenesDeleted;
+        IgnoreScenesDeletedCheckBox.Checked = AppState.DefaultValues.IgnoreScenesDeleted;
 
-        IgnoreArchiveFootageCheckBox.Checked = Program.DefaultValues.IgnoreArchiveFootage;
+        IgnoreArchiveFootageCheckBox.Checked = AppState.DefaultValues.IgnoreArchiveFootage;
 
-        IgnoreLanguageVersionCheckBox.Checked = Program.DefaultValues.IgnoreLanguageVersion;
+        IgnoreLanguageVersionCheckBox.Checked = AppState.DefaultValues.IgnoreLanguageVersion;
 
-        IgnoreUnconfirmedCheckBox.Checked = Program.DefaultValues.IgnoreUnconfirmed;
+        IgnoreUnconfirmedCheckBox.Checked = AppState.DefaultValues.IgnoreUnconfirmed;
 
-        RetainCreditedAsOnCastCheckBox.Checked = Program.DefaultValues.RetainCastCreditedAs;
+        RetainCreditedAsOnCastCheckBox.Checked = AppState.DefaultValues.RetainCastCreditedAs;
 
-        CustomCreditsCheckBox.Checked = Program.DefaultValues.IncludeCustomCredits;
+        CustomCreditsCheckBox.Checked = AppState.DefaultValues.IncludeCustomCredits;
 
-        RetainOriginalCreditCheckBox.Checked = Program.DefaultValues.RetainOriginalCredit;
+        RetainOriginalCreditCheckBox.Checked = AppState.DefaultValues.RetainOriginalCredit;
 
-        IncludePrefixOnOtherCreditsCheckBox.Checked = Program.DefaultValues.IncludePrefixOnOtherCredits;
+        IncludePrefixOnOtherCreditsCheckBox.Checked = AppState.DefaultValues.IncludePrefixOnOtherCredits;
 
-        CapitalizeCustomRoleCheckBox.Checked = Program.DefaultValues.CapitalizeCustomRole;
+        CapitalizeCustomRoleCheckBox.Checked = AppState.DefaultValues.CapitalizeCustomRole;
 
-        RetainCreditedAsOnCrewCheckBox.Checked = Program.DefaultValues.RetainCrewCreditedAs;
+        RetainCreditedAsOnCrewCheckBox.Checked = AppState.DefaultValues.RetainCrewCreditedAs;
 
-        CreditTypeDirectionCheckBox.Checked = Program.DefaultValues.CreditTypeDirection;
+        CreditTypeDirectionCheckBox.Checked = AppState.DefaultValues.CreditTypeDirection;
 
-        CreditTypeWritingCheckBox.Checked = Program.DefaultValues.CreditTypeWriting;
+        CreditTypeWritingCheckBox.Checked = AppState.DefaultValues.CreditTypeWriting;
 
-        CreditTypeProductionCheckBox.Checked = Program.DefaultValues.CreditTypeProduction;
+        CreditTypeProductionCheckBox.Checked = AppState.DefaultValues.CreditTypeProduction;
 
-        CreditTypeCinematographyCheckBox.Checked = Program.DefaultValues.CreditTypeCinematography;
+        CreditTypeCinematographyCheckBox.Checked = AppState.DefaultValues.CreditTypeCinematography;
 
-        CreditTypeFilmEditingCheckBox.Checked = Program.DefaultValues.CreditTypeFilmEditing;
+        CreditTypeFilmEditingCheckBox.Checked = AppState.DefaultValues.CreditTypeFilmEditing;
 
-        CreditTypeMusicCheckBox.Checked = Program.DefaultValues.CreditTypeMusic;
+        CreditTypeMusicCheckBox.Checked = AppState.DefaultValues.CreditTypeMusic;
 
-        CreditTypeSoundCheckBox.Checked = Program.DefaultValues.CreditTypeSound;
+        CreditTypeSoundCheckBox.Checked = AppState.DefaultValues.CreditTypeSound;
 
-        CreditTypeArtCheckBox.Checked = Program.DefaultValues.CreditTypeArt;
+        CreditTypeArtCheckBox.Checked = AppState.DefaultValues.CreditTypeArt;
 
-        CreditTypeOtherCheckBox.Checked = Program.DefaultValues.CreditTypeOther;
+        CreditTypeOtherCheckBox.Checked = AppState.DefaultValues.CreditTypeOther;
 
-        CreditTypeSoundtrackCheckBox.Checked = Program.DefaultValues.CreditTypeSoundtrack;
+        CreditTypeSoundtrackCheckBox.Checked = AppState.DefaultValues.CreditTypeSoundtrack;
     }
 
     private void OnMovieCrewDataGridViewCellValueChanged(object sender, DataGridViewCellEventArgs e)
@@ -775,7 +775,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
             {
                 this.ScanForSeasons();
 
-                if (!Program.DefaultValues.DisableParsingCompleteMessageBox)
+                if (!AppState.DefaultValues.DisableParsingCompleteMessageBox)
                 {
                     this.ProcessMessageQueue();
 
@@ -786,26 +786,26 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
             {
                 MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
         }
         catch (AggregateException ex)
         {
             MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         finally
         {
@@ -873,13 +873,13 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
             {
                 MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
             finally
             {
@@ -896,7 +896,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
             }
             else
             {
-                if (!Program.DefaultValues.DisableParsingCompleteMessageBox)
+                if (!AppState.DefaultValues.DisableParsingCompleteMessageBox)
                 {
                     this.ProcessMessageQueue();
 
@@ -920,7 +920,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
             BirthYearsInLocalCacheLabel.Text = IMDbParser.PersonHashCount;
 
-            PersonsInLocalCacheLabel.Text = Program.PersonCacheCountString;
+            PersonsInLocalCacheLabel.Text = AppState.PersonCacheCountString;
         }
     }
 
@@ -961,14 +961,14 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
     private void OnSettingsToolStripMenuItemClick(object sender, EventArgs e)
     {
         using var settingsForm = new SettingsForm(true, true);
-        settingsForm.SetValues(Program.Settings.SettingsForm.Left, Program.Settings.SettingsForm.Top, Program.DefaultValues);
+        settingsForm.SetValues(AppState.Settings.SettingsForm.Left, AppState.Settings.SettingsForm.Top, AppState.DefaultValues);
 
         if (settingsForm.ShowDialog(this) == DialogResult.OK)
         {
             this.SetCheckBoxes();
         }
 
-        settingsForm.GetValues(out Program.Settings.SettingsForm.Left, out Program.Settings.SettingsForm.Top);
+        settingsForm.GetValues(out AppState.Settings.SettingsForm.Left, out AppState.Settings.SettingsForm.Top);
     }
 
     private void OnReApplySettingsAndFiltersButtonClick(object sender, EventArgs e)
@@ -1014,25 +1014,25 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         this.EndLongActionWithGrids();
 
-        if (!Program.DefaultValues.DisableParsingCompleteMessageBox
-            && !Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
-            && !Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+        if (!AppState.DefaultValues.DisableParsingCompleteMessageBox
+            && !AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing
+            && !AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
         {
             this.ProcessMessageQueue();
 
             MessageBox.Show(this, MessageBoxTexts.ParsingComplete, MessageBoxTexts.ParsingComplete, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        if (Program.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
+        if (AppState.DefaultValues.GetBirthYearsDirectlyAfterNameParsing)
         {
-            this.GetBirthYears(Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing);
+            this.GetBirthYears(AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing);
         }
         else
         {
-            Program.FlushPersonCache();
+            AppState.FlushPersonCache();
         }
 
-        if (Program.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
+        if (AppState.DefaultValues.GetHeadShotsDirectlyAfterNameParsing)
         {
             this.OnGetHeadshotsButtonClick(sender, e);
         }
@@ -1041,14 +1041,14 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         MovieCastDataGridView.CopyCastToClipboard(_movieTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
         MovieCrewDataGridView.CopyCrewToClipboard(_movieTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage
             , true);
     }
@@ -1284,15 +1284,15 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         MovieCastDataGridView.CopyExtendedCastToClipboard(_movieTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage);
 
         _log.Show(LogWebBrowser);
 
         this.ProcessMessageQueue();
 
-        if (!Program.DefaultValues.DisableCopyingSuccessfulMessageBox)
+        if (!AppState.DefaultValues.DisableCopyingSuccessfulMessageBox)
         {
             MessageBox.Show(this, MessageBoxTexts.CastDataCopySuccessful, MessageBoxTexts.DataCopySuccessfulHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -1312,15 +1312,15 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
 
         MovieCrewDataGridView.CopyExtendedCrewToClipboard(_movieTitle
             , _log
-            , Program.DefaultValues.UseFakeBirthYears
-            , Program.DefaultValues.DisableDuplicatesMessageBox
+            , AppState.DefaultValues.UseFakeBirthYears
+            , AppState.DefaultValues.DisableDuplicatesMessageBox
             , AddMessage);
 
         _log.Show(LogWebBrowser);
 
         this.ProcessMessageQueue();
 
-        if (!Program.DefaultValues.DisableCopyingSuccessfulMessageBox)
+        if (!AppState.DefaultValues.DisableCopyingSuccessfulMessageBox)
         {
             MessageBox.Show(this, MessageBoxTexts.CrewDataCopySuccessful, MessageBoxTexts.DataCopySuccessfulHeader, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -1380,7 +1380,7 @@ public partial class MainForm : CastCrewEdit2ParseBaseForm, IOleClientSite, IDoc
             }
             else if (CtrlSWasPressed(e))
             {
-                if (Program.DefaultValues.SendToCastCrewCopyPaste)
+                if (AppState.DefaultValues.SendToCastCrewCopyPaste)
                 {
                     if (MovieCastCrewTabControl.SelectedIndex == 0 && ParseCastCheckBox.Checked)
                     {

@@ -71,22 +71,22 @@ public class TVShowTests : TestBase
 
     private static void Crew(EpisodeInfo episodeInfo)
     {
-        Program.Settings.DefaultValues.ParseCrew = true;
-        Program.Settings.DefaultValues.CapitalizeCustomRole = true;
-        Program.Settings.DefaultValues.CreditTypeArt = true;
-        Program.Settings.DefaultValues.CreditTypeCinematography = true;
-        Program.Settings.DefaultValues.CreditTypeDirection = true;
-        Program.Settings.DefaultValues.CreditTypeFilmEditing = true;
-        Program.Settings.DefaultValues.CreditTypeMusic = true;
-        Program.Settings.DefaultValues.CreditTypeOther = true;
-        Program.Settings.DefaultValues.CreditTypeProduction = true;
-        Program.Settings.DefaultValues.CreditTypeSound = true;
-        Program.Settings.DefaultValues.CreditTypeSoundtrack = true;
-        Program.Settings.DefaultValues.CreditTypeWriting = true;
-        Program.Settings.DefaultValues.IncludeCustomCredits = true;
-        Program.Settings.DefaultValues.RetainCrewCreditedAs = true;
-        Program.Settings.DefaultValues.RetainOriginalCredit = true;
-        Program.Settings.DefaultValues.CheckPersonLinkForRedirect = false;
+        AppState.Settings.DefaultValues.ParseCrew = true;
+        AppState.Settings.DefaultValues.CapitalizeCustomRole = true;
+        AppState.Settings.DefaultValues.CreditTypeArt = true;
+        AppState.Settings.DefaultValues.CreditTypeCinematography = true;
+        AppState.Settings.DefaultValues.CreditTypeDirection = true;
+        AppState.Settings.DefaultValues.CreditTypeFilmEditing = true;
+        AppState.Settings.DefaultValues.CreditTypeMusic = true;
+        AppState.Settings.DefaultValues.CreditTypeOther = true;
+        AppState.Settings.DefaultValues.CreditTypeProduction = true;
+        AppState.Settings.DefaultValues.CreditTypeSound = true;
+        AppState.Settings.DefaultValues.CreditTypeSoundtrack = true;
+        AppState.Settings.DefaultValues.CreditTypeWriting = true;
+        AppState.Settings.DefaultValues.IncludeCustomCredits = true;
+        AppState.Settings.DefaultValues.RetainCrewCreditedAs = true;
+        AppState.Settings.DefaultValues.RetainOriginalCredit = true;
+        AppState.Settings.DefaultValues.CheckPersonLinkForRedirect = false;
 
         Parse(episodeInfo);
     }
@@ -105,32 +105,32 @@ public class TVShowTests : TestBase
 
     private static void Cast(EpisodeInfo episodeInfo)
     {
-        Program.Settings.DefaultValues.ParseCast = true;
-        Program.Settings.DefaultValues.IgnoreArchiveFootage = false;
-        Program.Settings.DefaultValues.IgnoreCreditOnly = false;
-        Program.Settings.DefaultValues.IgnoreLanguageVersion = false;
-        Program.Settings.DefaultValues.IgnoreScenesDeleted = false;
-        Program.Settings.DefaultValues.IgnoreUnconfirmed = false;
-        Program.Settings.DefaultValues.IgnoreUncredited = false;
-        Program.Settings.DefaultValues.ParseRoleSlash = true;
-        Program.Settings.DefaultValues.ParseVoiceOf = true;
-        Program.Settings.DefaultValues.RetainCastCreditedAs = true;
-        //Program.Settings.DefaultValues.ParseCrew = true;
-        //Program.Settings.DefaultValues.CapitalizeCustomRole = true;
-        //Program.Settings.DefaultValues.CreditTypeArt = true;
-        //Program.Settings.DefaultValues.CreditTypeCinematography = true;
-        //Program.Settings.DefaultValues.CreditTypeDirection = true;
-        //Program.Settings.DefaultValues.CreditTypeFilmEditing = true;
-        //Program.Settings.DefaultValues.CreditTypeMusic = true;
-        //Program.Settings.DefaultValues.CreditTypeOther = true;
-        //Program.Settings.DefaultValues.CreditTypeProduction = true;
-        //Program.Settings.DefaultValues.CreditTypeSound = true;
-        //Program.Settings.DefaultValues.CreditTypeSoundtrack = true;
-        //Program.Settings.DefaultValues.CreditTypeWriting = true;
-        //Program.Settings.DefaultValues.IncludeCustomCredits = true;
-        //Program.Settings.DefaultValues.RetainCrewCreditedAs = true;
-        //Program.Settings.DefaultValues.RetainOriginalCredit = true;
-        Program.Settings.DefaultValues.CheckPersonLinkForRedirect = false;
+        AppState.Settings.DefaultValues.ParseCast = true;
+        AppState.Settings.DefaultValues.IgnoreArchiveFootage = false;
+        AppState.Settings.DefaultValues.IgnoreCreditOnly = false;
+        AppState.Settings.DefaultValues.IgnoreLanguageVersion = false;
+        AppState.Settings.DefaultValues.IgnoreScenesDeleted = false;
+        AppState.Settings.DefaultValues.IgnoreUnconfirmed = false;
+        AppState.Settings.DefaultValues.IgnoreUncredited = false;
+        AppState.Settings.DefaultValues.ParseRoleSlash = true;
+        AppState.Settings.DefaultValues.ParseVoiceOf = true;
+        AppState.Settings.DefaultValues.RetainCastCreditedAs = true;
+        //AppState.Settings.DefaultValues.ParseCrew = true;
+        //AppState.Settings.DefaultValues.CapitalizeCustomRole = true;
+        //AppState.Settings.DefaultValues.CreditTypeArt = true;
+        //AppState.Settings.DefaultValues.CreditTypeCinematography = true;
+        //AppState.Settings.DefaultValues.CreditTypeDirection = true;
+        //AppState.Settings.DefaultValues.CreditTypeFilmEditing = true;
+        //AppState.Settings.DefaultValues.CreditTypeMusic = true;
+        //AppState.Settings.DefaultValues.CreditTypeOther = true;
+        //AppState.Settings.DefaultValues.CreditTypeProduction = true;
+        //AppState.Settings.DefaultValues.CreditTypeSound = true;
+        //AppState.Settings.DefaultValues.CreditTypeSoundtrack = true;
+        //AppState.Settings.DefaultValues.CreditTypeWriting = true;
+        //AppState.Settings.DefaultValues.IncludeCustomCredits = true;
+        //AppState.Settings.DefaultValues.RetainCrewCreditedAs = true;
+        //AppState.Settings.DefaultValues.RetainOriginalCredit = true;
+        AppState.Settings.DefaultValues.CheckPersonLinkForRedirect = false;
 
         Parse(episodeInfo);
     }

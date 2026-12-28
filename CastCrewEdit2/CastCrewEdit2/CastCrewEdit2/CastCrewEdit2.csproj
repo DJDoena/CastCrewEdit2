@@ -31,7 +31,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="DoenaSoft.JsonFragmentParser" Version="1.0.1" />
 		<PackageReference Include="DoenaSoft.WindowsAPICodePack" Version="4.7.5" />
 		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
 	</ItemGroup>
@@ -42,7 +41,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Reference Include="System.ServiceModel" />
 		<Reference Include="System.Web" />
 	</ItemGroup>
 
@@ -52,20 +50,10 @@
 			<AutoGen>True</AutoGen>
 			<DependentUpon>Resource.resx</DependentUpon>
 		</Compile>
-		<Compile Update="Resources\DataGridViewTexts.Designer.cs">
-			<DesignTime>True</DesignTime>
-			<AutoGen>True</AutoGen>
-			<DependentUpon>DataGridViewTexts.resx</DependentUpon>
-		</Compile>
 		<Compile Update="Resources\EditWindowNames.Designer.cs">
 			<DesignTime>True</DesignTime>
 			<AutoGen>True</AutoGen>
 			<DependentUpon>EditWindowNames.resx</DependentUpon>
-		</Compile>
-		<Compile Update="Resources\MessageBoxTexts.Designer.cs">
-			<DesignTime>True</DesignTime>
-			<AutoGen>True</AutoGen>
-			<DependentUpon>MessageBoxTexts.resx</DependentUpon>
 		</Compile>
 		<Compile Update="Resources\Resources.Designer.cs">
 			<DesignTime>True</DesignTime>
@@ -79,26 +67,12 @@
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>Resource.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
-		<EmbeddedResource Update="Resources\DataGridViewTexts.resx">
-			<Generator>ResXFileCodeGenerator</Generator>
-			<LastGenOutput>DataGridViewTexts.Designer.cs</LastGenOutput>
-		</EmbeddedResource>
-		<EmbeddedResource Update="Resources\DataGridViewTexts.de.resx">
-			<DependentUpon>DataGridViewTexts.resx</DependentUpon>
-		</EmbeddedResource>
 		<EmbeddedResource Update="Resources\EditWindowNames.resx">
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>EditWindowNames.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
 		<EmbeddedResource Update="Resources\EditWindowNames.de.resx">
 			<DependentUpon>EditWindowNames.resx</DependentUpon>
-		</EmbeddedResource>
-		<EmbeddedResource Update="Resources\MessageBoxTexts.resx">
-			<Generator>ResXFileCodeGenerator</Generator>
-			<LastGenOutput>MessageBoxTexts.Designer.cs</LastGenOutput>
-		</EmbeddedResource>
-		<EmbeddedResource Update="Resources\MessageBoxTexts.de.resx">
-			<DependentUpon>MessageBoxTexts.resx</DependentUpon>
 		</EmbeddedResource>
 		<EmbeddedResource Update="Resources\Resources.resx">
 			<Generator>ResXFileCodeGenerator</Generator>

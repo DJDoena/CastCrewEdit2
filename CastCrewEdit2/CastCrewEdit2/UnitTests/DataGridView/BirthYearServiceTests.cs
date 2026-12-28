@@ -66,7 +66,7 @@ public sealed class BirthYearServiceTests : GridTestBase
     private void GetBirthYears(IReadOnlyList<PersonInfo> rows, bool isCast = true)
         => BirthYearService.GetBirthYears(rows
             , _persons
-            , Program.DefaultValues
+            , AppState.DefaultValues
             , this.Log
             , isCast
             , this.AddMessage
@@ -91,7 +91,7 @@ public sealed class BirthYearServiceTests : GridTestBase
     [DataRow(false)]
     public void GetBirthYears_ReportsLookedUpRowsAndDuplicatesOnTheCallingThread(bool useBrowserWindow)
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
+        AppState.DefaultValues.UseBrowserWindowForDownload = useBrowserWindow;
 
         this.SeedBirthYearCache(MaxLink, "1985");
         this.SeedBirthYearCache(ErikaLink, "1970");
@@ -154,13 +154,13 @@ public sealed class BirthYearServiceTests : GridTestBase
     public void GetBirthYear_SkipsMarkerRowsAndKnownBirthYears()
     {
         Assert.IsNull(BirthYearService.GetBirthYear(_persons
-            , Program.DefaultValues
+            , AppState.DefaultValues
             , this.Log
             , true
             , this.AddMessage
             , CastTitle()));
         Assert.IsNull(BirthYearService.GetBirthYear(_persons
-            , Program.DefaultValues
+            , AppState.DefaultValues
             , this.Log
             , true
             , this.AddMessage

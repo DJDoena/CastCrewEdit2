@@ -152,7 +152,7 @@ internal static class CastLineProcessor
 
             var personLink = match.Link;
 
-            PersonLinkParser.CheckPersonLinkForRedirect(defaultValues, Program.CastCache, castMember, personLink);
+            PersonLinkParser.CheckPersonLinkForRedirect(defaultValues, AppState.CastCache, castMember, personLink);
 
             castList.Add(castMember);
 

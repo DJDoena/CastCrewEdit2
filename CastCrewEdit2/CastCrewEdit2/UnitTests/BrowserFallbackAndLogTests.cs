@@ -26,7 +26,7 @@ public class BrowserFallbackAndLogTests
     {
         _url = "https://example.invalid/cce2-test/" + Guid.NewGuid().ToString("N");
 
-        _useBrowserWindow = Program.DefaultValues.UseBrowserWindowForDownload;
+        _useBrowserWindow = AppState.DefaultValues.UseBrowserWindowForDownload;
 
         _browserFallback = WebSiteReader.BrowserFallback;
 
@@ -36,7 +36,7 @@ public class BrowserFallbackAndLogTests
     [TestCleanup]
     public void TestCleanup()
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = _useBrowserWindow;
+        AppState.DefaultValues.UseBrowserWindowForDownload = _useBrowserWindow;
 
         WebSiteReader.BrowserFallback = _browserFallback;
 
@@ -54,7 +54,7 @@ public class BrowserFallbackAndLogTests
     [TestMethod]
     public void GetWebSite_WithBrowserWindow_UsesBrowserFallback()
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = true;
+        AppState.DefaultValues.UseBrowserWindowForDownload = true;
 
         WebSiteReader.BrowserFallback = this.ReadFromFakeBrowser(BrowserHtml);
 
@@ -67,7 +67,7 @@ public class BrowserFallbackAndLogTests
     [TestMethod]
     public void GetWebSite_WithoutBrowserWindow_DoesNotUseBrowserFallback()
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = false;
+        AppState.DefaultValues.UseBrowserWindowForDownload = false;
 
         WebSiteReader.BrowserFallback = this.ReadFromFakeBrowser(BrowserHtml);
 
@@ -80,7 +80,7 @@ public class BrowserFallbackAndLogTests
     [TestMethod]
     public void GetWebSite_BrowserReturnsNothing_FallsBackToWebResponse()
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = true;
+        AppState.DefaultValues.UseBrowserWindowForDownload = true;
 
         WebSiteReader.BrowserFallback = this.ReadFromFakeBrowser(null);
 
@@ -93,7 +93,7 @@ public class BrowserFallbackAndLogTests
     [TestMethod]
     public void GetWebSite_BrowserThrows_FallsBackToWebResponse()
     {
-        Program.DefaultValues.UseBrowserWindowForDownload = true;
+        AppState.DefaultValues.UseBrowserWindowForDownload = true;
 
         WebSiteReader.BrowserFallback = url => throw new InvalidOperationException("browser failed");
 

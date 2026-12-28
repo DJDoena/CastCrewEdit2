@@ -27,11 +27,11 @@ internal static class HeadshotParser
             return HeadshotCache[person];
         }
 
-        var jpg = new FileInfo(Program.RootPath + @"\Images\CastCrewEdit2\" + person.PersonLink + ".jpg");
+        var jpg = new FileInfo(AppState.RootPath + @"\Images\CastCrewEdit2\" + person.PersonLink + ".jpg");
 
-        var gif = new FileInfo(Program.RootPath + @"\Images\CastCrewEdit2\" + person.PersonLink + ".gif");
+        var gif = new FileInfo(AppState.RootPath + @"\Images\CastCrewEdit2\" + person.PersonLink + ".gif");
 
-        var png = new FileInfo(Program.RootPath + @"\Images\CastCrewEdit2\" + person.PersonLink + ".png");
+        var png = new FileInfo(AppState.RootPath + @"\Images\CastCrewEdit2\" + person.PersonLink + ".png");
 
         var targetUrl = $"{PersonLinkParser.PersonUrl}{person.PersonLink}/";
 

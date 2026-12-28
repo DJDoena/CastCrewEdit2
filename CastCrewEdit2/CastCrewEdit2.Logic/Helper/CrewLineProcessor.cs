@@ -126,7 +126,7 @@ internal static class CrewLineProcessor
 
         var personLink = crewMatch.Link;
 
-        PersonLinkParser.CheckPersonLinkForRedirect(defaultValues, Program.CrewCache, crewMember, personLink);
+        PersonLinkParser.CheckPersonLinkForRedirect(defaultValues, AppState.CrewCache, crewMember, personLink);
 
         return crewMember;
     }

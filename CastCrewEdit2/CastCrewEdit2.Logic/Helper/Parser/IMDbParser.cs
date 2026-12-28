@@ -64,7 +64,7 @@ internal static class IMDbParser
 
     internal static void Initialize(Action<MessageEntry> report)
     {
-        var path = Program.RootPath + @"\Data\";
+        var path = AppState.RootPath + @"\Data\";
 
         NameParser.Initialize(report, path);
 
@@ -84,7 +84,7 @@ internal static class IMDbParser
 
     internal static void InitIMDbToDVDProfilerCrewRoleTransformation(Action<MessageEntry> report)
     {
-        var path = Program.RootPath + @"\Data\";
+        var path = AppState.RootPath + @"\Data\";
 
         var fileName = path + @"IMDbToDVDProfilerCrewRoleTransformation.xml";
 

@@ -29,8 +29,8 @@ public sealed class DuplicateDetectionTests : GridTestBase
         };
 
     private static void SeedCast(params PersonInfo[] sameNamePersons)
-        => SeedSameNamePersons(Program.CastCache
-            , Program.PossibleCastDuplicateCache
+        => SeedSameNamePersons(AppState.CastCache
+            , AppState.PossibleCastDuplicateCache
             , sameNamePersons);
 
     private CastMember ExportSingleActor(string link
@@ -118,7 +118,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
 
         Assert.AreEqual(12345, member.BirthYear);
         Assert.AreEqual("12345", cached.FakeBirthYear);
-        Assert.AreEqual("12345", Program.PossibleCastDuplicateCache[new PersonInfoWithoutBirthYear(cached)][0].FakeBirthYear);
+        Assert.AreEqual("12345", AppState.PossibleCastDuplicateCache[new PersonInfoWithoutBirthYear(cached)][0].FakeBirthYear);
         Assert.AreEqual(0, this.Messages.Count);
     }
 
@@ -211,7 +211,7 @@ public sealed class DuplicateDetectionTests : GridTestBase
             , embedded: false
             , disableDuplicatesMessageBox: true);
 
-        Assert.IsFalse(Program.DefaultValues.DisableDuplicatesMessageBox);
+        Assert.IsFalse(AppState.DefaultValues.DisableDuplicatesMessageBox);
         Assert.AreEqual(0, this.Messages.Count);
         Assert.IsTrue(this.Log.Length > 0);
         Assert.AreEqual(1, ConfirmedCastDuplicates.Count);
@@ -272,8 +272,8 @@ public sealed class DuplicateDetectionTests : GridTestBase
             , firstName: "Alfred"
             , lastName: "Director");
 
-        SeedSameNamePersons(Program.CrewCache
-            , Program.PossibleCrewDuplicateCache
+        SeedSameNamePersons(AppState.CrewCache
+            , AppState.PossibleCrewDuplicateCache
             , cached);
 
         var grid = this.CreateFilledCrewGrid([Crew("Alfred"
@@ -297,8 +297,8 @@ public sealed class DuplicateDetectionTests : GridTestBase
         var cached1 = CachedPerson("nm0000101", "1950");
         var cached2 = CachedPerson("nm0000105", "1950");
 
-        SeedSameNamePersons(Program.CrewCache
-            , Program.PossibleCrewDuplicateCache
+        SeedSameNamePersons(AppState.CrewCache
+            , AppState.PossibleCrewDuplicateCache
             , cached1
             , cached2);
 

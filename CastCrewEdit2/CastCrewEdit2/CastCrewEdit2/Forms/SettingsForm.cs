@@ -125,7 +125,7 @@ internal partial class SettingsForm : Form
 
         UseDoubleDigitsEpisodeNumberCheckBox.Checked = _defaultValues.UseDoubleDigitsEpisodeNumber;
 
-        DataPathTextBox.Text = Program.RootPath;
+        DataPathTextBox.Text = AppState.RootPath;
 
         GetCastHeadshotCheckBox.Checked = _defaultValues.GetCastHeadShots;
 
@@ -157,7 +157,7 @@ internal partial class SettingsForm : Form
 
         IncludeCustomSoundtackCreditsCheckBox.Checked = _defaultValues.IncludeCustomSoundtackCredits;
 
-        DebugModeCheckBox.Checked = Program.DebugMode;
+        DebugModeCheckBox.Checked = AppState.DebugMode;
 
         this.OnEpisodeFormatChanged(null, null);
 
@@ -241,7 +241,7 @@ internal partial class SettingsForm : Form
         _defaultValues.NeverUpdatePersonName = NeverUpdatePersonNameCheckBox.Checked;
         _defaultValues.IncludeCustomSoundtackCredits = IncludeCustomSoundtackCreditsCheckBox.Checked;
 
-        Program.DebugMode = DebugModeCheckBox.Checked;
+        AppState.DebugMode = DebugModeCheckBox.Checked;
     }
 
     private void OnSettingsFormLoad(object sender, EventArgs e)
@@ -311,35 +311,35 @@ internal partial class SettingsForm : Form
         using var fbd = new FolderBrowserDialog()
         {
             ShowNewFolderButton = true,
-            SelectedPath = Program.RootPath,
+            SelectedPath = AppState.RootPath,
             Description = Resources.Resources.SelectDataPath,
         };
         if (fbd.ShowDialog() == DialogResult.OK)
         {
             var target = fbd.SelectedPath;
 
-            if (target != Program.RootPath)
+            if (target != AppState.RootPath)
             {
                 if (MessageBox.Show(MessageBoxTexts.FilesWillNowBeMoved, MessageBoxTexts.ContinueHeader, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     try
                     {
-                        DataFolderMover.CopyToNewRoot(Program.RootPath, target);
+                        DataFolderMover.CopyToNewRoot(AppState.RootPath, target);
                     }
                     catch (Exception ex)
                     {
                         MessageBox.Show(ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 
-                        Program.WriteError(ex);
+                        AppState.WriteError(ex);
 
                         return;
                     }
 
-                    DataFolderMover.DeleteOldRoot(Program.RootPath);
+                    DataFolderMover.DeleteOldRoot(AppState.RootPath);
 
                     RegistryAccess.DataRootPath = target;
 
-                    Program.GetRootPath();
+                    AppState.GetRootPath();
 
                     DataPathTextBox.Text = target;
                 }

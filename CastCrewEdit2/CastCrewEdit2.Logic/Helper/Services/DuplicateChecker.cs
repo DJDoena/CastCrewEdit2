@@ -41,10 +41,10 @@ internal sealed class DuplicateChecker
         => _isCast ? PersonTypes.Cast : PersonTypes.Crew;
 
     private Dictionary<PersonInfoWithoutBirthYear, List<PersonInfo>> PossibleDuplicatesCache
-        => _isCast ? Program.PossibleCastDuplicateCache : Program.PossibleCrewDuplicateCache;
+        => _isCast ? AppState.PossibleCastDuplicateCache : AppState.PossibleCrewDuplicateCache;
 
     private Dictionary<string, PersonInfo> PersonCache
-        => _isCast ? Program.CastCache : Program.CrewCache;
+        => _isCast ? AppState.CastCache : AppState.CrewCache;
 
     /// <summary>
     /// Snapshot of the identifying fields of a row model as shown in the grid (missing names become <c>""</c>).

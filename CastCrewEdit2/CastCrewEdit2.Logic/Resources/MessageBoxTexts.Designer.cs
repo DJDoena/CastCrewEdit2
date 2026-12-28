@@ -19,7 +19,7 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class MessageBoxTexts {
@@ -246,6 +246,15 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to IMDb did not return any data for &quot;{0}&quot;. IMDb blocks automated downloads that do not use a browser. Please enable the setting &quot;Use Browser Window for Download&quot; in the settings and try again..
+        /// </summary>
+        internal static string EmptyResponseUseBrowserWindow {
+            get {
+                return ResourceManager.GetString("EmptyResponseUseBrowserWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The Webserver has blocked further requests.
         ///Please press the &quot;{0}&quot; button until the program tells you that the parsing is complete..
         /// </summary>
@@ -286,15 +295,6 @@ namespace DoenaSoft.DVDProfiler.CastCrewEdit2.Resources {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to IMDb did not return any data for &quot;{0}&quot;. IMDb blocks automated downloads that do not use a browser. Please enable the setting &quot;Use Browser Window for Download&quot; in the settings and try again..
-        /// </summary>
-        internal static string EmptyResponseUseBrowserWindow {
-            get {
-                return ResourceManager.GetString("EmptyResponseUseBrowserWindow", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Looks up a localized string similar to &quot;{0}&quot; can&apos;t be read..
         /// </summary>

@@ -134,23 +134,23 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
 
     private void LayoutForm()
     {
-        if (Program.Settings.EpisodesForm.WindowState == SavedWindowState.Normal)
+        if (AppState.Settings.EpisodesForm.WindowState == SavedWindowState.Normal)
         {
-            this.Left = Program.Settings.EpisodesForm.Left;
-            this.Top = Program.Settings.EpisodesForm.Top;
+            this.Left = AppState.Settings.EpisodesForm.Left;
+            this.Top = AppState.Settings.EpisodesForm.Top;
 
-            if (Program.Settings.EpisodesForm.Width > this.MinimumSize.Width)
+            if (AppState.Settings.EpisodesForm.Width > this.MinimumSize.Width)
             {
-                this.Width = Program.Settings.EpisodesForm.Width;
+                this.Width = AppState.Settings.EpisodesForm.Width;
             }
             else
             {
                 this.Width = this.MinimumSize.Width;
             }
 
-            if (Program.Settings.EpisodesForm.Height > this.MinimumSize.Height)
+            if (AppState.Settings.EpisodesForm.Height > this.MinimumSize.Height)
             {
-                this.Height = Program.Settings.EpisodesForm.Height;
+                this.Height = AppState.Settings.EpisodesForm.Height;
             }
             else
             {
@@ -159,21 +159,21 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
         }
         else
         {
-            this.Left = Program.Settings.EpisodesForm.RestoreBounds.X;
-            this.Top = Program.Settings.EpisodesForm.RestoreBounds.Y;
+            this.Left = AppState.Settings.EpisodesForm.RestoreBounds.X;
+            this.Top = AppState.Settings.EpisodesForm.RestoreBounds.Y;
 
-            if (Program.Settings.EpisodesForm.RestoreBounds.Width > this.MinimumSize.Width)
+            if (AppState.Settings.EpisodesForm.RestoreBounds.Width > this.MinimumSize.Width)
             {
-                this.Width = Program.Settings.EpisodesForm.RestoreBounds.Width;
+                this.Width = AppState.Settings.EpisodesForm.RestoreBounds.Width;
             }
             else
             {
                 this.Width = this.MinimumSize.Width;
             }
 
-            if (Program.Settings.EpisodesForm.RestoreBounds.Height > this.MinimumSize.Height)
+            if (AppState.Settings.EpisodesForm.RestoreBounds.Height > this.MinimumSize.Height)
             {
-                this.Height = Program.Settings.EpisodesForm.RestoreBounds.Height;
+                this.Height = AppState.Settings.EpisodesForm.RestoreBounds.Height;
             }
             else
             {
@@ -181,9 +181,9 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
             }
         }
 
-        if (Program.Settings.EpisodesForm.WindowState != SavedWindowState.Minimized)
+        if (AppState.Settings.EpisodesForm.WindowState != SavedWindowState.Minimized)
         {
-            this.WindowState = Program.Settings.EpisodesForm.WindowState.ToFormWindowState();
+            this.WindowState = AppState.Settings.EpisodesForm.WindowState.ToFormWindowState();
         }
     }
 
@@ -202,12 +202,12 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
 
     private void OnEpisodeFormClosing(object sender, FormClosingEventArgs e)
     {
-        Program.Settings.EpisodesForm.Left = this.Left;
-        Program.Settings.EpisodesForm.Top = this.Top;
-        Program.Settings.EpisodesForm.Width = this.Width;
-        Program.Settings.EpisodesForm.Height = this.Height;
-        Program.Settings.EpisodesForm.WindowState = this.WindowState.ToSavedWindowState();
-        Program.Settings.EpisodesForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
+        AppState.Settings.EpisodesForm.Left = this.Left;
+        AppState.Settings.EpisodesForm.Top = this.Top;
+        AppState.Settings.EpisodesForm.Width = this.Width;
+        AppState.Settings.EpisodesForm.Height = this.Height;
+        AppState.Settings.EpisodesForm.WindowState = this.WindowState.ToSavedWindowState();
+        AppState.Settings.EpisodesForm.RestoreBounds = this.RestoreBounds.ToWindowBounds();
     }
 
     private void OnScanEpisodesButtonClick(object sender, EventArgs e)
@@ -228,13 +228,13 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
             {
                 MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-                Program.WriteError(ex);
+                AppState.WriteError(ex);
             }
         }
     }
@@ -282,7 +282,7 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
         }
         finally
         {
-            Program.FlushPersonCache();
+            AppState.FlushPersonCache();
 
             this.EndLongAction();
         }
@@ -337,14 +337,14 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
     private void OnSettingsToolStripMenuItemClick(object sender, EventArgs e)
     {
         using var settingsForm = new SettingsForm(true, true);
-        settingsForm.SetValues(Program.Settings.SettingsForm.Left, Program.Settings.SettingsForm.Top, Program.DefaultValues);
+        settingsForm.SetValues(AppState.Settings.SettingsForm.Left, AppState.Settings.SettingsForm.Top, AppState.DefaultValues);
 
         if (settingsForm.ShowDialog(this) == DialogResult.OK)
         {
             _settingsHaveChanged = true;
         }
 
-        settingsForm.GetValues(out Program.Settings.SettingsForm.Left, out Program.Settings.SettingsForm.Top);
+        settingsForm.GetValues(out AppState.Settings.SettingsForm.Left, out AppState.Settings.SettingsForm.Top);
     }
 
     private void OnScanAllEpisodesButtonClick(object sender, EventArgs e)
@@ -357,13 +357,13 @@ internal partial class EpisodesForm : CastCrewEdit2BaseForm
         {
             MessageBox.Show(this, ex.InnerException?.Message ?? ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, MessageBoxTexts.ErrorHeader, MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            Program.WriteError(ex);
+            AppState.WriteError(ex);
         }
     }
 }
